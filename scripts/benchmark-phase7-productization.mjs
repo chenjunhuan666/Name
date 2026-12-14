@@ -8,6 +8,9 @@ import { createServer } from 'vite';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK_MODE = process.argv.includes('--check');
+const outputArgument = process.argv.find((value) => value.startsWith('--output='));
+const outputPath = outputArgument?.slice('--output='.length) ?? 'docs/releases/phase7-algorithm-performance.json';
+if (Number(process.versions.node.split('.')[0]) !== 22) throw new Error('Performance protocol requires Node 22.');
 const RUN_COUNT = 30;
 const WARMUP_COUNT = 3;
 
@@ -120,12 +123,13 @@ try {
     schemaVersion: 1,
     phase: 'Phase 7',
     runtime: { node: process.version, platform: process.platform, architecture: process.arch },
+    dataManifestSha256: createHash('sha256').update(await readFile(path.join(ROOT, 'docs/releases/v3-artifact-manifest.json'))).digest('hex'),
     protocol: { warmupCount: WARMUP_COUNT, runCount: RUN_COUNT, desktopDirectionalTargetMs: 300, mobileDirectionalTargetMs: 800 },
     optimization: '同一不可变典籍数组复用 A/B/C phrase index；不改变 V2 候选、评分、排序或输出 hash。',
     evidenceBoundary: '2500/3000 使用不进入运行时的合成字符扩容，只测容量开销；Node 数据不冒充移动端或浏览器体验。方向目标在设备与限速协议固定前不作为发布阻断。',
     scenarios: reports
   };
-  if (!CHECK_MODE) await writeFile(path.join(ROOT, 'docs/releases/phase7-algorithm-performance.json'), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+  if (!CHECK_MODE) await writeFile(path.join(ROOT, outputPath), `${JSON.stringify(report, null, 2)}\n`, 'utf8');
   console.log(`Phase 7 algorithm benchmark passed: ${reports.length} scenarios × ${RUN_COUNT} cached/uncached runs.`);
 } finally {
   await server.close();

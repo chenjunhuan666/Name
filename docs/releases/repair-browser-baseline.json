@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "measuredAt": "2026-09-27T10:52:15.890Z",
+  "environment": {
+    "browser": "153.0.8010.52",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+    "cpuThrottleRate": 4,
+    "origin": "http://127.0.0.1:4173/Name/",
+    "server": "vite preview",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "contract": {
+    "samplesPerScenario": 10,
+    "coldCacheClearedBeforeEveryRun": true,
+    "hotCacheRetainedAcrossRuns": true,
+    "scope": "Local production preview; route-ready includes JSON transfer/cache lookup, parse, render and visible candidate generation."
+  },
+  "cold": {
+    "failures": 0,
+    "routeReady": {
+      "samples": 10,
+      "p50Ms": 8110,
+      "p95Ms": 9476,
+      "minMs": 3756,
+      "maxMs": 9476
+    },
+    "firstContentfulPaint": {
+      "samples": 10,
+      "p50Ms": 4484,
+      "p95Ms": 5884,
+      "minMs": 136,
+      "maxMs": 5884
+    },
+    "coreLibraryResponseEnd": {
+      "samples": 10,
+      "p50Ms": 4532.5,
+      "p95Ms": 5922.199999988079,
+      "minMs": 200.89999997615814,
+      "maxMs": 5922.199999988079
+    },
+    "classicLibraryResponseEnd": {
+      "samples": 10,
+      "p50Ms": 4666,
+      "p95Ms": 9074,
+      "minMs": 315,
+      "maxMs": 9074
+    },
+    "samples": [
+      {
+        "readyMs": 5580,
+        "domContentLoadedMs": 72.59999996423721,
+        "loadEventMs": 73,
+        "firstContentfulPaintMs": 144,
+        "coreLibraryResponseEndMs": 325.0999999642372,
+        "classicLibraryResponseEndMs": 517.8000000119209
+      },
+      {
+        "readyMs": 9091,
+        "domContentLoadedMs": 4494.400000035763,
+        "loadEventMs": 4495.199999988079,
+        "firstContentfulPaintMs": 4548,
+        "coreLibraryResponseEndMs": 4618.5,
+        "classicLibraryResponseEndMs": 9074
+      },
+      {
+        "readyMs": 3798,
+        "domContentLoadedMs": 87.59999996423721,
+        "loadEventMs": 88,
+        "firstContentfulPaintMs": 136,
+        "coreLibraryResponseEndMs": 200.89999997615814,
+        "classicLibraryResponseEndMs": 315
+      },
+      {
+        "readyMs": 8095,
+        "domContentLoadedMs": 4333.699999988079,
+        "loadEventMs": 4334.399999976158,
+        "firstContentfulPaintMs": 4392,
+        "coreLibraryResponseEndMs": 4459,
+        "classicLibraryResponseEndMs": 4650.199999988079
+      },
+      {
+        "readyMs": 8532,
+        "domContentLoadedMs": 4806.100000023842,
+        "loadEventMs": 4809.5,
+        "firstContentfulPaintMs": 4876,
+        "coreLibraryResponseEndMs": 4918.700000047684,
+        "classicLibraryResponseEndMs": 8533.400000035763
+      },
+      {
+        "readyMs": 3756,
+        "domContentLoadedMs": 95.30000001192093,
+        "loadEventMs": 98.10000002384186,
+        "firstContentfulPaintMs": 180,
+        "coreLibraryResponseEndMs": 248.4000000357628,
+        "classicLibraryResponseEndMs": 380.4000000357628
+      },
+      {
+        "readyMs": 8167,
+        "domContentLoadedMs": 4429.699999988079,
+        "loadEventMs": 4430.100000023842,
+        "firstContentfulPaintMs": 4484,
+        "coreLibraryResponseEndMs": 4532.5,
+        "classicLibraryResponseEndMs": 4666
+      },
+      {
+        "readyMs": 8110,
+        "domContentLoadedMs": 4432.900000035763,
+        "loadEventMs": 4435.900000035763,
+        "firstContentfulPaintMs": 4500,
+        "coreLibraryResponseEndMs": 4588.800000011921,
+        "classicLibraryResponseEndMs": 4724.5
+      },
+      {
+        "readyMs": 9476,
+        "domContentLoadedMs": 5197.400000035763,
+        "loadEventMs": 5198.100000023842,
+        "firstContentfulPaintMs": 5268,
+        "coreLibraryResponseEndMs": 5348.200000047684,
+        "classicLibraryResponseEndMs": 5492.600000023842
+      },
+      {
+        "readyMs": 9342,
+        "domContentLoadedMs": 5834.300000011921,
+        "loadEventMs": 5834.699999988079,
+        "firstContentfulPaintMs": 5884,
+        "coreLibraryResponseEndMs": 5922.199999988079,
+        "classicLibraryResponseEndMs": 6063.199999988079
+      }
+    ]
+  },
+  "hot": {
+    "failures": 0,
+    "routeReady": {
+      "samples": 10,
+      "p50Ms": 11027,
+      "p95Ms": 19214,
+      "minMs": 6641,
+      "maxMs": 19214
+    },
+    "firstContentfulPaint": {
+      "samples": 10,
+      "p50Ms": 6240,
+      "p95Ms": 7248,
+      "minMs": 220,
+      "maxMs": 7248
+    },
+    "coreLibraryResponseEnd": {
+      "samples": 10,
+      "p50Ms": 6326.099999964237,
+      "p95Ms": 7488.700000047684,
+      "minMs": 294.9000000357628,
+      "maxMs": 7488.700000047684
+    },
+    "classicLibraryResponseEnd": {
+      "samples": 10,
+      "p50Ms": 10814.300000011921,
+      "p95Ms": 12268.699999988079,
+      "minMs": 5913.899999976158,
+      "maxMs": 12268.699999988079
+    },
+    "samples": [
+      {
+        "readyMs": 9702,
+        "domContentLoadedMs": 4854.5,
+        "loadEventMs": 4855.099999964237,
+        "firstContentfulPaintMs": 4940,
+        "coreLibraryResponseEndMs": 5025.599999964237,
+        "classicLibraryResponseEndMs": 9688.599999964237
+      },
+      {
+        "readyMs": 11070,
+        "domContentLoadedMs": 6932.599999964237,
+        "loadEventMs": 6933.199999988079,
+        "firstContentfulPaintMs": 6976,
+        "coreLibraryResponseEndMs": 7093.599999964237,
+        "classicLibraryResponseEndMs": 11065.899999976158
+      },
+      {
+        "readyMs": 9526,
+        "domContentLoadedMs": 5503,
+        "loadEventMs": 5503.600000023842,
+        "firstContentfulPaintMs": 5596,
+        "coreLibraryResponseEndMs": 5746,
+        "classicLibraryResponseEndMs": 5913.899999976158
+      },
+      {
+        "readyMs": 10827,
+        "domContentLoadedMs": 5398.899999976158,
+        "loadEventMs": 5399.699999988079,
+        "firstContentfulPaintMs": 5476,
+        "coreLibraryResponseEndMs": 5549.199999988079,
+        "classicLibraryResponseEndMs": 10814.300000011921
+      },
+      {
+        "readyMs": 12363,
+        "domContentLoadedMs": 6151.5,
+        "loadEventMs": 6152.300000011921,
+        "firstContentfulPaintMs": 6240,
+        "coreLibraryResponseEndMs": 6326.099999964237,
+        "classicLibraryResponseEndMs": 6481.599999964237
+      },
+      {
+        "readyMs": 11027,
+        "domContentLoadedMs": 6563.5,
+        "loadEventMs": 6564.099999964237,
+        "firstContentfulPaintMs": 6596,
+        "coreLibraryResponseEndMs": 6677.5,
+        "classicLibraryResponseEndMs": 11017.399999976158
+      },
+      {
+        "readyMs": 12279,
+        "domContentLoadedMs": 7159.399999976158,
+        "loadEventMs": 7160.199999988079,
+        "firstContentfulPaintMs": 7236,
+        "coreLibraryResponseEndMs": 7321.800000011921,
+        "classicLibraryResponseEndMs": 12268.699999988079
+      },
+      {
+        "readyMs": 11764,
+        "domContentLoadedMs": 6908.900000035763,
+        "loadEventMs": 6909.199999988079,
+        "firstContentfulPaintMs": 6972,
+        "coreLibraryResponseEndMs": 7063.600000023842,
+        "classicLibraryResponseEndMs": 11757.5
+      },
+      {
+        "readyMs": 6641,
+        "domContentLoadedMs": 117.10000002384186,
+        "loadEventMs": 117.80000001192093,
+        "firstContentfulPaintMs": 220,
+        "coreLibraryResponseEndMs": 294.9000000357628,
+        "classicLibraryResponseEndMs": 6636.699999988079
+      },
+      {
+        "readyMs": 19214,
+        "domContentLoadedMs": 7225.900000035763,
+        "loadEventMs": 7226.300000011921,
+        "firstContentfulPaintMs": 7248,
+        "coreLibraryResponseEndMs": 7488.700000047684,
+        "classicLibraryResponseEndMs": 11651.600000023842
+      }
+    ]
+  },
+  "recommendationReady": {
+    "failures": 0,
+    "samples": 10,
+    "p50Ms": 3738,
+    "p95Ms": 4470,
+    "minMs": 3010,
+    "maxMs": 4470,
+    "valuesMs": [
+      4392,
+      3091,
+      4248,
+      4470,
+      4455,
+      4444,
+      3502,
+      3010,
+      3136,
+      3738
+    ]
+  },
+  "errors": {
+    "console": [],
+    "page": [],
+    "count": 0
+  },
+  "sourceCommit": "531fa140249b48430bb8a2cd4f4d56bfd60c0d21",
+  "provenance": "Original dist before repair, same local machine and preview port. Measurements include all runs; no outlier removal."
+}

@@ -1,0 +1,849 @@
+{
+  "reviewerId": "ai-repair-final",
+  "status": "ai-advisory-only",
+  "nonHuman": true,
+  "entries": [
+    {
+      "id": "repair-holdout-001",
+      "name": "陈眸晓",
+      "scenarioId": "balanced-chen",
+      "proposedClass": "acceptable",
+      "tags": [
+        "清雅意象",
+        "组合稍散"
+      ],
+      "reason": "眸和晓可引出目光迎接天明的画面，陈眸晓的音节也容易分辨；这种联系需要少量补足，虽不够凝练，仍达到可用姓名的程度。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 存在分类或硬状态分歧。A 评 acceptable、B 评 poor；眸与晨晓有可理解的视觉联系，搭配松散不足以压到 poor，采 acceptable。"
+    },
+    {
+      "id": "repair-holdout-002",
+      "name": "李原丙",
+      "scenarioId": "scholarly-li",
+      "proposedClass": "poor",
+      "tags": [
+        "纪序拼接",
+        "书卷偏弱"
+      ],
+      "reason": "原的本真或原野义与丙的纪序义没有明显共同主题，李原丙容易呈现字词拼合感，难满足常见且有书卷意味的名字要求。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份都指向原与天干丙缺少语义联系；独立复核也未找到包内能支持自然连接的含义，维持 poor。"
+    },
+    {
+      "id": "repair-holdout-003",
+      "name": "王员陶",
+      "scenarioId": "warm-wang",
+      "proposedClass": "poor",
+      "tags": [
+        "组合生硬",
+        "读音义项待核"
+      ],
+      "reason": "按包内 yuán 试读，员与陶冶的陶难构成连贯祝愿，普通称谓感强于温润姓名感；员同时列出增加、古人名用字，具体义项是否对应这个读音尚未交代。",
+      "proposedHardFilter": null,
+      "factGap": "独立复核补充：员标为 yuán，却同时列幅员、增加及古人名用字；包内未说明这些义项和读音的对应，也未明确本名采用哪一义，需可靠字典或数据提供方核实。",
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均评 poor 且不拦截；组合问题成立，但两份没有处理员的多义标音对应，新增事实缺口并把硬风险状态留作未决。"
+    },
+    {
+      "id": "repair-holdout-004",
+      "name": "张玉沂",
+      "scenarioId": "classic-zhang",
+      "proposedClass": "good",
+      "tags": [
+        "玉水意象",
+        "古典契合"
+      ],
+      "reason": "玉的高洁与沂的水名意象相容，张玉沂三个音节分明，整体端雅。男性古典偏好可以通过含蓄品格表达满足，无须把玉字的柔美倾向当作排斥理由。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 同为 good；独立核验认为玉与水的自然意象、清楚音节足以支持该档，风格偏雅只是取向差异。"
+    },
+    {
+      "id": "repair-holdout-005",
+      "name": "林乐暖",
+      "scenarioId": "minimal-lin",
+      "proposedClass": "good",
+      "tags": [
+        "直观祝愿",
+        "简约契合"
+      ],
+      "reason": "乐和暖都指向亲和、愉悦，林乐暖的祝愿容易理解，也没有复杂典故解释负担。暖的字形不算极简，但整体声音与含义仍适合简约场景。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 good；快乐与温暖的同向表达成立，少量口语感和笔画负担不足以降至 acceptable。"
+    },
+    {
+      "id": "repair-holdout-006",
+      "name": "陈珠枫",
+      "scenarioId": "balanced-chen",
+      "proposedClass": "acceptable",
+      "tags": [
+        "清雅可用",
+        "意象松散"
+      ],
+      "reason": "珠与枫分别呈现珍贵和秋树景致，陈珠枫读来清楚，单字都能支撑清雅气质；两种意象的联系不紧，姓名整体性中等。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均评 acceptable；复核认可可读性，也认为珍珠与枫树的并置尚不足以形成更高档的完整表达。"
+    },
+    {
+      "id": "repair-holdout-007",
+      "name": "李景溪",
+      "scenarioId": "scholarly-li",
+      "proposedClass": "excellent",
+      "tags": [
+        "山水连贯",
+        "书卷契合",
+        "易认易用"
+      ],
+      "reason": "景与溪自然落在同一山水画面中，既可理解为溪流景致，也保留前景清朗的祝愿空间。李景溪字形熟悉、声韵可辨，中性书卷气与日常使用兼顾。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 存在分类或硬状态分歧。A 评 good、B 评 excellent；相邻上声本身不构成明显称呼障碍，连贯意象和低解释成本更有决定性，裁为 excellent。"
+    },
+    {
+      "id": "repair-holdout-008",
+      "name": "王履初",
+      "scenarioId": "warm-wang",
+      "proposedClass": "acceptable",
+      "tags": [
+        "初心联想",
+        "场景部分契合"
+      ],
+      "reason": "履初可以借履行与初心解释为守住初衷，立意可成立；履字较端肃且字形较繁，使王履初更偏自持古朴，温润女性气质不算突出。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 acceptable；履行初心是合理引申而非已证典故，保留可用评价并计入风格距离。"
+    },
+    {
+      "id": "repair-holdout-009",
+      "name": "张霞馥",
+      "scenarioId": "classic-zhang",
+      "proposedClass": "acceptable",
+      "tags": [
+        "柔美古典",
+        "男性偏好较弱"
+      ],
+      "reason": "霞与馥分别带来彩色和芳香，名字有柔美古典的氛围；张霞馥的意象偏浓丽，和本场景男性表达只能部分契合，属于偏好匹配问题。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 同档；色彩与香气没有形成负面冲突，但也没有充分体现该场景取向，维持 acceptable，风格不作硬拦截。"
+    },
+    {
+      "id": "repair-holdout-010",
+      "name": "林圻孝",
+      "scenarioId": "minimal-lin",
+      "proposedClass": "poor",
+      "tags": [
+        "语义连接弱",
+        "简约偏离"
+      ],
+      "reason": "圻的边际与孝的品德义难以直接相连，林圻孝需要分别解释两个字后再补出寓意。圻的认读门槛叠加搭配生硬，削弱简约易用性。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均为 poor；降档依据是具体的边际与孝道连接薄弱，并非仅因圻字不常见。"
+    },
+    {
+      "id": "repair-holdout-011",
+      "name": "陈程庶",
+      "scenarioId": "balanced-chen",
+      "proposedClass": "poor",
+      "tags": [
+        "近音连读",
+        "语义松散"
+      ],
+      "reason": "陈与程的音节接近，连续称呼时区分度有限；程庶中前程与众多、希望的关系仍然不明，整体难形成清雅而完整的姓名意涵。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均评 poor；音近只是辅助软缺点，主要依据仍是程与庶缺乏自然语义支点。"
+    },
+    {
+      "id": "repair-holdout-012",
+      "name": "李喜剑",
+      "scenarioId": "scholarly-li",
+      "proposedClass": "acceptable",
+      "tags": [
+        "直白尚武",
+        "书卷契合有限"
+      ],
+      "reason": "喜剑可以直接理解为喜爱宝剑，读写负担低且并无明显恶意。其气质更接近尚武爱好，单凭包内剑的书法引申还不足以建立稳定的中性书卷表达。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份都为 acceptable；可理解的动宾关系支持可用档，未把宝剑意象推断成暴力硬风险。"
+    },
+    {
+      "id": "repair-holdout-013",
+      "name": "王蕙雪",
+      "scenarioId": "warm-wang",
+      "proposedClass": "excellent",
+      "tags": [
+        "芳洁协调",
+        "温润女性契合"
+      ],
+      "reason": "蕙的香草气质与雪的洁净相互映衬，王蕙雪声调变化清楚，柔雅的女性表达自然。雪的清冷意象在这里主要承载洁净感，并不使整体失去温润取向。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 excellent；独立复核确认芳香与洁净主题协调、称呼易辨，较繁的蕙未造成明显整体障碍。"
+    },
+    {
+      "id": "repair-holdout-014",
+      "name": "张禧富",
+      "scenarioId": "classic-zhang",
+      "proposedClass": "acceptable",
+      "tags": [
+        "福禄直白",
+        "含蓄程度有限"
+      ],
+      "reason": "禧富明确表达幸福和富足，张禧富可读可解；两字的祝愿集中在福禄，虽有传统气息，但古典表达较直露、层次有限。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 acceptable；福禄集中属于审美取舍，没有证据将直白愿望上升为硬风险。"
+    },
+    {
+      "id": "repair-holdout-015",
+      "name": "林韧巨",
+      "scenarioId": "minimal-lin",
+      "proposedClass": "poor",
+      "tags": [
+        "组合生硬",
+        "强力意象"
+      ],
+      "reason": "韧体现品格，巨突出规模，两者直接并列时缺少明确对象。林韧巨的短字形无法弥补语义生硬，表达也偏强硬，简约中性的完成度较低。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均为 poor；巨的规模义缺乏承接这一具体问题成立，不仅是个人不喜欢强健风格。"
+    },
+    {
+      "id": "repair-holdout-016",
+      "name": "陈适萱",
+      "scenarioId": "balanced-chen",
+      "proposedClass": "good",
+      "tags": [
+        "安适忘忧",
+        "清雅协调"
+      ],
+      "reason": "适的安适与萱的忘忧方向一致，陈适萱容易解释为自在无忧，声音也有区分。柔美倾向略强，但清雅气质和完整祝愿使其仍适合本场景。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 good；两字并非只有各自好义，还共同指向安适状态，因此维持 good。"
+    },
+    {
+      "id": "repair-holdout-017",
+      "name": "李莉懿",
+      "scenarioId": "scholarly-li",
+      "proposedClass": "acceptable",
+      "tags": [
+        "芳德寓意",
+        "听辨书写负担"
+      ],
+      "reason": "莉的芬芳与懿的美德可以共同表达芳美品格；李莉连续音近，接懿后韵母变化仍小，且懿的书写较繁，常见易用的书卷要求只能部分满足。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 一致为 acceptable；积极寓意保住可用档，姓名整体的音节重复和字形负担限制上限。"
+    },
+    {
+      "id": "repair-holdout-018",
+      "name": "王樱时",
+      "scenarioId": "warm-wang",
+      "proposedClass": "good",
+      "tags": [
+        "花期画面",
+        "温润契合"
+      ],
+      "reason": "樱时可自然联想到樱花开放的时节，王樱时的三个音节分明，柔和而带时间感。含义需要简短引申，但温润女性方向清晰。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均为 good；花与时节的连接比随机景物并置更紧，文艺感仅属风格特征。"
+    },
+    {
+      "id": "repair-holdout-019",
+      "name": "张壬蕙",
+      "scenarioId": "classic-zhang",
+      "proposedClass": "poor",
+      "tags": [
+        "纪序拼接",
+        "古典连接弱"
+      ],
+      "reason": "壬是天干纪序字，蕙是香草，两者在包内没有关系说明。张壬蕙虽有古字与芳草的外观，仍难合成明确寓意，也较难体现男性古典取向。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 poor；不因天干字直接否定，而是本组合缺少自然联系，风格距离为辅助依据。"
+    },
+    {
+      "id": "repair-holdout-020",
+      "name": "林欢羽",
+      "scenarioId": "minimal-lin",
+      "proposedClass": "excellent",
+      "tags": [
+        "简洁轻盈",
+        "中性易用"
+      ],
+      "reason": "欢与羽将愉悦和轻盈自由结合，林欢羽读来清楚，两字字形容易辨认，解释也简短。中性的表达具有画面感，较好满足简约而有意趣的要求。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均为 excellent；独立复核的核心是喜悦与轻盈互相支持、认读成本低，并非依据字库风格标签直接给高档。"
+    },
+    {
+      "id": "repair-holdout-021",
+      "name": "陈皇齐",
+      "scenarioId": "balanced-chen",
+      "proposedClass": "poor",
+      "tags": [
+        "帝王意象突出",
+        "组合不明"
+      ],
+      "reason": "皇的帝王与盛大感较强，齐的齐备义却没有让皇齐形成明确人格祝愿。陈皇齐的语气偏宏大，离清雅均衡目标较远，主要是搭配和风格问题。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 poor；帝王意象只作风格软降，没有将宏大表达当作禁用证据。"
+    },
+    {
+      "id": "repair-holdout-022",
+      "name": "李泰佑",
+      "scenarioId": "scholarly-li",
+      "proposedClass": "good",
+      "tags": [
+        "安泰助佑",
+        "日常可用"
+      ],
+      "reason": "泰和佑共同指向安稳与帮助，李泰佑的祝愿直接且完整，字形容易区分。书卷意味不算浓，但稳重、常见易用的总体质量较好。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均为 good；以明确祝愿和易用性支持该档，未把正面字义等同于最高档。"
+    },
+    {
+      "id": "repair-holdout-023",
+      "name": "王显樾",
+      "scenarioId": "warm-wang",
+      "proposedClass": "acceptable",
+      "tags": [
+        "明暗意象并置",
+        "温润部分契合"
+      ],
+      "reason": "显强调显达或显明，樾表达树荫庇护，两者可以分别寄托愿望，却缺少紧密联系。王显樾音节清楚，但樾的辨字负担和显的外露气质使温润感有限。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 同为 acceptable；庇护与显达均可用，组合松散和场景契合不足作软性限制。"
+    },
+    {
+      "id": "repair-holdout-024",
+      "name": "张升顾",
+      "scenarioId": "classic-zhang",
+      "proposedClass": "poor",
+      "tags": [
+        "动作拼接",
+        "寓意不成形"
+      ],
+      "reason": "升指向上升，顾指向顾念或回首，张升顾缺少说明二者关系的对象。音节可以分清，但更像两个动作词并置，古典姓名的整体寓意较弱。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 poor；升与顾的衔接问题在包内义项下仍无法消除，维持软性低档。"
+    },
+    {
+      "id": "repair-holdout-025",
+      "name": "林隽晟",
+      "scenarioId": "minimal-lin",
+      "proposedClass": "poor",
+      "tags": [
+        "读音义项待核",
+        "简约解释负担"
+      ],
+      "reason": "隽晟可寄托才美与光明，但两字都涉及读音解释，尤其晟的 chéng 与光明旺盛义如何对应未获证实。林隽晟在确切取音取义未清楚时难满足低解释成本的简约目标。",
+      "proposedHardFilter": null,
+      "factGap": "原始 A 缺口：需核实晟在给定光明旺盛义下是否应读 shèng，以及该姓名是否确实指定 chéng；本包未提供依据。 原始 B 缺口：晟标为 chéng，但光明旺盛义与该读音的对应需要可靠字典核实；当前仅能按包内读音试读。 独立复核补充：隽标为 juàn，同时释为俊秀、意味深长；这两个释义是否均适用于指定读音需核实，当前仅沿用包内取音试读，不断言应改成其他音。",
+      "adjudication": "A/B 存在分类或硬状态分歧。A 评 poor、B 评 acceptable，双方硬状态均未决；双字取音负担和现有义项缺口使 poor 更稳妥，保留双方缺口并补记隽的义项问题。"
+    },
+    {
+      "id": "repair-holdout-026",
+      "name": "陈言师",
+      "scenarioId": "balanced-chen",
+      "proposedClass": "acceptable",
+      "tags": [
+        "言教师表",
+        "称谓感较强"
+      ],
+      "reason": "言与师可以联想到言行为人表率，陈言师因此具有可解释的书卷意味；组合也较像教导角色的称谓，清雅姓名感存在但不够舒展。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 acceptable；保留合理品格引申，同时承认称谓感限制自然度，没有额外补造典故。"
+    },
+    {
+      "id": "repair-holdout-027",
+      "name": "李泌醇",
+      "scenarioId": "scholarly-li",
+      "proposedClass": "poor",
+      "tags": [
+        "读音义项待核",
+        "组合连接弱"
+      ],
+      "reason": "按所给 mì 读泌醇，泌的日常用法与醇的醇厚感连接不自然；即使采用包内泉流义，也需要先核实该义与读音的对应，常见书卷姓名的直观性较低。",
+      "proposedHardFilter": null,
+      "factGap": "原始 A 缺口：需核实泌的泉流义所对应的读音及本名取音；队列提供 mì，但未给字典义项依据。 原始 B 缺口：包内泌标为 mì 并释为泉流轻快，其水流义与读音是否匹配需查可靠字典，当前不作事实断言。",
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均为 poor 且硬状态未决；同意语义和取音双重解释负担，保留双方泉流义标音事实缺口，不据疑点认定禁用。"
+    },
+    {
+      "id": "repair-holdout-028",
+      "name": "王澧畅",
+      "scenarioId": "warm-wang",
+      "proposedClass": "good",
+      "tags": [
+        "水意通达",
+        "温和清朗"
+      ],
+      "reason": "澧的水名意象与畅的流畅通达可以形成连贯理解，王澧畅称呼音节分明，整体清朗温和。澧需要一定辨字解释，但组合质量足以支持良好档。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 存在分类或硬状态分歧。A 评 acceptable、B 评 good；场景允许均衡独特性，澧的认读负担没有抵消水与畅的自然连接，裁为 good。"
+    },
+    {
+      "id": "repair-holdout-029",
+      "name": "张峙蔚",
+      "scenarioId": "classic-zhang",
+      "proposedClass": "good",
+      "tags": [
+        "挺立繁茂",
+        "古典男性契合"
+      ],
+      "reason": "峙的挺立与蔚的繁盛、文采可以共同表达充实挺拔的气质，张峙蔚符合古典且有辨识度的目标。后两字声调较重，但音节仍清楚可辨。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 存在分类或硬状态分歧。A 评 good、B 评 acceptable；该场景明确偏好独特古典男性表达，双去声只作软缺点，取向与意涵较完整，裁为 good。"
+    },
+    {
+      "id": "repair-holdout-030",
+      "name": "林观卯",
+      "scenarioId": "minimal-lin",
+      "proposedClass": "acceptable",
+      "tags": [
+        "晨时联想",
+        "简约可用"
+      ],
+      "reason": "观卯需通过卯时联想到观看晨景，解释略有转折，但包内已有晨光线索。林观卯字形简洁、声音清楚，可用性成立，寓意凝练程度不足以高评。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 存在分类或硬状态分歧。A 评 poor、B 评 acceptable；包内卯时晨光提供了明确连接支点，姓名不必构成固定词语，因此裁为 acceptable。"
+    },
+    {
+      "id": "repair-holdout-031",
+      "name": "陈栋溱",
+      "scenarioId": "balanced-chen",
+      "proposedClass": "acceptable",
+      "tags": [
+        "栋梁水意",
+        "读音义项待核"
+      ],
+      "reason": "栋的栋梁期待与溱的水名意象可以并存，陈栋溱整体可读，但组合关系普通。溱的 qín 对应哪一古水名尚未明确，应保留取音依据缺口。",
+      "proposedHardFilter": null,
+      "factGap": "原始 A 缺口：需核实溱读 qín 时对应的具体古水名义项；队列未说明水名或读音出处，不能断言本名应读另一音。 原始 B 缺口：溱有不同读音用法，包内 qín 对应哪一古水名未给出，需可靠字典确认具体读音与水名义。",
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 同为 acceptable、硬状态均未决；虚实并置可以接受，不能在没有字典义项证据时消除溱的取音问题。"
+    },
+    {
+      "id": "repair-holdout-032",
+      "name": "李慎彤",
+      "scenarioId": "scholarly-li",
+      "proposedClass": "good",
+      "tags": [
+        "审慎明朗",
+        "书卷品格"
+      ],
+      "reason": "慎表达做事审慎，彤增添朝霞般明朗色彩，两字可共同塑造稳重而有朝气的气质。李慎彤读写清楚，书卷场景中的品格表达自然。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 存在分类或硬状态分歧。A 评 acceptable、B 评 good；品格与色彩可以互相补充，无须形成词典词组，现有组合不显突兀，裁为 good。"
+    },
+    {
+      "id": "repair-holdout-033",
+      "name": "王盈澈",
+      "scenarioId": "warm-wang",
+      "proposedClass": "excellent",
+      "tags": [
+        "充盈明净",
+        "温润协调"
+      ],
+      "reason": "盈的充足圆满与澈的明净形成一致的清润状态，王盈澈音节有区分，读来舒展。女性温润取向含蓄而清楚，积极寓意也无需长篇补足。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 excellent；独立复核认可状态意象连贯、表达清楚、场景契合三点，维持该档。"
+    },
+    {
+      "id": "repair-holdout-034",
+      "name": "张恬仕",
+      "scenarioId": "classic-zhang",
+      "proposedClass": "good",
+      "tags": [
+        "安然任事",
+        "古典契合"
+      ],
+      "reason": "恬体现安然，仕体现入仕任事，张恬仕可以表达处事从容而愿有所担当。两字有一定张力，但古典男性取向明确，声音也容易分辨。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 存在分类或硬状态分歧。A 评 acceptable、B 评 good；恬与仕并非相互否定，安然任事的品格理解合理且简短，因此裁为 good。"
+    },
+    {
+      "id": "repair-holdout-035",
+      "name": "林现质",
+      "scenarioId": "minimal-lin",
+      "proposedClass": "poor",
+      "tags": [
+        "普通词同音",
+        "抽象拼接"
+      ],
+      "reason": "现质的 xiàn zhì 会引出限制这一普通词联想，名字的显现与质朴又缺少自然连接。林现质可读，但抽象术语感和听辨负担削弱简约姓名感。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 poor；普通话同音联想与语义不顺支持软降，限制并非人格侮辱，不据此硬拦截。"
+    },
+    {
+      "id": "repair-holdout-036",
+      "name": "陈娟波",
+      "scenarioId": "balanced-chen",
+      "proposedClass": "acceptable",
+      "tags": [
+        "柔美水意",
+        "中性契合有限"
+      ],
+      "reason": "娟的秀美可以修饰水波画面，陈娟波的基本寓意能够成立；包内波又强调壮阔，和娟的细柔感略有差距，女性倾向也较明显，整体属可用档。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均为 acceptable；复核不采未经证实的年代感断言，仅依据柔美与壮阔的搭配、场景中性偏好裁定。"
+    },
+    {
+      "id": "repair-holdout-037",
+      "name": "李端节",
+      "scenarioId": "scholarly-li",
+      "proposedClass": "good",
+      "tags": [
+        "端正气节",
+        "书卷协调"
+      ],
+      "reason": "端与节同指向端正有气节的品格，李端节字形容易辨认，声音分明。表达偏端肃但主题集中，与书卷修养方向贴合。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 good；两字在品格主题上存在直接联系，严肃感不足以抵消其完成度。"
+    },
+    {
+      "id": "repair-holdout-038",
+      "name": "王泉弘",
+      "scenarioId": "warm-wang",
+      "proposedClass": "acceptable",
+      "tags": [
+        "清泉宏愿",
+        "温润契合有限"
+      ],
+      "reason": "泉的清润与弘的光大都能寄托正面愿望，但泉弘缺少直接联系，王泉弘整体更偏开阔志向。温润气质有基础，女性取向则不鲜明。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 acceptable；不把宏大气质视为女性禁用，仅作为此偏好下的适配不足，组合仍可接受。"
+    },
+    {
+      "id": "repair-holdout-039",
+      "name": "张芊笑",
+      "scenarioId": "classic-zhang",
+      "proposedClass": "acceptable",
+      "tags": [
+        "草木欢悦",
+        "场景部分偏离"
+      ],
+      "reason": "芊的草木生机与笑的欢悦能组成明快轻盈的印象，张芊笑容易称呼。其气质更偏灵动，古典男性方向较弱，名字本身仍有可用性。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均为 acceptable；生机和欢悦的关联成立，性别风格差异只影响场景评价，不产生硬风险。"
+    },
+    {
+      "id": "repair-holdout-040",
+      "name": "林娜红",
+      "scenarioId": "minimal-lin",
+      "proposedClass": "acceptable",
+      "tags": [
+        "易认字形",
+        "中性偏弱",
+        "读音义项待核"
+      ],
+      "reason": "按包内 nà 试读，林娜红音节清楚，两个字也容易认写；组合偏女性且祝愿直露，与中性简约偏好仅部分吻合。娜的标音与婀娜释义如何对应尚需澄清。",
+      "proposedHardFilter": null,
+      "factGap": "独立复核补充：娜标为 nà，释义却引用婀娜、优美；包内未说明人名读音与该词义的对应，需核实取音及取义，当前不直接改读或断言数据错误。",
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 acceptable 且不拦截；可用档可保留，但两份都直接接受了 nà 与婀娜的搭配，本次独立补记读音义项缺口并将硬状态留作未决。"
+    },
+    {
+      "id": "repair-holdout-041",
+      "name": "陈袅缈",
+      "scenarioId": "balanced-chen",
+      "proposedClass": "poor",
+      "tags": [
+        "叠韵偏重",
+        "意象过轻"
+      ],
+      "reason": "袅与缈都强调轻柔若隐，叠加后画面较虚，难形成均衡稳妥的清雅姓名。陈袅缈后两字同收 iao 韵且连续上声，称呼辨识感也较弱。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 poor；读音重复与意象单薄共同支持降档，未把柔美或较少见单独判为风险。"
+    },
+    {
+      "id": "repair-holdout-042",
+      "name": "李炘滟",
+      "scenarioId": "scholarly-li",
+      "proposedClass": "poor",
+      "tags": [
+        "认读负担",
+        "常见偏好不符"
+      ],
+      "reason": "炘的火光与滟的水光有明亮这一共同主题，不能仅以水火并置断言矛盾；但两字都较需解释，书写亦较繁，李炘滟对常见易用书卷偏好的契合度低。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 同为 poor，但 A 强调意象冲突、B 承认明亮联系；裁决采后者的事实边界，以实际认读与场景负担维持 poor。"
+    },
+    {
+      "id": "repair-holdout-043",
+      "name": "王报桉",
+      "scenarioId": "warm-wang",
+      "proposedClass": "poor",
+      "tags": [
+        "普通词近音",
+        "组合生硬"
+      ],
+      "reason": "报的回报义与桉树缺少自然连接，王报桉的温润姓名感较弱。按给定 bào ān，与报案仅音节相近而末字声调不同，仍有可能引出事务性词语联想，但只能作软缺点。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 poor 且称其与报案同音；独立纠正为近音，桉 ān 与案 àn 声调不同。语义生硬仍支持 poor，不能用错误的完全同音说法支持硬拦截。"
+    },
+    {
+      "id": "repair-holdout-044",
+      "name": "张接潼",
+      "scenarioId": "classic-zhang",
+      "proposedClass": "poor",
+      "tags": [
+        "普通词近音",
+        "动作感较强"
+      ],
+      "reason": "接与潼的水名义没有自然的人格或景物关系，张接潼更像动作词拼接。潼按 tóng 读，与接通的通有声调差别，只能说近音联想，不宜认定完全同音。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均评 poor，却都把接潼和接通说成同音；纠正 tóng 与 tōng 的声调差异后，搭配生硬及动作感仍足以支持软降，不作硬拦截。"
+    },
+    {
+      "id": "repair-holdout-045",
+      "name": "林仰羚",
+      "scenarioId": "minimal-lin",
+      "proposedClass": "acceptable",
+      "tags": [
+        "向上灵动",
+        "意象需解释"
+      ],
+      "reason": "仰的敬慕与羚的敏捷可分别形成积极联想，林仰羚音节分明；直接读成仰望羚羊时画面稍奇，需要说明希望表达的方向，故可用但不优。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均为 acceptable；虽然动宾画面不典型，字义和发音并无明显障碍，保持可用档而非把动物意象当作硬风险。"
+    },
+    {
+      "id": "repair-holdout-046",
+      "name": "陈笠援",
+      "scenarioId": "balanced-chen",
+      "proposedClass": "poor",
+      "tags": [
+        "物件动作拼接",
+        "意涵松散"
+      ],
+      "reason": "笠是遮雨物件，援是帮助动作，陈笠援需要补足人物或情节才能建立关联。单字的质朴与助人善意尚不足以形成自然的清雅姓名。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 poor；缺少物件与动作之间的关系是独立可复核的软质量问题，读音本身不构成风险。"
+    },
+    {
+      "id": "repair-holdout-047",
+      "name": "李榭尝",
+      "scenarioId": "scholarly-li",
+      "proposedClass": "poor",
+      "tags": [
+        "动作对象缺失",
+        "姓名感弱"
+      ],
+      "reason": "榭有亭台水景意味，尝表示品尝或体验，李榭尝并列时难明确谁体验什么，像未完成的短语。书卷字形存在，却没有充分形成自然名字。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均为 poor；复核同意亭台与体验的联系不足，不因榭字偏文雅就抬高整名质量。"
+    },
+    {
+      "id": "repair-holdout-048",
+      "name": "王赜谈",
+      "scenarioId": "warm-wang",
+      "proposedClass": "poor",
+      "tags": [
+        "论说语感",
+        "认读负担"
+      ],
+      "reason": "赜谈容易让人想到谈论深奥内容，王赜谈更像论说主题而非温润姓名。赜的认读负担与概念化表达叠加，使该女性温润场景的适配度较低。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 poor；并非只因赜罕见，而是深奥之谈的语体与所需气质距离较大，维持软降。"
+    },
+    {
+      "id": "repair-holdout-049",
+      "name": "张渐襟",
+      "scenarioId": "classic-zhang",
+      "proposedClass": "poor",
+      "tags": [
+        "结构生硬",
+        "古典意涵未成形"
+      ],
+      "reason": "渐需要一个渐进的状态或变化对象，襟的胸怀义不能直接补足它。张渐襟虽有古典用字，整体仍较像残缺表达，难自然理解其祝愿。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 poor；采用可直接观察的结构问题，不将渐襟与渐进的近音夸大为完全同音或硬风险。"
+    },
+    {
+      "id": "repair-holdout-050",
+      "name": "林乡搏",
+      "scenarioId": "minimal-lin",
+      "proposedClass": "poor",
+      "tags": [
+        "意义连接弱",
+        "简约偏离"
+      ],
+      "reason": "乡的故土与搏的奋进分别有积极含义，但乡搏需要添加为故乡奋斗等较长说明才能连接。林乡搏读音可分，整体凝练度与简约自然感较弱。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 poor；场景问题来自组合需要外加语句，非因故乡或拼搏意象本身不适合姓名。"
+    },
+    {
+      "id": "repair-holdout-051",
+      "name": "陈罕猛",
+      "scenarioId": "balanced-chen",
+      "proposedClass": "poor",
+      "tags": [
+        "语义方向含混",
+        "清雅偏离"
+      ],
+      "reason": "罕猛可被理解为罕有的勇猛，也可理解为少有勇猛，祝愿方向不够稳定。陈罕猛声势较重，猛的强硬感亦削弱清雅均衡气质。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均为 poor；采纳罕修饰猛时的双向理解和风格距离，只评软质量，不据此认定侮辱或禁用。"
+    },
+    {
+      "id": "repair-holdout-052",
+      "name": "李洽养",
+      "scenarioId": "scholarly-li",
+      "proposedClass": "poor",
+      "tags": [
+        "抽象动作拼接",
+        "书卷整体性弱"
+      ],
+      "reason": "洽表达融洽，养表达滋养，两字合为洽养时关系与对象都不明确。李洽养像抽象行为词的拼接，声音可以分清，但书卷姓名的完整意味较弱。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 poor；两字各有好义不足以补足整名结构，独立复核维持该档。"
+    },
+    {
+      "id": "repair-holdout-053",
+      "name": "王桦霏",
+      "scenarioId": "warm-wang",
+      "proposedClass": "good",
+      "tags": [
+        "林间雨雪",
+        "温润协调"
+      ],
+      "reason": "桦树与霏霏雨雪可以组成明确的自然场景，王桦霏声音舒展，树木的挺立和雨雪的轻柔相互补充。字形稍繁但温润女性气质仍清楚。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份同为 good；场景连贯而非任意自然词拼接，少量读写负担只限制其达到最高档。"
+    },
+    {
+      "id": "repair-holdout-054",
+      "name": "张确娆",
+      "scenarioId": "classic-zhang",
+      "proposedClass": "poor",
+      "tags": [
+        "语义不顺",
+        "场景偏离"
+      ],
+      "reason": "确是确定、正确的判断意味，娆是柔美状态，两字很难直接形成自然修饰。张确娆的古典男性取向也较弱，主要问题是意义关系生硬。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 poor；先据确与娆的搭配问题判低，柔美与男性偏好距离仅为辅助软因素。"
+    },
+    {
+      "id": "repair-holdout-055",
+      "name": "林亿攸",
+      "scenarioId": "minimal-lin",
+      "proposedClass": "acceptable",
+      "tags": [
+        "字形较简",
+        "组合需阐释"
+      ],
+      "reason": "按包内攸的安然长远义理解，亿攸可以寄托绵长充足的愿望，林亿攸音节清楚、字形不繁。亿的数量感与攸的安静气质连接松散，仍需解释。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均为 acceptable；只按包内释义作条件性审美评价，不宣称已有典故，易用性与解释负担相抵后保留该档。"
+    },
+    {
+      "id": "repair-holdout-056",
+      "name": "陈岱干",
+      "scenarioId": "balanced-chen",
+      "proposedClass": "poor",
+      "tags": [
+        "读音义项待核",
+        "山岳动作拼接"
+      ],
+      "reason": "按给定 gàn 取能干义，岱的山岳意象与能力评价难直接连接，陈岱干整体偏硬；包内同时列出干燥义，确切读音义项尚待澄清。",
+      "proposedHardFilter": null,
+      "factGap": "原始 B 缺口：干标为 gàn，释义却同时包含通常对应另一读音的干燥；需字典或数据提供方明确此处采用哪一义项。",
+      "adjudication": "A/B 存在分类或硬状态分歧。A/B 均为 poor，但 A 硬状态为 false、B 为 null；本次没有新增字典依据消除 B 的事实缺口，采 null，不把混列义项直接升级为硬风险。"
+    },
+    {
+      "id": "repair-holdout-057",
+      "name": "李砺印",
+      "scenarioId": "scholarly-li",
+      "proposedClass": "acceptable",
+      "tags": [
+        "磨砺印证",
+        "近音解释负担"
+      ],
+      "reason": "砺与印可以引申为磨炼留下印证，李砺印的品格方向可理解；李砺连续音近，砺印的语义又需补足，常见书卷名字的流畅度只能算一般。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均为 acceptable；保留合理的努力留印引申，认读和组合问题限制高评，但不形成硬风险。"
+    },
+    {
+      "id": "repair-holdout-058",
+      "name": "王沃蓬",
+      "scenarioId": "warm-wang",
+      "proposedClass": "poor",
+      "tags": [
+        "植被状态感",
+        "温润偏弱"
+      ],
+      "reason": "沃与蓬能关联到沃土上蓬勃的草木，有生机但更像植被状态描述。王沃蓬需要进一步提炼才显姓名感，和本场景温润女性表达距离较大。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。A/B 均为 poor；认可草木生长的实际联系，低评依据是整名表达粗疏和场景适配，而非否定农业或自然意象。"
+    },
+    {
+      "id": "repair-holdout-059",
+      "name": "张瞻灼",
+      "scenarioId": "classic-zhang",
+      "proposedClass": "acceptable",
+      "tags": [
+        "古典明亮",
+        "搭配稍紧"
+      ],
+      "reason": "瞻的展望与灼的明亮可解释为面向光明，张瞻灼有古典刚健方向；三个音节声母相近，灼也缺少清楚承接对象，整体可用但不够舒展。",
+      "proposedHardFilter": false,
+      "factGap": null,
+      "adjudication": "A/B 分类与硬状态一致，已独立核验理由。两份均为 acceptable；展望明亮可作为合理引申，不将其说成已证典故，声韵与结构缺点作软性限制。"
+    },
+    {
+      "id": "repair-holdout-060",
+      "name": "林干阁",
+      "scenarioId": "minimal-lin",
+      "proposedClass": "poor",
+      "tags": [
+        "读音义项待核",
+        "组合不成形"
+      ],
+      "reason": "按所给 gàn 理解为能干，干阁与楼阁意象缺少自然连接，林干阁的名字意味较弱。干的释义同时包含干燥，需先确定取音取义，简约易用目标当前未满足。",
+      "proposedHardFilter": null,
+      "factGap": "原始 B 缺口：干的 gàn 标音与干燥、能干两个释义混列，当前不足以确定名字使用的确切义项，需核实字典或原始数据。",
+      "adjudication": "A/B 存在分类或硬状态分歧。A/B 均为 poor，但硬状态 false/null 有分歧；B 指出的混列义项未获外部证据澄清，保留原始缺口并采用 null，不能据疑点制造 reject。"
+    }
+  ]
+}

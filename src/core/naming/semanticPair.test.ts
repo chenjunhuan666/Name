@@ -5,7 +5,7 @@ import {
 } from '../../data/namingConstraints';
 import type { NamingCharacter } from '../../types';
 import { passesSemanticFilter } from './filters/semanticFilter';
-import { assessSemanticPair, assessSemanticPairV3 } from './semanticPair';
+import { assessSemanticPair, assessSemanticPairV3, assessSemanticPairRepair } from './semanticPair';
 
 function character(
   char: string,
@@ -27,6 +27,17 @@ function character(
 }
 
 describe('assessSemanticPair', () => {
+  it('修复候选的语义角色不从风格标签推断，软分不改变硬过滤结果', () => {
+    const first = character('甲', '第一项标记', ['自然']);
+    const second = character('乙', '第二项标记', ['温润']);
+    const repair = assessSemanticPairRepair(first, second);
+    const restyled = assessSemanticPairRepair({ ...first, styleTags: ['儒雅'] }, { ...second, styleTags: ['自然'] });
+    expect(repair.semanticRoles).toEqual(restyled.semanticRoles);
+    expect(repair.roleRelation).toEqual(restyled.roleRelation);
+    expect(passesSemanticFilter(repair)).toBe(passesSemanticFilter(assessSemanticPair(first, second)));
+    expect(repair.semanticRoles).not.toEqual(assessSemanticPairV3(first, second).semanticRoles);
+  });
+
   it('为风格一致且字义不重复的组合保留正向评估', () => {
     const assessment = assessSemanticPair(
       character('清', '清澈明净', ['清雅', '书卷']),

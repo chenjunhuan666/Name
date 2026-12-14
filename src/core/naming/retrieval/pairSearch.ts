@@ -18,7 +18,7 @@ import { passesPairFilter } from '../filters/pairFilter';
 import { assessHomophone } from '../homophone';
 import { assessPhonetics } from '../phonetic';
 import { scoreName, scoreNameV3 } from '../scorer';
-import { assessSemanticPair, assessSemanticPairV3 } from '../semanticPair';
+import { assessSemanticPair, assessSemanticPairV3, assessSemanticPairRepair } from '../semanticPair';
 import { scoreNamingCharacter } from './buckets';
 
 export interface PairSearchOptions {
@@ -30,7 +30,17 @@ export interface PairSearchOptions {
   preference?: NamingPreference;
   limit: number;
   beamWidthPerFirst: number;
-  rankingModel?: 'v2' | 'v3';
+  rankingModel?: 'v2' | 'v3' | 'repair';
+  traceGivenNames?: readonly string[];
+}
+
+export interface PairTrace {
+  pairEligible: boolean;
+  beamSelected: boolean;
+  scored: boolean;
+  rankBeforeDiversity: number | null;
+  finalRank: number | null;
+  stoppedAt: 'pair-filter' | 'classic-filter' | 'homophone-filter' | 'beam' | 'score' | 'retained-capacity' | 'diversity' | 'returned';
 }
 
 export interface PairSearchResult {
@@ -39,6 +49,7 @@ export interface PairSearchResult {
   beamCandidateCount: number;
   fullScoreCandidateCount: number;
   retrievedGivenNames: string[];
+  traces: Record<string, PairTrace>;
 }
 
 interface BeamCandidate {
@@ -122,11 +133,13 @@ function buildGeneratedName(
     surnameStrokes: number[];
     hasCompleteSurnamePronunciation: boolean;
     tendencies?: ElementTendency[];
-    rankingModel: 'v2' | 'v3';
+    rankingModel: 'v2' | 'v3' | 'repair';
   },
 ): GeneratedName | undefined {
   const { first, second, classic } = candidate;
-  const semanticAssessment = context.rankingModel === 'v3'
+  const semanticAssessment = context.rankingModel === 'repair'
+    ? assessSemanticPairRepair(first, second)
+    : context.rankingModel === 'v3'
     ? assessSemanticPairV3(first, second)
     : assessSemanticPair(first, second);
   const givenName = first.char + second.char;
@@ -205,6 +218,7 @@ export function searchNamePairs({
   limit,
   beamWidthPerFirst,
   rankingModel = 'v2',
+  traceGivenNames = [],
 }: PairSearchOptions): PairSearchResult {
   const normalizedSurname = surname.trim();
   const safeBeamWidth = Math.max(1, Math.floor(beamWidthPerFirst));
@@ -223,22 +237,38 @@ export function searchNamePairs({
     surnamePronunciations.length === [...normalizedSurname].length;
   const beam: BeamCandidate[] = [];
   let consideredPairCount = 0;
+  const traces: Record<string, PairTrace> = {};
+  const tracked = new Set(traceGivenNames);
 
   for (const first of characters) {
     const perFirst: BeamCandidate[] = [];
     for (const second of characters) {
       consideredPairCount += 1;
-      const semantic = rankingModel === 'v3'
+      const givenName = first.char + second.char;
+      const trace: PairTrace | undefined = tracked.has(givenName) ? {
+        pairEligible: false, beamSelected: false, scored: false,
+        rankBeforeDiversity: null, finalRank: null, stoppedAt: 'pair-filter',
+      } : undefined;
+      if (trace) traces[givenName] = trace;
+      const semantic = rankingModel === 'repair'
+        ? assessSemanticPairRepair(first, second)
+        : rankingModel === 'v3'
         ? assessSemanticPairV3(first, second)
         : assessSemanticPair(first, second);
       if (!passesPairFilter(first, second, semantic, preference)) {
         continue;
       }
-      const givenName = first.char + second.char;
       const classic = classicPhraseIndex.get(givenName);
       if (!matchesClassicPreference(classic, preference?.classicPreference)) {
+        if (trace) trace.stoppedAt = 'classic-filter';
         continue;
       }
+      // Full-name hard rejects must never consume the limited Beam quota.
+      if (!passesHomophoneFilter(assessHomophone(surnamePinyin, [first.pinyin, second.pinyin]))) {
+        if (trace) trace.stoppedAt = 'homophone-filter';
+        continue;
+      }
+      if (trace) { trace.pairEligible = true; trace.stoppedAt = 'beam'; }
       perFirst.push({
         first,
         second,
@@ -268,6 +298,8 @@ export function searchNamePairs({
     limit,
   );
   for (const candidate of beam) {
+    const trace = traces[candidate.first.char + candidate.second.char];
+    if (trace) { trace.beamSelected = true; trace.stoppedAt = 'score'; }
     const name = buildGeneratedName(candidate, {
       surname: normalizedSurname,
       surnamePinyin,
@@ -279,6 +311,7 @@ export function searchNamePairs({
     });
     if (name) {
       generated.push(name);
+      if (trace) { trace.scored = true; trace.stoppedAt = 'retained-capacity'; }
     }
     if (
       generated.length >=
@@ -289,12 +322,18 @@ export function searchNamePairs({
   }
 
   const sorted = generated.sort(compareNames).slice(0, retainedCapacity);
+  const names = rerankForDiversity(sorted, limit, rankingModel !== 'v2' ? V3_DIVERSITY_LIMITS : undefined);
+  sorted.forEach((name, index) => {
+    const trace = traces[name.givenName];
+    if (trace) { trace.rankBeforeDiversity = index + 1; trace.stoppedAt = 'diversity'; }
+  });
+  names.forEach((name, index) => {
+    const trace = traces[name.givenName];
+    if (trace) { trace.finalRank = index + 1; trace.stoppedAt = 'returned'; }
+  });
   return {
-    names: rerankForDiversity(
-      sorted,
-      limit,
-      rankingModel === 'v3' ? V3_DIVERSITY_LIMITS : undefined,
-    ),
+    names,
+    traces,
     consideredPairCount,
     beamCandidateCount: beam.length,
     fullScoreCandidateCount: beam.length,

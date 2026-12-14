@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "sourceCommitAtGeneration": "531fa140249b48430bb8a2cd4f4d56bfd60c0d21",
+  "provenance": "Commit identifies the checkout base, not a claim that working-tree changes are committed. Artifact hashes identify the release data. Check does not require HEAD equality.",
+  "versions": {
+    "STORAGE_SCHEMA_VERSION": 2,
+    "DATA_VERSION": "3.0.0",
+    "RULE_VERSION": "3.0.0",
+    "NAMING_MODEL_VERSION": "3.0.0"
+  },
+  "artifactCount": 28,
+  "artifacts": [
+    {
+      "path": "pnpm-lock.yaml",
+      "bytes": 64919,
+      "sha256": "434dc78d2b56c2fd777496e4cf9ddfa45ec6476e517a13033cc3225d33ae6e48"
+    },
+    {
+      "path": "public/data/bazi/classical/di-tian-sui.json",
+      "bytes": 11093,
+      "sha256": "2b0f3d97fcaa18ae7dcc56510a994afcd59be343c17ab868ab30f6f4d7880516"
+    },
+    {
+      "path": "public/data/bazi/classical/index.json",
+      "bytes": 1490,
+      "sha256": "d34cbced70ff1f6fbc8b06b6d2d10b491d69a0d196527b0b6f4867342a4430b2"
+    },
+    {
+      "path": "public/data/bazi/classical/qiongtong-baojian.json",
+      "bytes": 45232,
+      "sha256": "39cb025bb3bdf5bd1074bea6c118ca67d173c2bcb0cc0707326e80c54e16aeac"
+    },
+    {
+      "path": "public/data/bazi/classical/sanming-tonghui.json",
+      "bytes": 9841,
+      "sha256": "cb457f862be68f9ba85c8de056139a9fb24c556c6de13e52e39463905b20a89d"
+    },
+    {
+      "path": "public/data/bazi/classical/yuanhai-ziping.json",
+      "bytes": 308355,
+      "sha256": "6a9e20d25bfd851e4d362f77679a6b73b158f7b707781560d358264824ca4f88"
+    },
+    {
+      "path": "public/data/bazi/classical/ziping-zhenquan.json",
+      "bytes": 11653,
+      "sha256": "4d56640fffc80b1e324bfd331a3199122e236ecd358f97a5ba15a4086a40c0c3"
+    },
+    {
+      "path": "public/data/bazi/references.json",
+      "bytes": 3259,
+      "sha256": "742836ecaaad70e1c3db99addf7236b90f197d2871b37e6710a221c7b1ec9941"
+    },
+    {
+      "path": "public/data/bazi/rules.json",
+      "bytes": 12992,
+      "sha256": "a44210ee1bcf0afa687ac4e5a7673e8dc08c7d4f1d8b15c6453da92e18898590"
+    },
+    {
+      "path": "public/data/characters/basic.json",
+      "bytes": 567802,
+      "sha256": "bd961a177645660c88cdf627766ad15c8f2fc5cb99cc003fb3eced8f5ab2c278"
+    },
+    {
+      "path": "public/data/characters/kangxi-index.json",
+      "bytes": 1098142,
+      "sha256": "300a3b20adc3093e39ee5b097414d8b77c39c0a9229c037ba5be0d3b8f1c8fa4"
+    },
+    {
+      "path": "public/data/characters/pronunciations.json",
+      "bytes": 557528,
+      "sha256": "e8cd5ba7d943f00c0d5053c8a6bf4ec6153b3f6ca9ac59354da9229a4d31c216"
+    },
+    {
+      "path": "public/data/characters/recommended-v2.json",
+      "bytes": 1878223,
+      "sha256": "b4cd2246b659796c3e1e7f8c78de7daad0d87c4077b219070c7c87316b1fc92b"
+    },
+    {
+      "path": "public/data/characters/standard.json",
+      "bytes": 583682,
+      "sha256": "7e4e38e385e4e14d3904753994746a2b8a8727f92483c60e126045d447b1e8e1"
+    },
+    {
+      "path": "public/data/classics/basic.json",
+      "bytes": 722465,
+      "sha256": "66bb17aa3c4ed3f2ae52e9ee1fc0de8fe7a47fa082c3e910be3de2cd3b27924c"
+    },
+    {
+      "path": "public/data/classics/character-sources.json",
+      "bytes": 926164,
+      "sha256": "3ed6bacd998a7435e9f454f35d35f635991532cc752f83e96b5c180457cc56c1"
+    },
+    {
+      "path": "public/data/classics/core/chuci.json",
+      "bytes": 147497,
+      "sha256": "088adbff46a86ad755ae832d31178781374468e310532da380f1c0b8e9894576"
+    },
+    {
+      "path": "public/data/classics/core/lunyu.json",
+      "bytes": 78988,
+      "sha256": "75b9a0e256a30e64f20435a32150340c370a65fb8d5492bd407a179404709b9e"
+    },
+    {
+      "path": "public/data/classics/core/mengzi.json",
+      "bytes": 148484,
+      "sha256": "65cc9c24d5d766247908755901cc89829e545916e2dd19c0cd1b133d9bb34eb7"
+    },
+    {
+      "path": "public/data/classics/core/shijing.json",
+      "bytes": 254918,
+      "sha256": "29878045952b9a557ad282fd86f7deff5f52292336d367525104a2fc08d33ba3"
+    },
+    {
+      "path": "public/data/classics/core/zhouyi.json",
+      "bytes": 152788,
+      "sha256": "c054fe69e2e329389883c2ecdba0facb8210d6e7f45abfcc8d052c0a0725f327"
+    },
+    {
+      "path": "public/data/classics/core/zhuangzi.json",
+      "bytes": 303758,
+      "sha256": "d311ff89c19d30dd651fd0bc2834cd69482a51e8258acd3b90da1e4253b6b293"
+    },
+    {
+      "path": "public/data/classics/index.json",
+      "bytes": 2336,
+      "sha256": "f0afff166febac838e4ed5d8a2be42b767d98ff0be7a47e84e61a0534d391dc1"
+    },
+    {
+      "path": "public/data/classics/manual-imagery.json",
+      "bytes": 735,
+      "sha256": "ad08dae9aef23236bfe620b5cb00e291a63b2e1f80fdcb931c1871f961797f49"
+    },
+    {
+      "path": "public/data/classics/song/songci.json",
+      "bytes": 227724,
+      "sha256": "c713cc9e32cf0131ab48932a9bf1fb92d5d5e9047a837d064a217a76bda70c9d"
+    },
+    {
+      "path": "public/data/classics/tang/tang.json",
+      "bytes": 92335,
+      "sha256": "7324c85e02405be3cee11ea29a5c3e99ebbc19cb6fca499edb147db23717a499"
+    },
+    {
+      "path": "src/config/version.ts",
+      "bytes": 160,
+      "sha256": "101d58795e9bcd7ffa5c374cf9fccdb3f052ce24f095d3d8c37fbf99fcd099e1"
+    },
+    {
+      "path": "src/data/bazi/rules.json",
+      "bytes": 15418,
+      "sha256": "fe623fc0b5fd2b0af824282a23f844665697e4d52432c34318778acbad1b40a2"
+    }
+  ]
+}

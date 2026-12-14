@@ -41,6 +41,9 @@ jobs:
       - name: Build
         run: pnpm run build
 
+      - name: Verify release artifacts
+        run: pnpm run data:manifest:release:check && pnpm run notices:check && pnpm run audit:phase7:static
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 

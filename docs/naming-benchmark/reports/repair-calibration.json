@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "holdoutRead": false,
+  "candidate": "meaning-only semantic roles; single meaning contribution; V2 hard-filter and weights retained",
+  "selectionPolicy": "Four scales predeclared; choose on train only with seven metrics non-regressing, then validate the single selected scale. No retry on holdout.",
+  "baseline": {
+    "train": {
+      "top20Precision": 0.19,
+      "top20Recall": 0,
+      "ndcg20": 0.6362,
+      "rejectRecall": 0,
+      "rejectPrecision": 0,
+      "pairwiseAccuracy": 0.577,
+      "diversityScore": 0.6
+    },
+    "validation": {
+      "top20Precision": 0.1333,
+      "top20Recall": 0,
+      "ndcg20": 0.8284,
+      "rejectRecall": 0,
+      "rejectPrecision": 0,
+      "pairwiseAccuracy": 0.5274,
+      "diversityScore": 0
+    }
+  },
+  "trials": [
+    {
+      "scale": 0.5,
+      "metrics": {
+        "top20Precision": 0.2,
+        "top20Recall": 0,
+        "ndcg20": 0.6498,
+        "rejectRecall": 0,
+        "rejectPrecision": 0,
+        "pairwiseAccuracy": 0.5818,
+        "diversityScore": 0.6
+      },
+      "gate": {
+        "passed": true,
+        "regressions": [],
+        "improvements": [
+          "top20Precision",
+          "ndcg20",
+          "pairwiseAccuracy"
+        ]
+      }
+    },
+    {
+      "scale": 1,
+      "metrics": {
+        "top20Precision": 0.2,
+        "top20Recall": 0,
+        "ndcg20": 0.651,
+        "rejectRecall": 0,
+        "rejectPrecision": 0,
+        "pairwiseAccuracy": 0.5861,
+        "diversityScore": 0.6
+      },
+      "gate": {
+        "passed": true,
+        "regressions": [],
+        "improvements": [
+          "top20Precision",
+          "ndcg20",
+          "pairwiseAccuracy"
+        ]
+      }
+    },
+    {
+      "scale": 1.5,
+      "metrics": {
+        "top20Precision": 0.2,
+        "top20Recall": 0,
+        "ndcg20": 0.6437,
+        "rejectRecall": 0,
+        "rejectPrecision": 0,
+        "pairwiseAccuracy": 0.5885,
+        "diversityScore": 0.6
+      },
+      "gate": {
+        "passed": true,
+        "regressions": [],
+        "improvements": [
+          "top20Precision",
+          "ndcg20",
+          "pairwiseAccuracy"
+        ]
+      }
+    },
+    {
+      "scale": 2,
+      "metrics": {
+        "top20Precision": 0.2,
+        "top20Recall": 0,
+        "ndcg20": 0.6444,
+        "rejectRecall": 0,
+        "rejectPrecision": 0,
+        "pairwiseAccuracy": 0.5891,
+        "diversityScore": 0.6
+      },
+      "gate": {
+        "passed": true,
+        "regressions": [],
+        "improvements": [
+          "top20Precision",
+          "ndcg20",
+          "pairwiseAccuracy"
+        ]
+      }
+    }
+  ],
+  "selectedScale": 1,
+  "validationMetrics": {
+    "top20Precision": 0.1333,
+    "top20Recall": 0,
+    "ndcg20": 0.8301,
+    "rejectRecall": 0,
+    "rejectPrecision": 0,
+    "pairwiseAccuracy": 0.5396,
+    "diversityScore": 0.2
+  },
+  "validationGate": {
+    "passed": true,
+    "regressions": [],
+    "improvements": [
+      "ndcg20",
+      "pairwiseAccuracy"
+    ]
+  },
+  "generation": [
+    {
+      "id": "balanced-chen",
+      "count": 20,
+      "requested": 20,
+      "deterministic": true,
+      "signature": "702a90be038b699d10edbf2cdd7a0addf808670429712efdc8fba7db2d5459b0"
+    },
+    {
+      "id": "scholarly-li",
+      "count": 20,
+      "requested": 20,
+      "deterministic": true,
+      "signature": "7d42397d029feb7f254100c3b89f063f76523227ba4fa81f71f91431bec29bac"
+    },
+    {
+      "id": "warm-wang",
+      "count": 20,
+      "requested": 20,
+      "deterministic": true,
+      "signature": "9731deac1ddc7137f717f15c424584775c7214ee77b5e1171f2102f21afd74ba"
+    },
+    {
+      "id": "classic-zhang",
+      "count": 20,
+      "requested": 20,
+      "deterministic": true,
+      "signature": "847fe596b209b08bf58f421ebe874b4b7f16c6b212e1dd2b2209e2aa0a928b7a"
+    },
+    {
+      "id": "minimal-lin",
+      "count": 20,
+      "requested": 20,
+      "deterministic": true,
+      "signature": "e53b9946542591e45aa13724f8a56a24495e17d5f0996644022b2456905925b5"
+    }
+  ],
+  "generationPassed": true,
+  "readyForIndependentHoldout": true
+}

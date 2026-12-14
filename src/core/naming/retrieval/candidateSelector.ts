@@ -82,11 +82,9 @@ function buildBuckets(
     classic: ranked.filter((character) =>
       classicCharacters.has(character.char),
     ),
-    exploration: [...ranked].sort(
-      (left, right) =>
-        right.rarity - left.rarity ||
-        left.char.localeCompare(right.char, 'zh-CN'),
-    ),
+    // Explore beyond element-heavy ranking without preferentially promoting
+    // rare characters. Stable sort preserves the ranked tie-break order.
+    exploration: [...ranked].sort((left, right) => left.rarity - right.rarity),
   };
 }
 
@@ -176,17 +174,23 @@ export function selectRetrievalCandidates({
     .slice(0, Math.min(legacyFloorCount, safeTarget))
     .forEach((character) => add(character, 'legacy-floor'));
 
+  // The V2 floor is a compatibility reservation. Allocate the remaining slots
+  // separately so an earlier bucket cannot consume later buckets' expansion.
+  const expansionCount = safeTarget - selected.size;
+  let allocated = 0;
+  QUOTA_ORDER.forEach((quota) => {
+    quotaUsage[quota].target = Math.floor(expansionCount * NAMING_RETRIEVAL.quotaRatios[quota]);
+    allocated += quotaUsage[quota].target;
+  });
+  const remainderOrder = [...QUOTA_ORDER].sort((left, right) =>
+    (expansionCount * NAMING_RETRIEVAL.quotaRatios[right]) % 1 -
+    (expansionCount * NAMING_RETRIEVAL.quotaRatios[left]) % 1);
+  remainderOrder.slice(0, expansionCount - allocated).forEach((quota) => {
+    quotaUsage[quota].target += 1;
+  });
+
   QUOTA_ORDER.forEach((quota) => {
     const usage = quotaUsage[quota];
-    for (const character of buckets[quota]) {
-      if (usage.selected >= usage.target) {
-        break;
-      }
-      if (selected.has(character.char)) {
-        recordAssignment(character, quota);
-        usage.selected += 1;
-      }
-    }
     for (const character of buckets[quota]) {
       if (usage.selected >= usage.target || selected.size >= safeTarget) {
         break;

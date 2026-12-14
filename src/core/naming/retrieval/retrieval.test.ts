@@ -8,6 +8,7 @@ import type {
 } from '../../../types';
 import { selectRetrievalCandidates } from './candidateSelector';
 import { generateNamesV3WithDiagnostics } from './index';
+import { searchNamePairs } from './pairSearch';
 
 const elements: FiveElement[] = ['木', '火', '土', '金', '水'];
 const tendencies: ElementTendency[] = elements.map((element, index) => ({
@@ -46,6 +47,55 @@ function character(index: number): NamingCharacter {
 }
 
 describe('V3 姓名候选检索', () => {
+  it('V2 保底之外为每个桶预留增量配额，后置典籍与探索桶不被挤占', () => {
+    const characters = Array.from({ length: 80 }, (_, index) => ({
+      ...character(index), element: index < 60 ? '木' as const : '水' as const,
+      rarity: index < 60 ? 0.2 : 0.1,
+      styleTags: ['清雅'],
+    }));
+    const classicCharacters = new Set(characters.slice(70).map(({ char }) => char));
+    const result = selectRetrievalCandidates({ characters, tendencies, preference,
+      classicCharacters, targetCount: 40, legacyFloorCount: 20 });
+    expect(result.candidates).toHaveLength(40);
+    expect(Object.values(result.assignments).filter((tags) => tags.includes('legacy-floor'))).toHaveLength(20);
+    expect(result.quotaUsage).toEqual({
+      element: { target: 8, selected: 8 }, style: { target: 5, selected: 5 },
+      gender: { target: 2, selected: 2 }, classic: { target: 2, selected: 2 },
+      exploration: { target: 3, selected: 3 },
+    });
+    expect(result.candidates.filter(({ char }) => classicCharacters.has(char)).length).toBeGreaterThanOrEqual(2);
+    expect(result.candidates.filter(({ char }) => result.assignments[char].includes('exploration'))
+      .every(({ rarity }) => rarity === 0.1)).toBe(true);
+  });
+
+  it('全名谐音硬拒绝在 Beam 截断前执行，风险组合不挤掉安全候选', () => {
+    const chars = [
+      { ...character(0), char: '梅', pinyin: 'méi', tone: 2 as const },
+      { ...character(1), char: '雍', pinyin: 'yōng', tone: 1 as const },
+      { ...character(2), char: '宁', pinyin: 'níng', tone: 2 as const },
+    ].map((item) => ({ ...item, element: '木' as const, rarity: 0, styleTags: ['清雅'], meaning: `${item.char}的正向含义` }));
+    // 梅雍命中 given 范围的 meiyong，梅宁不命中；风险组合的异调
+    // 粗排奖励高于安全组合，旧实现会让它先占据唯一 Beam 名额。
+    const result = searchNamePairs({ surname: '陈', characters: chars,
+      pronunciations,
+      beamWidthPerFirst: 1, limit: 20, traceGivenNames: ['梅雍', '梅宁'] });
+    expect(result.retrievedGivenNames).not.toContain('梅雍');
+    expect(result.traces['梅雍']).toMatchObject({ stoppedAt: 'homophone-filter', beamSelected: false });
+    expect(result.traces['梅宁']).toMatchObject({ pairEligible: true, beamSelected: true, scored: true });
+    expect(result.names.some(({ givenName }) => givenName === '梅宁')).toBe(true);
+  });
+
+  it('诊断区分字池丢失且不改变生成结果', () => {
+    const chars = Array.from({ length: 12 }, (_, index) => character(index));
+    const options = { surname: '陈', characters: chars, pronunciations, limit: 10 };
+    const config = { targetCharacterCount: 10, legacyFloorCount: 5, beamWidthPerFirst: 3 };
+    const normal = generateNamesV3WithDiagnostics(options, config);
+    const traced = generateNamesV3WithDiagnostics(options, { ...config, traceGivenNames: ['不存在', normal.names[0].givenName] });
+    expect(traced.names).toEqual(normal.names);
+    expect(traced.traces?.['不存在']).toEqual({ stoppedAt: 'character-pool' });
+    expect(traced.traces?.[normal.names[0].givenName]).toMatchObject({ stoppedAt: 'returned', finalRank: 1 });
+  });
+
   it('先执行强约束，并在多标签配额中确定性去重和补位', () => {
     const characters = Array.from({ length: 40 }, (_, index) => character(index));
     const required = characters[35].char;
@@ -175,5 +225,15 @@ describe('V3 姓名候选检索', () => {
       .toBeGreaterThanOrEqual(6);
     expect(new Set(first.names.map(({ givenName }) => [...givenName][1])).size)
       .toBeGreaterThanOrEqual(6);
+  });
+
+  it('repair 影子路径仅在字义维度计入角色信号，并稳定返回二十项', () => {
+    const characters = Array.from({ length: 40 }, (_, index) => character(index));
+    const options = { surname: '陈', characters, tendencies, pronunciations, preference, limit: 20 };
+    const config = { targetCharacterCount: 36, legacyFloorCount: 20, beamWidthPerFirst: 10, rankingModel: 'repair' as const };
+    const result = generateNamesV3WithDiagnostics(options, config);
+    expect(result.names).toHaveLength(20);
+    expect(result).toEqual(generateNamesV3WithDiagnostics(options, config));
+    expect(result.names.every(({ semanticAssessment }) => semanticAssessment?.semanticRoles)).toBe(true);
   });
 });

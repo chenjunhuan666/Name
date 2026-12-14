@@ -1,5 +1,5 @@
 import type { PhoneticAssessment } from '../../types';
-import { PHONETIC_SCORE } from '../../config/namingScore';
+import { PHONETIC_SCORE, PINYIN_CACHE_LIMIT } from '../../config/namingScore';
 
 const INITIALS = [
   'zh',
@@ -32,13 +32,20 @@ export interface PhoneticSyllable {
   tone: number;
 }
 
+const normalizedPinyinCache = new Map<string, string>();
+
 export function normalizePinyin(value: string): string {
-  return value
+  const cached = normalizedPinyinCache.get(value);
+  if (cached !== undefined) return cached;
+  const normalized = value
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .replace(/[^a-züv]/gi, '')
     .replace(/ü/g, 'v')
     .toLowerCase();
+  if (normalizedPinyinCache.size >= PINYIN_CACHE_LIMIT) normalizedPinyinCache.clear();
+  normalizedPinyinCache.set(value, normalized);
+  return normalized;
 }
 
 export function splitPinyin(pinyin: string): {

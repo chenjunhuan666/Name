@@ -1,0 +1,2194 @@
+{
+  "schemaVersion": 1,
+  "benchmarkVersion": "repair-2026-09-27",
+  "status": "source-queue-frozen",
+  "protocol": "ai-only-repair-v1",
+  "sampling": "Predeclared deterministic stratified sample; 60 pairs, 12 per scenario; no score-based sampling.",
+  "evidenceBoundary": "AI-only judgements, not human review. Read only this packet and benchmark-rules.md; do not read previous labels, model scores or other reviewers.",
+  "scenarios": [
+    {
+      "id": "balanced-chen",
+      "benchmarkVersion": "2.0.0",
+      "surname": "陈",
+      "fixedTendencies": [
+        {
+          "element": "木",
+          "level": 5,
+          "relation": "日主所生",
+          "weightedPresence": 0,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "火",
+          "level": 4,
+          "relation": "日主所生",
+          "weightedPresence": 1,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "土",
+          "level": 3,
+          "relation": "日主所生",
+          "weightedPresence": 2,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "金",
+          "level": 2,
+          "relation": "日主所生",
+          "weightedPresence": 3,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "水",
+          "level": 1,
+          "relation": "日主所生",
+          "weightedPresence": 4,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        }
+      ],
+      "preference": {
+        "styles": [
+          "清雅"
+        ],
+        "rarityPreference": "balanced",
+        "genderExpression": "neutral"
+      },
+      "resultLimit": 20,
+      "dataVersion": "3.0.0",
+      "ruleVersion": "3.0.0"
+    },
+    {
+      "id": "scholarly-li",
+      "benchmarkVersion": "2.0.0",
+      "surname": "李",
+      "fixedTendencies": [
+        {
+          "element": "木",
+          "level": 5,
+          "relation": "日主所生",
+          "weightedPresence": 0,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "火",
+          "level": 4,
+          "relation": "日主所生",
+          "weightedPresence": 1,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "土",
+          "level": 3,
+          "relation": "日主所生",
+          "weightedPresence": 2,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "金",
+          "level": 2,
+          "relation": "日主所生",
+          "weightedPresence": 3,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "水",
+          "level": 1,
+          "relation": "日主所生",
+          "weightedPresence": 4,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        }
+      ],
+      "preference": {
+        "styles": [
+          "书卷"
+        ],
+        "rarityPreference": "common",
+        "genderExpression": "neutral"
+      },
+      "resultLimit": 20,
+      "dataVersion": "3.0.0",
+      "ruleVersion": "3.0.0"
+    },
+    {
+      "id": "warm-wang",
+      "benchmarkVersion": "2.0.0",
+      "surname": "王",
+      "fixedTendencies": [
+        {
+          "element": "木",
+          "level": 5,
+          "relation": "日主所生",
+          "weightedPresence": 0,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "火",
+          "level": 4,
+          "relation": "日主所生",
+          "weightedPresence": 1,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "土",
+          "level": 3,
+          "relation": "日主所生",
+          "weightedPresence": 2,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "金",
+          "level": 2,
+          "relation": "日主所生",
+          "weightedPresence": 3,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "水",
+          "level": 1,
+          "relation": "日主所生",
+          "weightedPresence": 4,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        }
+      ],
+      "preference": {
+        "styles": [
+          "温润"
+        ],
+        "rarityPreference": "balanced",
+        "genderExpression": "feminine"
+      },
+      "resultLimit": 20,
+      "dataVersion": "3.0.0",
+      "ruleVersion": "3.0.0"
+    },
+    {
+      "id": "classic-zhang",
+      "benchmarkVersion": "2.0.0",
+      "surname": "张",
+      "fixedTendencies": [
+        {
+          "element": "木",
+          "level": 5,
+          "relation": "日主所生",
+          "weightedPresence": 0,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "火",
+          "level": 4,
+          "relation": "日主所生",
+          "weightedPresence": 1,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "土",
+          "level": 3,
+          "relation": "日主所生",
+          "weightedPresence": 2,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "金",
+          "level": 2,
+          "relation": "日主所生",
+          "weightedPresence": 3,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "水",
+          "level": 1,
+          "relation": "日主所生",
+          "weightedPresence": 4,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        }
+      ],
+      "preference": {
+        "styles": [
+          "古典"
+        ],
+        "rarityPreference": "distinctive",
+        "genderExpression": "masculine"
+      },
+      "resultLimit": 20,
+      "dataVersion": "3.0.0",
+      "ruleVersion": "3.0.0"
+    },
+    {
+      "id": "minimal-lin",
+      "benchmarkVersion": "2.0.0",
+      "surname": "林",
+      "fixedTendencies": [
+        {
+          "element": "木",
+          "level": 5,
+          "relation": "日主所生",
+          "weightedPresence": 0,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "火",
+          "level": 4,
+          "relation": "日主所生",
+          "weightedPresence": 1,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "土",
+          "level": 3,
+          "relation": "日主所生",
+          "weightedPresence": 2,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "金",
+          "level": 2,
+          "relation": "日主所生",
+          "weightedPresence": 3,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        },
+        {
+          "element": "水",
+          "level": 1,
+          "relation": "日主所生",
+          "weightedPresence": 4,
+          "reason": "隔离历法与八字算法，仅用于姓名质量审校"
+        }
+      ],
+      "preference": {
+        "styles": [
+          "简约"
+        ],
+        "rarityPreference": "balanced",
+        "genderExpression": "neutral"
+      },
+      "resultLimit": 20,
+      "dataVersion": "3.0.0",
+      "ruleVersion": "3.0.0"
+    }
+  ],
+  "candidates": [
+    {
+      "id": "repair-holdout-001",
+      "scenarioId": "balanced-chen",
+      "surname": "陈",
+      "givenName": "眸晓",
+      "leakageGroupId": "晓眸",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "眸",
+          "pinyin": "móu",
+          "meaning": "眼眸、目光",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "灵动",
+            "清雅"
+          ]
+        },
+        {
+          "char": "晓",
+          "pinyin": "xiǎo",
+          "meaning": "天晓、知晓",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "书卷"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-002",
+      "scenarioId": "scholarly-li",
+      "surname": "李",
+      "givenName": "原丙",
+      "leakageGroupId": "丙原",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "原",
+          "pinyin": "yuán",
+          "meaning": "原野，本真",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "沉稳"
+          ]
+        },
+        {
+          "char": "丙",
+          "pinyin": "bǐng",
+          "meaning": "天干第三位；五行火意象",
+          "rarity": 0.2,
+          "gender": "male",
+          "styles": [
+            "明朗",
+            "沉稳"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-003",
+      "scenarioId": "warm-wang",
+      "surname": "王",
+      "givenName": "员陶",
+      "leakageGroupId": "员陶",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "员",
+          "pinyin": "yuán",
+          "meaning": "幅员；增加；古人名用字",
+          "rarity": 0.35,
+          "gender": "female",
+          "styles": [
+            "古典",
+            "中性"
+          ]
+        },
+        {
+          "char": "陶",
+          "pinyin": "táo",
+          "meaning": "陶冶、陶瓷",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "沉稳"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-004",
+      "scenarioId": "classic-zhang",
+      "surname": "张",
+      "givenName": "玉沂",
+      "leakageGroupId": "沂玉",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "玉",
+          "pinyin": "yù",
+          "meaning": "美玉，高洁珍贵",
+          "rarity": 0,
+          "gender": "female",
+          "styles": [
+            "清雅",
+            "富贵"
+          ]
+        },
+        {
+          "char": "沂",
+          "pinyin": "yí",
+          "meaning": "沂河，水名",
+          "rarity": 0.30000000000000004,
+          "gender": "male",
+          "styles": [
+            "灵动"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-005",
+      "scenarioId": "minimal-lin",
+      "surname": "林",
+      "givenName": "乐暖",
+      "leakageGroupId": "乐暖",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "乐",
+          "pinyin": "lè",
+          "meaning": "快乐、喜悦",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "灵动"
+          ]
+        },
+        {
+          "char": "暖",
+          "pinyin": "nuǎn",
+          "meaning": "温暖、和煦",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "温婉"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-006",
+      "scenarioId": "balanced-chen",
+      "surname": "陈",
+      "givenName": "珠枫",
+      "leakageGroupId": "枫珠",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "珠",
+          "pinyin": "zhū",
+          "meaning": "珍珠、珍贵",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "富贵"
+          ]
+        },
+        {
+          "char": "枫",
+          "pinyin": "fēng",
+          "meaning": "枫树、秋韵",
+          "rarity": 0.25,
+          "gender": "male",
+          "styles": [
+            "清雅",
+            "书卷"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-007",
+      "scenarioId": "scholarly-li",
+      "surname": "李",
+      "givenName": "景溪",
+      "leakageGroupId": "景溪",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "景",
+          "pinyin": "jǐng",
+          "meaning": "美景、前景",
+          "rarity": 0,
+          "gender": "male",
+          "styles": [
+            "明朗",
+            "清雅"
+          ]
+        },
+        {
+          "char": "溪",
+          "pinyin": "xī",
+          "meaning": "小溪，清澈",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "灵动"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-008",
+      "scenarioId": "warm-wang",
+      "surname": "王",
+      "givenName": "履初",
+      "leakageGroupId": "初履",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "履",
+          "pinyin": "lǚ",
+          "meaning": "践行、履行",
+          "rarity": 0.2,
+          "gender": "male",
+          "styles": [
+            "古典",
+            "中性"
+          ]
+        },
+        {
+          "char": "初",
+          "pinyin": "chū",
+          "meaning": "初始、初心",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "明朗"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-009",
+      "scenarioId": "classic-zhang",
+      "surname": "张",
+      "givenName": "霞馥",
+      "leakageGroupId": "霞馥",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "霞",
+          "pinyin": "xiá",
+          "meaning": "彩霞，绚烂",
+          "rarity": 0.25,
+          "gender": "female",
+          "styles": [
+            "清雅",
+            "仙气"
+          ]
+        },
+        {
+          "char": "馥",
+          "pinyin": "fù",
+          "meaning": "香气浓郁",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "温婉"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-010",
+      "scenarioId": "minimal-lin",
+      "surname": "林",
+      "givenName": "圻孝",
+      "leakageGroupId": "圻孝",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "圻",
+          "pinyin": "qí",
+          "meaning": "边际",
+          "rarity": 0.30000000000000004,
+          "gender": "male",
+          "styles": [
+            "古典",
+            "中性"
+          ]
+        },
+        {
+          "char": "孝",
+          "pinyin": "xiào",
+          "meaning": "孝顺、孝道",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "沉稳",
+            "质朴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-011",
+      "scenarioId": "balanced-chen",
+      "surname": "陈",
+      "givenName": "程庶",
+      "leakageGroupId": "庶程",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "程",
+          "pinyin": "chéng",
+          "meaning": "路程、前程",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "书卷",
+            "沉稳"
+          ]
+        },
+        {
+          "char": "庶",
+          "pinyin": "shù",
+          "meaning": "众多、富庶；希望",
+          "rarity": 0.35,
+          "gender": "male",
+          "styles": [
+            "古典",
+            "中性"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-012",
+      "scenarioId": "scholarly-li",
+      "surname": "李",
+      "givenName": "喜剑",
+      "leakageGroupId": "剑喜",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "喜",
+          "pinyin": "xǐ",
+          "meaning": "喜悦，幸福",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "富贵"
+          ]
+        },
+        {
+          "char": "剑",
+          "pinyin": "jiàn",
+          "meaning": "宝剑；喻书法雄健",
+          "rarity": 0.2,
+          "gender": "male",
+          "styles": [
+            "书卷",
+            "刚健"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-013",
+      "scenarioId": "warm-wang",
+      "surname": "王",
+      "givenName": "蕙雪",
+      "leakageGroupId": "蕙雪",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "蕙",
+          "pinyin": "huì",
+          "meaning": "蕙兰香草",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "温婉"
+          ]
+        },
+        {
+          "char": "雪",
+          "pinyin": "xuě",
+          "meaning": "纯洁、雪白",
+          "rarity": 0,
+          "gender": "female",
+          "styles": [
+            "清雅",
+            "温婉"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-014",
+      "scenarioId": "classic-zhang",
+      "surname": "张",
+      "givenName": "禧富",
+      "leakageGroupId": "富禧",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "禧",
+          "pinyin": "xǐ",
+          "meaning": "幸福吉祥",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "富贵",
+            "明朗"
+          ]
+        },
+        {
+          "char": "富",
+          "pinyin": "fù",
+          "meaning": "富裕、丰富",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "富贵",
+            "明朗"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-015",
+      "scenarioId": "minimal-lin",
+      "surname": "林",
+      "givenName": "韧巨",
+      "leakageGroupId": "巨韧",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "韧",
+          "pinyin": "rèn",
+          "meaning": "坚韧不拔",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "刚健",
+            "沉稳"
+          ]
+        },
+        {
+          "char": "巨",
+          "pinyin": "jù",
+          "meaning": "盛大；卓有成就",
+          "rarity": 0.2,
+          "gender": "male",
+          "styles": [
+            "刚健"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-016",
+      "scenarioId": "balanced-chen",
+      "surname": "陈",
+      "givenName": "适萱",
+      "leakageGroupId": "萱适",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "适",
+          "pinyin": "shì",
+          "meaning": "舒适、适宜",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "灵动"
+          ]
+        },
+        {
+          "char": "萱",
+          "pinyin": "xuān",
+          "meaning": "萱草、忘忧",
+          "rarity": 0.25,
+          "gender": "female",
+          "styles": [
+            "温婉",
+            "清雅"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-017",
+      "scenarioId": "scholarly-li",
+      "surname": "李",
+      "givenName": "莉懿",
+      "leakageGroupId": "懿莉",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "莉",
+          "pinyin": "lì",
+          "meaning": "茉莉、芬芳",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "温婉",
+            "清雅",
+            "灵动"
+          ]
+        },
+        {
+          "char": "懿",
+          "pinyin": "yì",
+          "meaning": "美好、德行",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "书卷",
+            "清雅",
+            "沉稳"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-018",
+      "scenarioId": "warm-wang",
+      "surname": "王",
+      "givenName": "樱时",
+      "leakageGroupId": "时樱",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "樱",
+          "pinyin": "yīng",
+          "meaning": "樱花、美丽",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "温婉",
+            "灵动"
+          ]
+        },
+        {
+          "char": "时",
+          "pinyin": "shí",
+          "meaning": "时光、机遇",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "书卷"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-019",
+      "scenarioId": "classic-zhang",
+      "surname": "张",
+      "givenName": "壬蕙",
+      "leakageGroupId": "壬蕙",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "壬",
+          "pinyin": "rén",
+          "meaning": "天干第九位；传统纪序之字",
+          "rarity": 0.35,
+          "gender": "neutral",
+          "styles": [
+            "书卷",
+            "沉稳"
+          ]
+        },
+        {
+          "char": "蕙",
+          "pinyin": "huì",
+          "meaning": "蕙兰香草",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "温婉"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-020",
+      "scenarioId": "minimal-lin",
+      "surname": "林",
+      "givenName": "欢羽",
+      "leakageGroupId": "欢羽",
+      "samplingStratum": "common",
+      "characters": [
+        {
+          "char": "欢",
+          "pinyin": "huān",
+          "meaning": "欢乐、喜悦",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "温婉"
+          ]
+        },
+        {
+          "char": "羽",
+          "pinyin": "yǔ",
+          "meaning": "羽毛，轻盈自由",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "灵动",
+            "仙气"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-021",
+      "scenarioId": "balanced-chen",
+      "surname": "陈",
+      "givenName": "皇齐",
+      "leakageGroupId": "皇齐",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "皇",
+          "pinyin": "huáng",
+          "meaning": "皇帝、盛大",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "富贵",
+            "刚健"
+          ]
+        },
+        {
+          "char": "齐",
+          "pinyin": "qí",
+          "meaning": "整齐、齐备",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "明朗"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-022",
+      "scenarioId": "scholarly-li",
+      "surname": "李",
+      "givenName": "泰佑",
+      "leakageGroupId": "佑泰",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "泰",
+          "pinyin": "tài",
+          "meaning": "安泰、康泰",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "刚健",
+            "沉稳",
+            "富贵"
+          ]
+        },
+        {
+          "char": "佑",
+          "pinyin": "yòu",
+          "meaning": "庇佑、帮助",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "沉稳"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-023",
+      "scenarioId": "warm-wang",
+      "surname": "王",
+      "givenName": "显樾",
+      "leakageGroupId": "显樾",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "显",
+          "pinyin": "xiǎn",
+          "meaning": "显赫、明显",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "刚健"
+          ]
+        },
+        {
+          "char": "樾",
+          "pinyin": "yuè",
+          "meaning": "树荫，庇护",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "灵动"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-024",
+      "scenarioId": "classic-zhang",
+      "surname": "张",
+      "givenName": "升顾",
+      "leakageGroupId": "升顾",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "升",
+          "pinyin": "shēng",
+          "meaning": "上升高升",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "刚健"
+          ]
+        },
+        {
+          "char": "顾",
+          "pinyin": "gù",
+          "meaning": "顾念、回首",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "书卷",
+            "清雅"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-025",
+      "scenarioId": "minimal-lin",
+      "surname": "林",
+      "givenName": "隽晟",
+      "leakageGroupId": "晟隽",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "隽",
+          "pinyin": "juàn",
+          "meaning": "俊秀，意味深长",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "书卷",
+            "清雅"
+          ]
+        },
+        {
+          "char": "晟",
+          "pinyin": "chéng",
+          "meaning": "光明旺盛",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "刚健"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-026",
+      "scenarioId": "balanced-chen",
+      "surname": "陈",
+      "givenName": "言师",
+      "leakageGroupId": "师言",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "言",
+          "pinyin": "yán",
+          "meaning": "言语、信诺",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "书卷",
+            "明朗"
+          ]
+        },
+        {
+          "char": "师",
+          "pinyin": "shī",
+          "meaning": "老师、榜样",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "书卷",
+            "刚健"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-027",
+      "scenarioId": "scholarly-li",
+      "surname": "李",
+      "givenName": "泌醇",
+      "leakageGroupId": "泌醇",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "泌",
+          "pinyin": "mì",
+          "meaning": "泉流轻快",
+          "rarity": 0.35,
+          "gender": "neutral",
+          "styles": [
+            "灵动"
+          ]
+        },
+        {
+          "char": "醇",
+          "pinyin": "chún",
+          "meaning": "醇厚、淳朴",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "书卷",
+            "清雅"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-028",
+      "scenarioId": "warm-wang",
+      "surname": "王",
+      "givenName": "澧畅",
+      "leakageGroupId": "澧畅",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "澧",
+          "pinyin": "lǐ",
+          "meaning": "澧水，水名",
+          "rarity": 0.44999999999999996,
+          "gender": "neutral",
+          "styles": [
+            "灵动"
+          ]
+        },
+        {
+          "char": "畅",
+          "pinyin": "chàng",
+          "meaning": "畅快通达",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "清雅"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-029",
+      "scenarioId": "classic-zhang",
+      "surname": "张",
+      "givenName": "峙蔚",
+      "leakageGroupId": "峙蔚",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "峙",
+          "pinyin": "zhì",
+          "meaning": "直立、耸立",
+          "rarity": 0.44999999999999996,
+          "gender": "male",
+          "styles": [
+            "刚健",
+            "沉稳"
+          ]
+        },
+        {
+          "char": "蔚",
+          "pinyin": "wèi",
+          "meaning": "茂盛、文采",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "书卷"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-030",
+      "scenarioId": "minimal-lin",
+      "surname": "林",
+      "givenName": "观卯",
+      "leakageGroupId": "卯观",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "观",
+          "pinyin": "guān",
+          "meaning": "观察见解",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "书卷",
+            "灵动"
+          ]
+        },
+        {
+          "char": "卯",
+          "pinyin": "mǎo",
+          "meaning": "地支第四位；卯时晨光",
+          "rarity": 0.35,
+          "gender": "male",
+          "styles": [
+            "清雅",
+            "明朗",
+            "沉稳"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-031",
+      "scenarioId": "balanced-chen",
+      "surname": "陈",
+      "givenName": "栋溱",
+      "leakageGroupId": "栋溱",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "栋",
+          "pinyin": "dòng",
+          "meaning": "栋梁、才俊",
+          "rarity": 0.25,
+          "gender": "male",
+          "styles": [
+            "刚健",
+            "沉稳"
+          ]
+        },
+        {
+          "char": "溱",
+          "pinyin": "qín",
+          "meaning": "古水名",
+          "rarity": 0.44999999999999996,
+          "gender": "neutral",
+          "styles": [
+            "灵动"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-032",
+      "scenarioId": "scholarly-li",
+      "surname": "李",
+      "givenName": "慎彤",
+      "leakageGroupId": "彤慎",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "慎",
+          "pinyin": "shèn",
+          "meaning": "谨慎",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "沉稳",
+            "书卷"
+          ]
+        },
+        {
+          "char": "彤",
+          "pinyin": "tóng",
+          "meaning": "红色、朝霞",
+          "rarity": 0.5,
+          "gender": "female",
+          "styles": [
+            "明朗",
+            "清雅"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-033",
+      "scenarioId": "warm-wang",
+      "surname": "王",
+      "givenName": "盈澈",
+      "leakageGroupId": "澈盈",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "盈",
+          "pinyin": "yíng",
+          "meaning": "充盈、圆满",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "温婉"
+          ]
+        },
+        {
+          "char": "澈",
+          "pinyin": "chè",
+          "meaning": "清澈、明净",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "灵动"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-034",
+      "scenarioId": "classic-zhang",
+      "surname": "张",
+      "givenName": "恬仕",
+      "leakageGroupId": "仕恬",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "恬",
+          "pinyin": "tián",
+          "meaning": "恬静、安然",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "温婉"
+          ]
+        },
+        {
+          "char": "仕",
+          "pinyin": "shì",
+          "meaning": "仕途、做官",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "书卷",
+            "沉稳"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-035",
+      "scenarioId": "minimal-lin",
+      "surname": "林",
+      "givenName": "现质",
+      "leakageGroupId": "现质",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "现",
+          "pinyin": "xiàn",
+          "meaning": "现在、显现",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "沉稳"
+          ]
+        },
+        {
+          "char": "质",
+          "pinyin": "zhì",
+          "meaning": "质朴、本质",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "质朴",
+            "沉稳"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-036",
+      "scenarioId": "balanced-chen",
+      "surname": "陈",
+      "givenName": "娟波",
+      "leakageGroupId": "娟波",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "娟",
+          "pinyin": "juān",
+          "meaning": "秀美、柔美",
+          "rarity": 0.25,
+          "gender": "female",
+          "styles": [
+            "温婉",
+            "清雅"
+          ]
+        },
+        {
+          "char": "波",
+          "pinyin": "bō",
+          "meaning": "波澜、壮阔",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "灵动",
+            "明朗"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-037",
+      "scenarioId": "scholarly-li",
+      "surname": "李",
+      "givenName": "端节",
+      "leakageGroupId": "端节",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "端",
+          "pinyin": "duān",
+          "meaning": "端正，端庄",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "刚健",
+            "清雅"
+          ]
+        },
+        {
+          "char": "节",
+          "pinyin": "jié",
+          "meaning": "气节、高洁",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "沉稳"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-038",
+      "scenarioId": "warm-wang",
+      "surname": "王",
+      "givenName": "泉弘",
+      "leakageGroupId": "弘泉",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "泉",
+          "pinyin": "quán",
+          "meaning": "泉水，源泉",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "灵动"
+          ]
+        },
+        {
+          "char": "弘",
+          "pinyin": "hóng",
+          "meaning": "弘扬、光大",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "刚健",
+            "书卷"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-039",
+      "scenarioId": "classic-zhang",
+      "surname": "张",
+      "givenName": "芊笑",
+      "leakageGroupId": "笑芊",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "芊",
+          "pinyin": "qiān",
+          "meaning": "草木茂盛",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "灵动",
+            "清雅"
+          ]
+        },
+        {
+          "char": "笑",
+          "pinyin": "xiào",
+          "meaning": "欢笑、喜悦",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "灵动"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-040",
+      "scenarioId": "minimal-lin",
+      "surname": "林",
+      "givenName": "娜红",
+      "leakageGroupId": "娜红",
+      "samplingStratum": "balanced",
+      "characters": [
+        {
+          "char": "娜",
+          "pinyin": "nà",
+          "meaning": "婀娜、优美",
+          "rarity": 0,
+          "gender": "female",
+          "styles": [
+            "温婉",
+            "灵动"
+          ]
+        },
+        {
+          "char": "红",
+          "pinyin": "hóng",
+          "meaning": "红色、喜庆",
+          "rarity": 0,
+          "gender": "female",
+          "styles": [
+            "明朗",
+            "富贵"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-041",
+      "scenarioId": "balanced-chen",
+      "surname": "陈",
+      "givenName": "袅缈",
+      "leakageGroupId": "缈袅",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "袅",
+          "pinyin": "niǎo",
+          "meaning": "柔美轻盈",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "灵动",
+            "温婉"
+          ]
+        },
+        {
+          "char": "缈",
+          "pinyin": "miǎo",
+          "meaning": "缥缈、若隐若现",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "仙气",
+            "灵动"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-042",
+      "scenarioId": "scholarly-li",
+      "surname": "李",
+      "givenName": "炘滟",
+      "leakageGroupId": "滟炘",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "炘",
+          "pinyin": "xīn",
+          "meaning": "火焰炽热",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "刚健"
+          ]
+        },
+        {
+          "char": "滟",
+          "pinyin": "yàn",
+          "meaning": "水光潋滟",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "灵动",
+            "明朗"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-043",
+      "scenarioId": "warm-wang",
+      "surname": "王",
+      "givenName": "报桉",
+      "leakageGroupId": "报桉",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "报",
+          "pinyin": "bào",
+          "meaning": "报达、回报",
+          "rarity": 0,
+          "gender": "neutral",
+          "styles": [
+            "刚健",
+            "明朗"
+          ]
+        },
+        {
+          "char": "桉",
+          "pinyin": "ān",
+          "meaning": "桉树，清香",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "明朗"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-044",
+      "scenarioId": "classic-zhang",
+      "surname": "张",
+      "givenName": "接潼",
+      "leakageGroupId": "接潼",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "接",
+          "pinyin": "jiē",
+          "meaning": "迎接、连接",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "灵动"
+          ]
+        },
+        {
+          "char": "潼",
+          "pinyin": "tóng",
+          "meaning": "水名、云起",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "刚健"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-045",
+      "scenarioId": "minimal-lin",
+      "surname": "林",
+      "givenName": "仰羚",
+      "leakageGroupId": "仰羚",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "仰",
+          "pinyin": "yǎng",
+          "meaning": "仰望、敬仰",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "书卷",
+            "清雅"
+          ]
+        },
+        {
+          "char": "羚",
+          "pinyin": "líng",
+          "meaning": "羚羊、敏捷",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "灵动",
+            "清雅"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-046",
+      "scenarioId": "balanced-chen",
+      "surname": "陈",
+      "givenName": "笠援",
+      "leakageGroupId": "援笠",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "笠",
+          "pinyin": "lì",
+          "meaning": "斗笠遮雨",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "质朴"
+          ]
+        },
+        {
+          "char": "援",
+          "pinyin": "yuán",
+          "meaning": "援助，帮助",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "刚健",
+            "沉稳"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-047",
+      "scenarioId": "scholarly-li",
+      "surname": "李",
+      "givenName": "榭尝",
+      "leakageGroupId": "尝榭",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "榭",
+          "pinyin": "xiè",
+          "meaning": "水榭、亭台",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "书卷"
+          ]
+        },
+        {
+          "char": "尝",
+          "pinyin": "cháng",
+          "meaning": "品尝、体验",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "书卷"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-048",
+      "scenarioId": "warm-wang",
+      "surname": "王",
+      "givenName": "赜谈",
+      "leakageGroupId": "谈赜",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "赜",
+          "pinyin": "zé",
+          "meaning": "深奥、玄妙",
+          "rarity": 0.75,
+          "gender": "neutral",
+          "styles": [
+            "古典",
+            "中性"
+          ]
+        },
+        {
+          "char": "谈",
+          "pinyin": "tán",
+          "meaning": "言谈、交谈",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "书卷",
+            "明朗"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-049",
+      "scenarioId": "classic-zhang",
+      "surname": "张",
+      "givenName": "渐襟",
+      "leakageGroupId": "渐襟",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "渐",
+          "pinyin": "jiàn",
+          "meaning": "渐进渐悟",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "灵动"
+          ]
+        },
+        {
+          "char": "襟",
+          "pinyin": "jīn",
+          "meaning": "胸襟、胸怀",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "书卷"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-050",
+      "scenarioId": "minimal-lin",
+      "surname": "林",
+      "givenName": "乡搏",
+      "leakageGroupId": "乡搏",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "乡",
+          "pinyin": "xiāng",
+          "meaning": "故乡、乡村",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "质朴",
+            "温婉"
+          ]
+        },
+        {
+          "char": "搏",
+          "pinyin": "bó",
+          "meaning": "拼搏、奋进",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "刚健",
+            "灵动"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-051",
+      "scenarioId": "balanced-chen",
+      "surname": "陈",
+      "givenName": "罕猛",
+      "leakageGroupId": "猛罕",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "罕",
+          "pinyin": "hǎn",
+          "meaning": "稀少、珍贵",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "质朴",
+            "清雅"
+          ]
+        },
+        {
+          "char": "猛",
+          "pinyin": "měng",
+          "meaning": "勇猛威武",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "刚健",
+            "沉稳"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-052",
+      "scenarioId": "scholarly-li",
+      "surname": "李",
+      "givenName": "洽养",
+      "leakageGroupId": "养洽",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "洽",
+          "pinyin": "qià",
+          "meaning": "融洽、洽谈",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "书卷"
+          ]
+        },
+        {
+          "char": "养",
+          "pinyin": "yǎng",
+          "meaning": "养育、滋养",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "温婉",
+            "沉稳"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-053",
+      "scenarioId": "warm-wang",
+      "surname": "王",
+      "givenName": "桦霏",
+      "leakageGroupId": "桦霏",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "桦",
+          "pinyin": "huà",
+          "meaning": "白桦树，高洁",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "刚健"
+          ]
+        },
+        {
+          "char": "霏",
+          "pinyin": "fēi",
+          "meaning": "雨雪纷飞",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "温婉",
+            "清雅",
+            "灵动"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-054",
+      "scenarioId": "classic-zhang",
+      "surname": "张",
+      "givenName": "确娆",
+      "leakageGroupId": "娆确",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "确",
+          "pinyin": "què",
+          "meaning": "确实，正确",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "沉稳",
+            "刚健"
+          ]
+        },
+        {
+          "char": "娆",
+          "pinyin": "ráo",
+          "meaning": "娇娆，柔美",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "灵动",
+            "温婉"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-055",
+      "scenarioId": "minimal-lin",
+      "surname": "林",
+      "givenName": "亿攸",
+      "leakageGroupId": "亿攸",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "亿",
+          "pinyin": "yì",
+          "meaning": "数目极大",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "富贵",
+            "明朗"
+          ]
+        },
+        {
+          "char": "攸",
+          "pinyin": "yōu",
+          "meaning": "安然、长远",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "书卷",
+            "灵动"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-056",
+      "scenarioId": "balanced-chen",
+      "surname": "陈",
+      "givenName": "岱干",
+      "leakageGroupId": "岱干",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "岱",
+          "pinyin": "dài",
+          "meaning": "泰山别称",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "沉稳",
+            "刚健",
+            "书卷"
+          ]
+        },
+        {
+          "char": "干",
+          "pinyin": "gàn",
+          "meaning": "干燥、能干",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "刚健",
+            "质朴"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-057",
+      "scenarioId": "scholarly-li",
+      "surname": "李",
+      "givenName": "砺印",
+      "leakageGroupId": "印砺",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "砺",
+          "pinyin": "lì",
+          "meaning": "磨砺，坚韧",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "刚健",
+            "沉稳"
+          ]
+        },
+        {
+          "char": "印",
+          "pinyin": "yìn",
+          "meaning": "印记、印证",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "沉稳",
+            "书卷"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-058",
+      "scenarioId": "warm-wang",
+      "surname": "王",
+      "givenName": "沃蓬",
+      "leakageGroupId": "沃蓬",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "沃",
+          "pinyin": "wò",
+          "meaning": "肥沃、丰饶",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "清雅"
+          ]
+        },
+        {
+          "char": "蓬",
+          "pinyin": "péng",
+          "meaning": "蓬勃、飞蓬",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "灵动"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-059",
+      "scenarioId": "classic-zhang",
+      "surname": "张",
+      "givenName": "瞻灼",
+      "leakageGroupId": "灼瞻",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "瞻",
+          "pinyin": "zhān",
+          "meaning": "瞻仰、展望",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "清雅",
+            "书卷"
+          ]
+        },
+        {
+          "char": "灼",
+          "pinyin": "zhuó",
+          "meaning": "明亮炽热",
+          "rarity": 0.5,
+          "gender": "neutral",
+          "styles": [
+            "明朗",
+            "刚健"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair-holdout-060",
+      "scenarioId": "minimal-lin",
+      "surname": "林",
+      "givenName": "干阁",
+      "leakageGroupId": "干阁",
+      "samplingStratum": "distinctive",
+      "characters": [
+        {
+          "char": "干",
+          "pinyin": "gàn",
+          "meaning": "干燥、能干",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "刚健",
+            "质朴"
+          ]
+        },
+        {
+          "char": "阁",
+          "pinyin": "gé",
+          "meaning": "楼阁高雅",
+          "rarity": 0.25,
+          "gender": "neutral",
+          "styles": [
+            "书卷",
+            "清雅"
+          ]
+        }
+      ]
+    }
+  ]
+}

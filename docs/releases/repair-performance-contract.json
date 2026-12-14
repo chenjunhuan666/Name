@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "status": "frozen-before-candidate-measurement",
+  "frozenAt": "2026-09-27T11:09:54.023Z",
+  "baselineCommit": "531fa140249b48430bb8a2cd4f4d56bfd60c0d21",
+  "runtime": {
+    "node": "v22.22.3",
+    "platform": "win32",
+    "architecture": "x64"
+  },
+  "browserEnvironment": {
+    "browser": "153.0.8010.52",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.0.0 Safari/537.36",
+    "cpuThrottleRate": 4,
+    "origin": "http://127.0.0.1:4173/Name/",
+    "server": "vite preview",
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    }
+  },
+  "samples": {
+    "nodeWarmup": 3,
+    "nodeMeasured": 30,
+    "browserPerScenario": 10
+  },
+  "policy": "Every same-environment p95 must be no slower than its V2 baseline; output hashes unchanged; zero browser errors or failed samples. No tolerance or outlier removal.",
+  "baselineHashes": {
+    "docs/releases/repair-performance-baseline-node22.json": "186bcb322728fa422b20b01f3ed064ee7657a2569d049d18df0f85f548440050",
+    "docs/releases/repair-browser-baseline.json": "1754ad42cef6454bf6dee222559b34e81a8bf5597bf600de390b62381fdd31b8"
+  },
+  "algorithmP95Limits": {
+    "2100-standard-30": 1011.84,
+    "2160-standard-60": 887.37,
+    "2500-classic-filter": 100.38,
+    "3000-include-character": 82.67,
+    "3000-multi-style": 926.36
+  },
+  "browserP95Limits": {
+    "cold": 9476,
+    "hot": 19214,
+    "recommendationReady": 4470
+  },
+  "directionalTargets": {
+    "desktopMs": 300,
+    "mobileMs": 800
+  },
+  "evidenceBoundary": "Relative non-regression gate for the current V2 production repair. Absolute targets remain separately reported; synthetic 2500/3000 cases are capacity-only. Not a V3 model admission or a real phone result."
+}

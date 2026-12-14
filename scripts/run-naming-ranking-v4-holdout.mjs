@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { readFile, writeFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import path from 'node:path';
@@ -8,6 +9,10 @@ import { createServer } from 'vite';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const checkOnly = process.argv.includes('--check');
+const implementationRef = process.argv.find((value) => value.startsWith('--implementation-ref='))?.slice('--implementation-ref='.length);
+if (implementationRef && (!checkOnly || !/^[a-f0-9]{40}$/.test(implementationRef))) {
+  throw new Error('Historical verification requires --check and a full commit SHA');
+}
 const runCount = 3;
 const sourceFiles = [
   'src/config/namingScore.ts',
@@ -54,7 +59,9 @@ function compareMetrics(current, baseline) {
 
 async function currentInputHashes() {
   const holdoutRaw = await readText('docs/naming-benchmark/benchmark-v2.holdout.json');
-  const sources = await Promise.all(sourceFiles.map(async (file) => [file, await readText(file)]));
+  const sources = await Promise.all(sourceFiles.map(async (file) => [file, implementationRef
+    ? execFileSync('git', ['show', `${implementationRef}:${file}`], { cwd: root, encoding: 'utf8' })
+    : await readText(file)]));
   return {
     holdoutSha256: sha256(holdoutRaw),
     implementationSha256: sha256(sources.map(([file, content]) => `${file}\n${content}`).join('\n')),
@@ -87,6 +94,7 @@ if (checkOnly) {
     throw new Error('Phase 4 一次性留出报告无效或评分实现已漂移');
   }
   console.log(`Phase 4 一次性留出报告完整性校验通过；未重新执行 holdout；准入=${expectedSwitchAllowed ? '通过' : '拒绝'}。`);
+  if (implementationRef) console.log(`仅核对历史实现 ${implementationRef}，不表示当前修复路径已准入。`);
   process.exit(0);
 }
 

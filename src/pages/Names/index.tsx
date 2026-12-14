@@ -145,36 +145,27 @@ export function NamesPage() {
   useEffect(() => {
     let isActive = true;
 
-    loadCoreLibraries()
-      .then(([library, pronunciationLibrary]) => {
-        if (isActive) {
-          setCharacters(library);
-          setPronunciations(pronunciationLibrary);
-          setLoadError('');
-        }
-      })
-      .catch((error: unknown) => {
-        if (isActive) {
-          setLoadError(
-            error instanceof Error ? error.message : '本地起名数据加载失败',
-          );
-        }
-      })
-      .finally(() => {
-        if (isActive) {
-          setIsLoading(false);
-        }
-      });
-
-    loadClassicLibrary().then(({ works, warnings }) => {
-      if (isActive) {
-        setClassicWorks(works);
-        setClassicLoadWarning(
-          warnings.length
-            ? `部分典籍数据未加载，核心姓名生成不受影响：${warnings.join('；')}`
-            : '',
-        );
+    // Start both requests together and publish one coherent snapshot. Publishing
+    // core first caused an expensive generation without classics, then a second
+    // generation with different scores as soon as classics arrived.
+    Promise.allSettled([loadCoreLibraries(), loadClassicLibrary()]).then(([core, classics]) => {
+      if (!isActive) return;
+      if (core.status === 'fulfilled') {
+        setCharacters(core.value[0]);
+        setPronunciations(core.value[1]);
+        setLoadError('');
+      } else {
+        setLoadError(core.reason instanceof Error ? core.reason.message : '本地起名数据加载失败');
       }
+      if (classics.status === 'fulfilled') {
+        const { works, warnings } = classics.value;
+        setClassicWorks(works);
+        setClassicLoadWarning(warnings.length
+          ? `部分典籍数据未加载，核心姓名生成不受影响：${warnings.join('；')}` : '');
+      } else {
+        setClassicLoadWarning('典籍数据未加载，仍可生成姓名；本次不提供典籍关联。');
+      }
+      setIsLoading(false);
     });
 
     return () => {

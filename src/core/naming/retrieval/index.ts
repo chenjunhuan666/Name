@@ -5,12 +5,14 @@ import type { ClassicWork } from '../../../types';
 import type { GenerateNamesOptions } from '../nameGenerator';
 import { selectRetrievalCandidates } from './candidateSelector';
 import { searchNamePairs } from './pairSearch';
+import type { PairTrace } from './pairSearch';
 
 export interface NamingRetrievalConfig {
   targetCharacterCount?: number;
   legacyFloorCount?: number;
   beamWidthPerFirst?: number;
-  rankingModel?: 'v2' | 'v3';
+  rankingModel?: 'v2' | 'v3' | 'repair';
+  traceGivenNames?: readonly string[];
 }
 
 export interface NamingRetrievalDiagnostics {
@@ -27,6 +29,7 @@ export interface NamingRetrievalDiagnostics {
 export interface GenerateNamesV3Result {
   names: ReturnType<typeof searchNamePairs>['names'];
   diagnostics: NamingRetrievalDiagnostics;
+  traces?: Record<string, PairTrace | { stoppedAt: 'input' | 'character-pool' }>;
 }
 
 function collectClassicCharacters(classicWorks: readonly ClassicWork[]) {
@@ -68,6 +71,9 @@ export function generateNamesV3WithDiagnostics(
   config: NamingRetrievalConfig = {},
 ): GenerateNamesV3Result {
   const normalizedSurname = options.surname.trim();
+  const stoppedTraces = (stoppedAt: 'input' | 'character-pool') => config.traceGivenNames
+    ? { traces: Object.fromEntries(config.traceGivenNames.map((name) => [name, { stoppedAt }])) }
+    : {};
   const limit = options.limit ?? GENERATOR_LIMITS.defaultResultLimit;
   if (
     !normalizedSurname ||
@@ -76,6 +82,7 @@ export function generateNamesV3WithDiagnostics(
   ) {
     return {
       names: [],
+      ...stoppedTraces('input'),
       diagnostics: {
         constraintSatisfied: true,
         missingIncludedCharacters: [],
@@ -102,6 +109,7 @@ export function generateNamesV3WithDiagnostics(
   if (!selection.constraintSatisfied) {
     return {
       names: [],
+      ...stoppedTraces('character-pool'),
       diagnostics: {
         constraintSatisfied: false,
         missingIncludedCharacters: selection.missingIncludedCharacters,
@@ -126,10 +134,15 @@ export function generateNamesV3WithDiagnostics(
     beamWidthPerFirst:
       config.beamWidthPerFirst ?? NAMING_RETRIEVAL.beamWidthPerFirst,
     rankingModel: config.rankingModel ?? 'v2',
+    traceGivenNames: config.traceGivenNames,
   });
 
   return {
     names: pairResult.names,
+    ...(config.traceGivenNames ? { traces: {
+      ...Object.fromEntries(config.traceGivenNames.map((name) => [name, { stoppedAt: 'character-pool' as const }])),
+      ...pairResult.traces,
+    } } : {}),
     diagnostics: {
       constraintSatisfied: true,
       missingIncludedCharacters: [],

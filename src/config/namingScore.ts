@@ -139,6 +139,9 @@ export const RARITY_SCORE = {
 
 export const SCORE_ROUNDING_FACTOR = 10;
 
+// Only immutable normalized strings are cached; bound memory for user input.
+export const PINYIN_CACHE_LIMIT = 4096;
+
 export const SHAPE_SCORE = {
   neutral: 75,
   maximum: 100,

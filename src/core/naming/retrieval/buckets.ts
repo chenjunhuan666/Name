@@ -57,10 +57,10 @@ export function rankNamingCharacters(
   tendencies?: ElementTendency[],
   preference?: NamingPreference,
 ): NamingCharacter[] {
+  const scores = new Map(characters.map((character) => [character, scoreNamingCharacter(character, tendencies, preference)]));
   return [...characters].sort(
     (left, right) =>
-      scoreNamingCharacter(right, tendencies, preference) -
-        scoreNamingCharacter(left, tendencies, preference) ||
+      scores.get(right)! - scores.get(left)! ||
       left.char.localeCompare(right.char, 'zh-CN'),
   );
 }

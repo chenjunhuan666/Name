@@ -13,6 +13,17 @@ import {
   inferSemanticRoles,
 } from '../../data/semanticRoles';
 
+const meaningOnlyRoles = new WeakMap<NamingCharacter, ReturnType<typeof inferSemanticRoles>>();
+
+function inferMeaningRoles(character: NamingCharacter) {
+  let roles = meaningOnlyRoles.get(character);
+  if (!roles) {
+    roles = inferSemanticRoles({ ...character, styleTags: [] });
+    meaningOnlyRoles.set(character, roles);
+  }
+  return roles;
+}
+
 function normalizedMeaning(meaning: string): string {
   return meaning.replace(/[\s，。；、]/g, '');
 }
@@ -100,11 +111,30 @@ export function assessSemanticPairV3(
   second: NamingCharacter,
   roleScale = SEMANTIC_ROLE_CALIBRATION.roleScale,
 ): SemanticPairAssessment {
+  return assessSemanticPairRoles(first, second, roleScale, true);
+}
+
+/** Development-only candidate: style labels are not evidence of word meaning. */
+export function assessSemanticPairRepair(
+  first: NamingCharacter,
+  second: NamingCharacter,
+  roleScale = 1,
+): SemanticPairAssessment {
+  return assessSemanticPairRoles(first, second, roleScale, false);
+}
+
+function assessSemanticPairRoles(
+  first: NamingCharacter,
+  second: NamingCharacter,
+  roleScale: number,
+  useStyleEvidence: boolean,
+): SemanticPairAssessment {
   const legacy = assessSemanticPair(first, second);
+  const infer = useStyleEvidence ? inferSemanticRoles : inferMeaningRoles;
   const semanticRoles: [
     ReturnType<typeof inferSemanticRoles>,
     ReturnType<typeof inferSemanticRoles>,
-  ] = [inferSemanticRoles(first), inferSemanticRoles(second)];
+  ] = [infer(first), infer(second)];
   const roleRelation = assessSemanticRoleRelation(
     semanticRoles[0],
     semanticRoles[1],

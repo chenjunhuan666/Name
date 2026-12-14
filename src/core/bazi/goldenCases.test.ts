@@ -30,6 +30,23 @@ function hasEvidence(
 }
 
 describe('八字 Golden Cases', () => {
+  it.each(BAZI_GOLDEN_CASES)('$id 的专业解释覆盖结构且不改变原分析', ({ bazi }) => {
+    const original = analyzeBazi(bazi, { ...FEATURES, tenGods: true, advancedExplanation: false });
+    const { explanations, ...analysis } = analyzeBazi(bazi, { ...FEATURES, tenGods: true, advancedExplanation: true });
+    expect(analysis).toEqual(original);
+    expect(explanations?.professional.map(({ id }) => id)).toEqual(expect.arrayContaining([
+      'bazi-day-master', 'bazi-month-command', 'bazi-hidden-stems', 'bazi-strength-evidence',
+      'bazi-tiaohou', 'bazi-ten-gods', 'bazi-relations', 'bazi-naming-tendencies',
+    ]));
+    const items = [...explanations!.ordinary, ...explanations!.professional];
+    expect(new Set(items.map(({ id }) => id)).size).toBe(items.length);
+    for (const item of items) {
+      expect(item.summary.length).toBeGreaterThan(0);
+      for (const ruleId of item.ruleIds ?? []) expect(findBaziRule(ruleId)).toBeDefined();
+    }
+    expect(JSON.stringify(explanations)).not.toMatch(/事业|婚姻|健康|命中注定|吉兆|凶兆/);
+  });
+
   it.each(BAZI_GOLDEN_CASES)('$id 固定基础结构、关系、旺衰证据与来源链', ({ expected, bazi }) => {
     const analysis = analyzeBazi(bazi, { ...FEATURES, tenGods: true });
 
