@@ -1,11 +1,14 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ExplanationPanel } from '../../components/ExplanationPanel';
+import { NamePairUsage } from '../../components/NamePairUsage';
+import { NameUsageNotice } from '../../components/NameUsageNotice';
 import { PageIntro } from '../../components/PageIntro';
 import { PhaseNotice } from '../../components/PhaseNotice';
 import { FEATURES } from '../../config/featureFlags';
 import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
-import { createNameExplanationBundle } from '../../core/explanation';
+import { explainNameForDisplay } from '../../core/explanation';
+import { nameUsageWarning } from '../../core/recommendation/nameUsage';
 import {
   createFavoriteNameRecord,
   createRecentNameViewRecord,
@@ -23,10 +26,15 @@ export function NameDetailPage() {
   const isFavorite = state.favorites.some(
     ({ name: favorite }) => favorite.id === nameId,
   );
+  const warning = name && nameUsageWarning(name.surname, name.givenName, name.characters);
   const advancedExplanations =
     FEATURES.advancedExplanation && name
-      ? (name.explanations ?? createNameExplanationBundle(name))
+      ? explainNameForDisplay(name, warning)
       : undefined;
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [nameId]);
 
   useEffect(() => {
     if (name) {
@@ -65,7 +73,7 @@ export function NameDetailPage() {
       <PageIntro
         eyebrow="姓名详情"
         title={name.fullName}
-        description={`${name.pinyin} · 声调 ${name.tones.join(' - ')}。以下分数只解释当前筛选条件下的排序依据，不代表命运或吉凶。`}
+        description={`${name.pinyin} · 声调 ${name.tones.join(' - ')}。综合分供比较各项条件时参考，日常搭配另按用字习惯与全名读音推荐。`}
         aside={<span className="phaseTag">Phase 9 可本地收藏</span>}
       />
 
@@ -76,7 +84,7 @@ export function NameDetailPage() {
           ))}
         </div>
         <div>
-          <p className="eyebrow">综合推荐分</p>
+          <p className="eyebrow">综合参考分</p>
           <strong>{name.score}</strong>
           <p>当前八项维度加权结果</p>
           <button
@@ -95,6 +103,8 @@ export function NameDetailPage() {
         </div>
       </section>
 
+      <NameUsageNotice name={name} />
+      <NamePairUsage given={name.givenName} />
       <section className="nameCharacterDetails" aria-label="单字解释">
         {name.characters.map((character) => (
           <article className="contentCard" key={character.char}>
@@ -136,8 +146,8 @@ export function NameDetailPage() {
       {advancedExplanations ? (
         <ExplanationPanel
           bundle={advancedExplanations}
-          description="普通解释回答为什么推荐，专业解释完整展示八项评分、规则边界与可核对来源。"
-          title={`${name.fullName}的推荐依据`}
+          description="普通解释说明字义、读音和需要留意的地方。专业解释展示八项评分、规则边界与可核对来源。"
+          title={`${name.fullName}的${warning ? '用字与读音' : '推荐依据'}`}
         />
       ) : null}
 
@@ -222,7 +232,7 @@ export function NameDetailPage() {
           <section className="classicReferencePanel contentCard">
         <p className="eyebrow">
           {name.classic
-            ? `${name.classic.level === 'C' ? '意象化用' : '原文取名'} · ${name.classic.level ?? 'A'}级`
+            ? `${name.classic.level === 'C' ? '意象化用' : name.classic.level === 'B' ? '同句用字' : '原文连用'} · ${name.classic.level ?? 'A'}级`
             : '国学出处'}
         </p>
         {name.classic ? (
@@ -261,7 +271,7 @@ export function NameDetailPage() {
       />
 
       <div className="pageActions">
-        <Link className="secondaryButton" to="/names">
+        <Link className="secondaryButton" to="/names" state={{ returnNameId: name.id }}>
           返回姓名推荐
         </Link>
       </div>

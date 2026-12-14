@@ -279,7 +279,7 @@ export function HomePage() {
           <div>
             <span className="principleNumber">02</span>
             <strong>解释透明</strong>
-            <p>综合分用于排序，每个维度均可查看依据。</p>
+            <p>先看名字和读音，也可以比较八项评分。</p>
           </div>
           <div>
             <span className="principleNumber">03</span>

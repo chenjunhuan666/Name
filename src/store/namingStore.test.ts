@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeBazi } from '../core/bazi/strengthAnalysis';
+import { collectFavoritePreference } from '../core/recommendation/favoritePreference';
 import {
   MAX_NAMING_HISTORY,
   MAX_RECENT_VIEWS,
@@ -27,6 +28,58 @@ const name = {
 } as GeneratedName;
 
 describe('Phase 9 命名状态', () => {
+  it('参考名单仅在主动应用时更新，更改性别、模式或录入信息后结束本轮参考', () => {
+    const item = createFavoriteNameRecord({
+      ...name,
+      characters: [
+        { char: '高', tone: 1, styleTags: ['大气'] },
+        { char: '林', tone: 2, styleTags: ['自然'] },
+      ],
+    } as GeneratedName);
+    const favoritePreference = collectFavoritePreference('陈', [item]);
+    expect(favoritePreference).toBeDefined();
+    const saved = namingReducer({ ...initialNamingState, surname: '陈' }, {
+      type: 'TOGGLE_FAVORITE', payload: item,
+    });
+    expect(saved.nameFilters.favoritePreference).toBeUndefined();
+    const applied = namingReducer(saved, {
+      type: 'UPDATE_NAME_FILTERS', payload: { favoritePreference },
+    });
+    const changed = namingReducer(applied, { type: 'TOGGLE_FAVORITE', payload: item });
+    expect(changed.nameFilters.favoritePreference).toBe(favoritePreference);
+    expect(changed.favorites).toEqual([]);
+    for (const payload of [{ gender: 'female' }, { mode: 'combined' }, { favoritePreference: undefined }] as const) {
+      expect(namingReducer(changed, { type: 'UPDATE_NAME_FILTERS', payload }).nameFilters.favoritePreference)
+        .toBeUndefined();
+    }
+    expect(namingReducer(changed, { type: 'SET_BAZI', payload: bazi }).nameFilters.favoritePreference)
+      .toBeUndefined();
+  });
+
+  it('查看详情时沿用本轮筛选条件，更换起名对象或重新录入时清空', () => {
+    const filtered = namingReducer(initialNamingState, {
+      type: 'UPDATE_NAME_FILTERS',
+      payload: {
+        mode: 'combined', sortBy: 'score', gender: 'female', includeCharacters: '清',
+        excludeCharacters: '宁', excludedStyles: ['古典'], classicPreference: 'tang', preferDistinct: true,
+      },
+    });
+    const expanded = namingReducer(filtered, {
+      type: 'UPDATE_NAME_FILTERS', payload: { visibleLimit: 60 },
+    });
+    const viewed = namingReducer(expanded, {
+      type: 'RECORD_NAME_VIEW', payload: createRecentNameViewRecord(name),
+    });
+    expect(initialNamingState.nameFilters.preferDistinct).toBe(false);
+    expect(viewed.nameFilters).toEqual({ ...filtered.nameFilters, visibleLimit: 60, preferDistinct: true });
+    expect(namingReducer(viewed, { type: 'SET_BAZI', payload: bazi }).nameFilters)
+      .toEqual(initialNamingState.nameFilters);
+    expect(namingReducer(viewed, { type: 'SET_SURNAME', payload: '李' }).nameFilters)
+      .toEqual(initialNamingState.nameFilters);
+    expect(namingReducer(viewed, { type: 'SET_GENDER', payload: 'female' }).nameFilters)
+      .toEqual(initialNamingState.nameFilters);
+  });
+
   it('按姓名标识切换收藏，并保存完整姓名快照', () => {
     const saved = namingReducer(initialNamingState, {
       type: 'TOGGLE_FAVORITE',
@@ -111,13 +164,17 @@ describe('Phase 9 命名状态', () => {
 
     expect(withHistory.namingHistory).toHaveLength(MAX_NAMING_HISTORY);
 
-    const restored = namingReducer(withHistory, {
+    const filtered = namingReducer(withHistory, {
+      type: 'UPDATE_NAME_FILTERS', payload: { includeCharacters: '清' },
+    });
+    const restored = namingReducer(filtered, {
       type: 'RESTORE_NAMING_HISTORY',
       payload: records[0]!,
     });
     expect(restored.surname).toBe('陈');
     expect(restored.bazi).toEqual(bazi);
     expect(restored.generatedNames).toEqual([]);
+    expect(restored.nameFilters).toEqual(initialNamingState.nameFilters);
     expect(restored.favorites).toHaveLength(1);
   });
 });

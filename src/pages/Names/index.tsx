@@ -1,445 +1,105 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { NamePairUsage } from '../../components/NamePairUsage';
+import { NameUsageNotice } from '../../components/NameUsageNotice';
 import { PageIntro } from '../../components/PageIntro';
 import { PhaseNotice } from '../../components/PhaseNotice';
-import {
-  NAMING_SCORE_DIMENSIONS,
-  RARITY_LIMITS,
-} from '../../config/namingScore';
-import { NAMING_STYLE_OPTIONS } from '../../config/namingStyles';
-import {
-  filterCharacters,
-  loadCharacterLibrary,
-  loadPronunciationLibrary,
-} from '../../core/characters/characterRepository';
-import { loadClassicLibraryWithDiagnostics } from '../../core/classics/classicRepository';
-import { generateNames } from '../../core/naming/nameGenerator';
+import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
 import { createFavoriteNameRecord } from '../../core/storage/namingPersistence';
-import { FIVE_ELEMENTS } from '../../data/fiveElements';
+import type { NameFilters } from '../../store/nameFilters';
 import { useNaming } from '../../store/useNaming';
-import type {
-  CharacterPronunciation,
-  ClassicWork,
-  FiveElement,
-  Gender,
-  GeneratedName,
-  NamingCharacter,
-  NamingPreference,
-  NamingStyle,
-} from '../../types';
+import { NameFiltersPanel } from './NameFiltersPanel';
+import { useNameRecommendations } from './useNameRecommendations';
 
-const styleOptions = ['全部', ...NAMING_STYLE_OPTIONS] as const;
-const rarityOptions = [
-  { label: '常用优先', value: 'common', maxRarity: RARITY_LIMITS.common },
-  { label: '均衡', value: 'balanced', maxRarity: RARITY_LIMITS.balanced },
-  {
-    label: '允许个性字',
-    value: 'distinctive',
-    maxRarity: RARITY_LIMITS.distinctive,
-  },
-] as const;
-const classicOptions: Array<{
-  label: string;
-  value: NonNullable<NamingPreference['classicPreference']>;
-}> = [
-  { label: '不限典籍', value: 'none' },
-  { label: '诗经', value: 'shijing' },
-  { label: '楚辞', value: 'chuci' },
-  { label: '儒家经典', value: 'confucian' },
-  { label: '道家经典', value: 'taoist' },
-  { label: '唐诗', value: 'tang' },
-  { label: '宋词', value: 'song' },
-];
-const preferenceStyleSet = new Set<NamingStyle>(NAMING_STYLE_OPTIONS);
-
-function parseCharacterInput(value: string): string[] {
-  return [...new Set(Array.from(value).filter((char) => /\p{Script=Han}/u.test(char)))];
-}
-const genderOptions: { label: string; value: Gender | 'all' }[] = [
-  { label: '全部', value: 'all' },
-  { label: '男宝', value: 'male' },
-  { label: '女宝', value: 'female' },
-];
 const sortOptions = [
+  { label: '推荐顺序', value: 'recommended' },
   { label: '综合评分', value: 'score' },
   { label: '五行适配', value: 'element' },
   { label: '音律评分', value: 'phonetic' },
   { label: '常用程度', value: 'rarity' },
 ] as const;
-type SortKey = (typeof sortOptions)[number]['value'];
-
-let coreLibrariesPromise:
-  | Promise<[NamingCharacter[], CharacterPronunciation[]]>
-  | undefined;
-let classicLibraryPromise:
-  | ReturnType<typeof loadClassicLibraryWithDiagnostics>
-  | undefined;
-
-function loadCoreLibraries() {
-  coreLibrariesPromise ??= Promise.all([
-    loadCharacterLibrary(),
-    loadPronunciationLibrary(),
-  ]).catch((error: unknown) => {
-    coreLibrariesPromise = undefined;
-    throw error;
-  });
-
-  return coreLibrariesPromise;
-}
-
-function loadClassicLibrary() {
-  classicLibraryPromise ??= loadClassicLibraryWithDiagnostics().catch(
-    (error: unknown) => {
-      classicLibraryPromise = undefined;
-      throw error;
-    },
-  );
-
-  return classicLibraryPromise;
-}
-
-function sortNames(names: GeneratedName[], sortBy: SortKey): GeneratedName[] {
-  return [...names].sort((left, right) => {
-    const scoreDifference =
-      sortBy === 'score'
-        ? right.score - left.score
-        : right.scoreBreakdown[sortBy] - left.scoreBreakdown[sortBy];
-
-    return (
-      scoreDifference ||
-      right.score - left.score ||
-      left.givenName.localeCompare(right.givenName, 'zh-CN')
-    );
-  });
-}
+type SortKey = NameFilters['sortBy'];
 
 export function NamesPage() {
   const { state, dispatch } = useNaming();
-  const [characters, setCharacters] = useState<NamingCharacter[]>([]);
-  const [pronunciations, setPronunciations] = useState<
-    CharacterPronunciation[]
-  >([]);
-  const [classicWorks, setClassicWorks] = useState<ClassicWork[]>([]);
-  const [classicLoadWarning, setClassicLoadWarning] = useState('');
-  const [loadError, setLoadError] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
-  const [query, setQuery] = useState('');
-  const [element, setElement] = useState<FiveElement | 'all'>(
-    () => state.analysis?.namingTendencies?.[0]?.element ?? 'all',
-  );
-  const [gender, setGender] = useState<Gender | 'all'>(state.gender);
-  const [style, setStyle] = useState<(typeof styleOptions)[number]>('全部');
-  const [excludedStyles, setExcludedStyles] = useState<NamingStyle[]>([]);
-  const [rarityPreference, setRarityPreference] =
-    useState<NamingPreference['rarityPreference']>('balanced');
-  const [classicPreference, setClassicPreference] =
-    useState<NonNullable<NamingPreference['classicPreference']>>('none');
-  const [includeCharacters, setIncludeCharacters] = useState('');
-  const [excludeCharacters, setExcludeCharacters] = useState('');
-  const [sortBy, setSortBy] = useState<SortKey>('score');
-  const [visibleLimit, setVisibleLimit] = useState<30 | 60>(30);
-  const maxRarity =
-    rarityOptions.find(({ value }) => value === rarityPreference)?.maxRarity ??
-    RARITY_LIMITS.default;
+  const location = useLocation();
+  const { mode, classicPreference, sortBy, visibleLimit, favoritePreference, preferDistinct } = state.nameFilters;
+  const {
+    isLoading, loadError, classicLoadWarning,
+    characterCount, filteredCharacters, visibleCharacters,
+    source, generatedNames, visibleNames, everydayOrder, bothSpecified,
+  } = useNameRecommendations();
+  const favoriteIds = useMemo(() => new Set(state.favorites.map(({ name }) => name.id)), [state.favorites]);
 
+  // Wait for the cards once on return. Later filter and sort changes should
+  // leave the user at the control they are using.
   useEffect(() => {
-    let isActive = true;
+    if (isLoading) return;
+    const id: unknown = location.state?.returnNameId;
+    const card = typeof id === 'string' && document.getElementById(`candidate-${id}`);
+    if (card) {
+      card.scrollIntoView({ block: 'center' });
+      card.focus({ preventScroll: true });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [isLoading, location]);
 
-    // Start both requests together and publish one coherent snapshot. Publishing
-    // core first caused an expensive generation without classics, then a second
-    // generation with different scores as soon as classics arrived.
-    Promise.allSettled([loadCoreLibraries(), loadClassicLibrary()]).then(([core, classics]) => {
-      if (!isActive) return;
-      if (core.status === 'fulfilled') {
-        setCharacters(core.value[0]);
-        setPronunciations(core.value[1]);
-        setLoadError('');
-      } else {
-        setLoadError(core.reason instanceof Error ? core.reason.message : '本地起名数据加载失败');
-      }
-      if (classics.status === 'fulfilled') {
-        const { works, warnings } = classics.value;
-        setClassicWorks(works);
-        setClassicLoadWarning(warnings.length
-          ? `部分典籍数据未加载，核心姓名生成不受影响：${warnings.join('；')}` : '');
-      } else {
-        setClassicLoadWarning('典籍数据未加载，仍可生成姓名；本次不提供典籍关联。');
-      }
-      setIsLoading(false);
-    });
-
-    return () => {
-      isActive = false;
-    };
-  }, []);
-
-  const filteredCharacters = useMemo(
-    () =>
-      filterCharacters(characters, {
-        elements: element === 'all' ? undefined : [element],
-        gender: gender === 'all' ? undefined : gender,
-        styleTags: style === '全部' ? undefined : [style],
-        excludedStyleTags: excludedStyles,
-        maxRarity,
-        query,
-      }),
-    [characters, element, excludedStyles, gender, maxRarity, query, style],
-  );
-  const visibleCharacters = filteredCharacters.slice(0, 30);
-  const generatedNames = useMemo(
-    () =>
-      generateNames({
-        surname: state.surname,
-        characters: filteredCharacters,
-        tendencies: state.analysis?.namingTendencies,
-        pronunciations,
-        classicWorks,
-        preference: {
-          styles:
-            style !== '全部' && preferenceStyleSet.has(style as NamingStyle)
-              ? [style as NamingStyle]
-              : [],
-          excludeStyles: excludedStyles,
-          includeCharacters: parseCharacterInput(includeCharacters),
-          excludeCharacters: parseCharacterInput(excludeCharacters),
-          rarityPreference,
-          genderExpression:
-            gender === 'male'
-              ? 'masculine'
-              : gender === 'female'
-                ? 'feminine'
-                : 'neutral',
-          classicPreference,
-        },
-      }),
-    [
-      classicWorks,
-      filteredCharacters,
-      gender,
-      includeCharacters,
-      pronunciations,
-      rarityPreference,
-      classicPreference,
-      excludeCharacters,
-      excludedStyles,
-      state.analysis?.namingTendencies,
-      state.surname,
-      style,
-    ],
-  );
-  const visibleNames = useMemo(
-    () => sortNames(generatedNames, sortBy).slice(0, visibleLimit),
-    [generatedNames, sortBy, visibleLimit],
-  );
-
-  useEffect(() => {
-    dispatch({ type: 'SET_GENERATED_NAMES', payload: generatedNames });
-  }, [dispatch, generatedNames]);
+  function updateFilters(payload: Partial<NameFilters>) {
+    dispatch({ type: 'UPDATE_NAME_FILTERS', payload });
+  }
 
   return (
-    <div className="pageWidth innerPage">
+    <div className="pageWidth innerPage namesPage">
       <PageIntro
         eyebrow="姓名推荐"
-        title="从候选好字，组合可解释姓名"
-        description="筛选条件会实时生成双字名，并按五行、组合语义、音律、分级典籍关联、谐音、字形与常用程度综合排序。"
-        aside={<span className="phaseTag">Phase 9 本地收藏</span>}
+        title="连着姓氏读一读"
+        description={
+          mode === 'everyday'
+            ? '参考真实姓名里的用字顺序，连着姓氏看读音和字义，尽量避开日常用语。五行默认只作参考，选定后两个字都要符合。'
+            : '从符合条件的字中尝试新搭配，先看字序、字义和全名读音，再按八项综合评分排序。'
+        }
+        aside={<span className="phaseTag">本地生成</span>}
       />
 
-      <section className="characterFilters" aria-label="起名汉字筛选">
-        <div className="filterGroup">
-          <span>五行</span>
-          <div>
-            <button
-              aria-pressed={element === 'all'}
-              className={element === 'all' ? 'isSelected' : ''}
-              onClick={() => setElement('all')}
-              type="button"
-            >
-              全部
-            </button>
-            {FIVE_ELEMENTS.map((item) => (
-              <button
-                aria-pressed={element === item}
-                className={element === item ? 'isSelected' : ''}
-                key={item}
-                onClick={() => setElement(item)}
-                type="button"
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="filterGroup">
-          <span>性别</span>
-          <div>
-            {genderOptions.map((item) => (
-              <button
-                aria-pressed={gender === item.value}
-                className={gender === item.value ? 'isSelected' : ''}
-                key={item.value}
-                onClick={() => setGender(item.value)}
-                type="button"
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="filterGroup filterGroup--styles">
-          <span>风格</span>
-          <div>
-            {styleOptions.map((item) => (
-              <button
-                aria-pressed={style === item}
-                className={style === item ? 'isSelected' : ''}
-                key={item}
-                onClick={() => {
-                  setStyle(item);
-                  if (item !== '全部') {
-                    setExcludedStyles((current) =>
-                      current.filter((excluded) => excluded !== item),
-                    );
-                  }
-                }}
-                type="button"
-              >
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="filterGroup filterGroup--styles">
-          <span>排除风格</span>
-          <div>
-            {NAMING_STYLE_OPTIONS.map((item) => {
-              const isExcluded = excludedStyles.includes(item);
-              return (
-                <button
-                  aria-pressed={isExcluded}
-                  className={isExcluded ? 'isSelected' : ''}
-                  key={item}
-                  onClick={() => {
-                    setExcludedStyles((current) =>
-                      isExcluded
-                        ? current.filter((styleName) => styleName !== item)
-                        : [...current, item],
-                    );
-                    if (style === item) {
-                      setStyle('全部');
-                    }
-                  }}
-                  type="button"
-                >
-                  {item}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="characterSearchRow">
-          <label>
-            <span>关键词</span>
-            <input
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="汉字、拼音或字义"
-              type="search"
-              value={query}
-            />
-          </label>
-          <label>
-            <span>生僻度</span>
-            <select
-              onChange={(event) =>
-                setRarityPreference(
-                  event.target.value as NamingPreference['rarityPreference'],
-                )
-              }
-              value={rarityPreference}
-            >
-              {rarityOptions.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>包含字</span>
-            <input
-              maxLength={8}
-              onChange={(event) => setIncludeCharacters(event.target.value)}
-              placeholder="例如：清、宁"
-              value={includeCharacters}
-            />
-          </label>
-          <label>
-            <span>排除字</span>
-            <input
-              maxLength={16}
-              onChange={(event) => setExcludeCharacters(event.target.value)}
-              placeholder="例如：梓、沐"
-              value={excludeCharacters}
-            />
-          </label>
-          <label>
-            <span>典籍</span>
-            <select
-              onChange={(event) =>
-                setClassicPreference(
-                  event.target.value as NonNullable<
-                    NamingPreference['classicPreference']
-                  >,
-                )
-              }
-              value={classicPreference}
-            >
-              {classicOptions.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </section>
+      <NameFiltersPanel />
 
       <section className="generatedNamesPanel" aria-busy={isLoading}>
         <div className="generatedNamesHeading">
           <div>
             <p className="eyebrow">双字姓名</p>
-            <h2>{state.surname ? `为${state.surname}姓宝宝精选` : '等待姓氏信息'}</h2>
+            <h2>
+              {!state.surname ? '等待姓氏信息' : bothSpecified ? '指定用字预览' : `为${state.surname}姓宝宝精选`}
+            </h2>
             <p aria-live="polite">
               {isLoading
                 ? '正在组合候选名…'
                 : loadError
                   ? '姓名生成暂不可用'
-                  : `已生成并保留 ${generatedNames.length} 个候选名`}
+                  : `共 ${generatedNames.length} 个候选名`}
             </p>
           </div>
           <label className="nameSortControl">
             <span>排序方式</span>
             <select
-              onChange={(event) => setSortBy(event.target.value as SortKey)}
+              onChange={(event) => updateFilters({ sortBy: event.target.value as SortKey })}
               value={sortBy}
             >
-              {sortOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
+              {sortOptions
+                .filter(({ value }) => mode === 'everyday' || value !== 'recommended')
+                .map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
             </select>
           </label>
           <label className="nameSortControl">
             <span>显示数量</span>
             <select
-              onChange={(event) =>
-                setVisibleLimit(Number(event.target.value) as 30 | 60)
-              }
+              onChange={(event) => updateFilters({
+                visibleLimit: Number(event.target.value) as NameFilters['visibleLimit'],
+              })}
               value={visibleLimit}
             >
               <option value={30}>前 30 个</option>
@@ -447,6 +107,21 @@ export function NamesPage() {
             </select>
           </label>
         </div>
+
+        {favoritePreference && source === 'everyday' && visibleNames.length > 0 && (
+          <p className="favoriteReference" role="status">
+            本轮参考{[...favoritePreference.names].slice(0, 3).map((name) => state.surname + name).join('、')}
+            {favoritePreference.names.size > 3 && `等 ${favoritePreference.names.size} 个名字`}的用字、声调和风格。
+            增减收藏不会自动改变当前顺序。
+          </p>
+        )}
+
+        {mode === 'everyday' && source === 'combined' && generatedNames.length > 0 ? (
+          <p className="libraryMessage libraryMessageWarning" role="status">
+            这些条件下没有匹配的日常搭配。以下为按相同条件自由组合的名字。
+            {favoritePreference && '自由组合暂不使用收藏偏好。'}
+          </p>
+        ) : null}
 
         {classicLoadWarning ? (
           <p className="libraryMessage libraryMessageWarning" role="status">
@@ -461,21 +136,33 @@ export function NamesPage() {
         ) : visibleNames.length ? (
           <div className="nameResultGrid">
             {visibleNames.map((name) => (
-              <article className="nameResultCard" key={name.id}>
+              <article className="nameResultCard" id={`candidate-${name.id}`} key={name.id} tabIndex={-1}>
                 <header>
                   <div>
                     <p>{name.pinyin}</p>
                     <h3>{name.fullName}</h3>
                   </div>
-                  <strong aria-label={`综合评分 ${name.score} 分`}>
-                    {name.score}
-                    <small>综合分</small>
-                  </strong>
+                  {!everydayOrder && (
+                    <strong aria-label={`综合评分 ${name.score} 分`}>
+                      {name.score}
+                      <small>综合分</small>
+                    </strong>
+                  )}
                 </header>
 
                 <p className="nameToneLine">
-                  声调 {name.tones.join(' - ')} · 音律 {name.scoreBreakdown.phonetic}
+                  声调 {name.tones.join(' - ')}
+                  {!everydayOrder && ` · 音律 ${name.scoreBreakdown.phonetic}`}
+                  {name.homophoneAssessment.matches.length > 0 && ' · 有近音提示，请查看详情'}
                 </p>
+                {(preferDistinct || bothSpecified) && <NamePairUsage given={name.givenName} compact />}
+                <NameUsageNotice
+                  name={name}
+                  onKeep={bothSpecified ? (keep, exclude) => updateFilters({
+                    includeCharacters: keep,
+                    excludeCharacters: state.nameFilters.excludeCharacters + exclude,
+                  }) : undefined}
+                />
                 <div className="nameCharacterMeanings">
                   {name.characters.map((character) => (
                     <div key={character.char}>
@@ -489,29 +176,26 @@ export function NamesPage() {
                     </div>
                   ))}
                 </div>
-                <p
-                  className={`nameClassicReference${name.classic ? ' hasSource' : ''}`}
-                >
-                  <strong>
-                    {name.classic
-                      ? `${name.classic.level === 'C' ? '意象化用' : '原文取名'} · ${name.classic.level ?? 'A'}级`
-                      : '典籍关联'}
-                  </strong>
-                  {name.classic ? (
-                    <>
-                      <span>{name.classic.display}</span>
-                      <q>{name.classic.text}</q>
-                    </>
-                  ) : (
-                    <span>当前语料未发现可核对关联，不附会出处。</span>
-                  )}
-                </p>
-                <div className="nameScoreSummary" aria-label="主要评分构成">
-                  <span>五行 {name.scoreBreakdown.element}</span>
-                  <span>字义 {name.scoreBreakdown.meaning}</span>
-                  <span>谐音 {name.scoreBreakdown.homophone}</span>
-                </div>
-                <p className="nameRecommendation">{name.recommendation}</p>
+                {name.classic && (!everydayOrder || classicPreference !== 'none') && (
+                  <p className="nameClassicReference hasSource">
+                    <strong>
+                      {name.classic.level === 'C' ? '意象化用' : name.classic.level === 'B' ? '同句用字' : '原文连用'}
+                      {' · '}{name.classic.level ?? 'A'}级
+                    </strong>
+                    <span>{name.classic.display}</span>
+                    <q>{name.classic.text}</q>
+                  </p>
+                )}
+                {!everydayOrder && (
+                  <div className="nameScoreSummary" aria-label="主要评分构成">
+                    <span>五行 {name.scoreBreakdown.element}</span>
+                    <span>字义 {name.scoreBreakdown.meaning}</span>
+                    <span>谐音 {name.scoreBreakdown.homophone}</span>
+                  </div>
+                )}
+                {source === 'combined' && (
+                  <p className="nameRecommendation">{name.recommendation}</p>
+                )}
                 <footer>
                   <div className="nameStyleTags">
                     {name.styleTags.slice(0, 3).map((tag) => (
@@ -520,9 +204,7 @@ export function NamesPage() {
                   </div>
                   <div className="nameCardActions">
                     <button
-                      aria-pressed={state.favorites.some(
-                        ({ name: favorite }) => favorite.id === name.id,
-                      )}
+                      aria-pressed={favoriteIds.has(name.id)}
                       className="favoriteButton"
                       onClick={() =>
                         dispatch({
@@ -532,14 +214,10 @@ export function NamesPage() {
                       }
                       type="button"
                     >
-                      {state.favorites.some(
-                        ({ name: favorite }) => favorite.id === name.id,
-                      )
-                        ? '已收藏'
-                        : '收藏'}
+                      {favoriteIds.has(name.id) ? '已收藏' : '收藏'}
                     </button>
                     <Link className="textLink" to={`/names/${name.id}`}>
-                      查看评分解释 →
+                      查看详情 →
                     </Link>
                   </div>
                 </footer>
@@ -550,7 +228,9 @@ export function NamesPage() {
           <p className="libraryMessage">正在读取本地字库与读音索引…</p>
         ) : (
           <p className="libraryMessage">
-            至少需要两个符合条件的汉字和有效姓氏，请放宽筛选或返回首页补充姓氏。
+            {state.surname.trim()
+              ? '当前条件下没有合适的搭配。可以少指定一个字，或放宽五行、风格和典籍限制。'
+              : '请返回首页补充姓氏。'}
           </p>
         )}
 
@@ -573,7 +253,7 @@ export function NamesPage() {
                 ? '正在加载…'
                 : loadError
                   ? '加载失败'
-                  : `${filteredCharacters.length} / ${characters.length} 字`}
+                  : `${filteredCharacters.length} / ${characterCount} 字`}
             </p>
           </div>
 
@@ -622,7 +302,7 @@ export function NamesPage() {
           <p className="eyebrow">评分说明</p>
           <h2>综合分不是吉凶分</h2>
           <p>
-            分数只用于比较候选与当前条件的匹配程度。文化出处区分 A 级原文连续、B 级同句同序和人工登记的 C 级同篇意象；无可核对关联则为 0 分。
+            推荐时会对照姓名、书面语和日常对话里的用字习惯，留意连姓后是否像常用说法、是否容易听错。指定两个字后，符合其他条件的搭配仍可查看。切换到“综合评分”可按下列权重比较同一批名字。
           </p>
           <ul>
             {NAMING_SCORE_DIMENSIONS.map((dimension) => (

@@ -1,0 +1,225 @@
+import type { NamingPreference } from '../../types';
+
+// Count different partners for position and style. When predicting a new
+// pairing, also consider how broadly each of those partners is attested.
+interface PairEvidence {
+  gender: string;
+  strength?: number;
+}
+
+interface Edge extends PairEvidence {
+  surnames: number;
+  weight: number;
+}
+
+interface Slot {
+  char: string;
+  id: number;
+  neighbors: Map<Slot, Edge>;
+  weight: number;
+  balance: number;
+  overlap?: Float64Array;
+}
+
+type Rows = Iterable<readonly [string, string]>;
+
+type Position = 'first' | 'last';
+interface SlotUsage {
+  more: string;
+  less: string;
+  slightMore?: string;
+  slightLess?: string;
+}
+type Family = Record<Position, SlotUsage>;
+const weights = { first: 1.25, last: 0.75 };
+
+function genderDirection(gender?: string) {
+  return gender === 'masculine' ? 1 : gender === 'feminine' ? -1 : 0;
+}
+
+export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; coverage?: string }>, minSamples = 1) {
+  const starts = new Map<string, Slot>();
+  const ends = new Map<string, Slot>();
+  let totalWeight = 0;
+
+  function get(table: Map<string, Slot>, char: string): Slot {
+    const known = table.get(char);
+    if (known) return known;
+    const slot: Slot = { char, id: table.size, neighbors: new Map(), balance: 0, weight: 0 };
+    table.set(char, slot);
+    return slot;
+  }
+
+  for (const { rows, gender, strength, coverage } of groups) {
+    const counts = coverage?.split(',');
+    let cursor = 0;
+    const direction = genderDirection(gender);
+    for (const [first, endings] of rows) {
+      const a = get(starts, first);
+      for (const last of endings) {
+        const surnames = counts ? Number(counts[cursor++]) : minSamples;
+        if (!Number.isInteger(surnames) || surnames < minSamples) throw new Error('搭配索引缺少有效的姓氏数量');
+        const b = get(ends, last);
+        if (a.neighbors.has(b)) continue;
+        // The least supported edge retains unit weight, preserving the
+        // smoothing scale. Four times the coverage gives twice the weight.
+        const weight = Math.sqrt(surnames / minSamples);
+        const edge = { gender, strength, surnames, weight };
+        a.neighbors.set(b, edge);
+        b.neighbors.set(a, edge);
+        a.weight += weight;
+        b.weight += weight;
+        a.balance += direction;
+        b.balance += direction;
+        totalWeight += weight;
+      }
+    }
+    if (counts && cursor !== counts.length) throw new Error('搭配与姓氏数量未对齐');
+  }
+
+  function* entries(): Generator<[string, number]> {
+    for (const a of starts.values()) {
+      for (const [b, edge] of a.neighbors) yield [a.char + b.char, edge.surnames];
+    }
+  }
+
+  function evidence(first: string, last: string) {
+    const a = starts.get(first);
+    const b = ends.get(last);
+    return b && a?.neighbors.get(b);
+  }
+
+  function expression(first: string, last: string) {
+    return evidence(first, last)?.gender;
+  }
+
+  function tendency(
+    char: string, slot: 'first' | 'last', preference: NamingPreference['genderExpression'], exclude?: string,
+  ) {
+    const entry = (slot === 'first' ? starts : ends).get(char);
+    if (!entry || preference === 'neutral') return 0;
+    const partner = exclude && (slot === 'first' ? ends : starts).get(exclude);
+    const edge = partner ? entry.neighbors.get(partner) : undefined;
+    const contribution = genderDirection(edge?.gender);
+    const count = entry.neighbors.size - Number(Boolean(edge));
+    // Mixed and small samples contribute little, never disqualify a name.
+    return (preference === 'masculine' ? 1 : -1) * (entry.balance - contribution) / (count + 6);
+  }
+
+  // A and D are similar starts if they occur with the same endings C.
+  // Common partners carry less weight. Cache only rows used in this session.
+  function overlap(a: Slot) {
+    if (a.overlap) return a.overlap;
+    const row = new Float64Array(starts.size);
+    for (const [c, ac] of a.neighbors) {
+      for (const [d, dc] of c.neighbors) row[d.id] += ac.weight * dc.weight / c.weight;
+    }
+    a.overlap = row;
+    return row;
+  }
+
+  // Predict A+B from A+C, D+C and D+B. Subtract the target edge itself
+  // from both degrees and from every shared ending before comparing with
+  // independent partner choice. An isolated pair has no contextual evidence.
+  function affinity(first: string, last: string): number {
+    const a = starts.get(first);
+    const b = ends.get(last);
+    if (!a || !b) return 0;
+    const self = a.neighbors.get(b)?.weight ?? 0;
+    const left = a.neighbors.size - Number(self > 0);
+    const right = b.neighbors.size - Number(self > 0);
+    if (!left || !right) return 0;
+    const row = overlap(a);
+    let observed = 0;
+    for (const [d, db] of b.neighbors) {
+      if (d === a) continue;
+      const throughTarget = self * db.weight / b.weight;
+      observed += (row[d.id] - throughTarget) * db.weight / d.weight;
+    }
+    const expected = (a.weight - self) * (b.weight - self) / (totalWeight - self);
+    // Confidence depends on different partners, even for very common ones.
+    const lift = Math.log2((observed + 0.02) / (expected + 0.02));
+    return Math.max(-1, Math.min(1, lift)) * Math.min(1, Math.sqrt(left * right) / 9);
+  }
+
+  // Saturate early: 200 partners should not make a better name than 20.
+  // A missing position is weaker evidence than a consistently reversed one.
+  function position(char: string, slot: 'first' | 'last') {
+    const first = starts.get(char)?.neighbors.size ?? 0;
+    const last = ends.get(char)?.neighbors.size ?? 0;
+    const count = slot === 'first' ? first : last;
+    const other = slot === 'first' ? last : first;
+    const support = Math.min(1, Math.log2(1 + count) / 4);
+    const orientation = Math.max(-1, Math.min(1, Math.log2((count + 5) / (other + 5)) / 3));
+    return support + orientation;
+  }
+
+  // Two characters can be alternatives for the same slot, e.g. both
+  // mostly end names after the same set of starts. This differs from
+  // affinity, which looks for evidence that one naturally follows the other.
+  function substitutes(first: string, last: string) {
+    const a = starts.get(first);
+    const b = ends.get(last);
+    const self = a && b && a.neighbors.has(b) ? 1 : 0;
+    function sameSlot(x: Slot | undefined, y: Slot | undefined, opposite: number, skip?: Slot) {
+      if (!x || !y) return 0;
+      const left = x.neighbors.size - self;
+      const right = y.neighbors.size;
+      // x occupies this slot in the proposed order, y would have to move.
+      if (!left || right <= opposite) return 0;
+      const [smaller, larger] = left < right ? [x, y] : [y, x];
+      let shared = 0;
+      for (const partner of smaller.neighbors.keys()) {
+        if (partner !== skip && larger.neighbors.has(partner)) shared++;
+      }
+      const overlap = 2 * shared / (left + right + 10);
+      return overlap * (right - opposite) / (right + opposite + 10);
+    }
+    return Math.max(
+      sameSlot(a, starts.get(last), (b?.neighbors.size ?? 0) - self, b),
+      sameSlot(b, ends.get(first), (a?.neighbors.size ?? 0) - self, a),
+    );
+  }
+
+  function surnameContext(families: Record<string, Family>) {
+    const cache = new WeakMap<Family, Map<Slot, number>>();
+
+    function direct(surname: string, char: string, pos: Position = 'first') {
+      const usage = families[surname]?.[pos];
+      if (!usage || !char) return 0;
+      if (usage.more.includes(char)) return 1;
+      if (usage.less.includes(char)) return -1;
+      if (usage.slightMore?.includes(char)) return 1 / 3;
+      if (usage.slightLess?.includes(char)) return -1 / 3;
+      return 0;
+    }
+
+    // If a start has little direct evidence, its usual endings can still
+    // say something about fit with this surname, and vice versa. Use a
+    // single hop, shrink sparse neighborhoods and cap at 1/9 of a strong
+    // observation. Only direct evidence may influence phrase detection.
+    function score(surname: string, char: string, pos: Position) {
+      const family = families[surname];
+      if (!family?.[pos]) return 0;
+      const slot = (pos === 'first' ? starts : ends).get(char);
+      if (!slot) return direct(surname, char, pos) * weights[pos];
+      const row = cache.get(family) ?? new Map<Slot, number>();
+      const known = row.get(slot);
+      if (known !== undefined) return known;
+      const value = direct(surname, char, pos);
+      const opposite = pos === 'first' ? 'last' : 'first';
+      let total = 0;
+      for (const neighbor of slot.neighbors.keys()) {
+        total += Math.round(3 * direct(surname, neighbor.char, opposite));
+      }
+      const estimate = Math.round(12 * total / (slot.neighbors.size + 25));
+      const weighted = (value + Math.max(-4, Math.min(4, estimate)) / 36) * weights[pos];
+      row.set(slot, weighted);
+      cache.set(family, row);
+      return weighted;
+    }
+    return { direct, score };
+  }
+
+  return { entries, evidence, expression, affinity, position, tendency, substitutes, surnameContext };
+}

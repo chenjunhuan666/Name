@@ -65,7 +65,7 @@ export function createNameExplanationBundle(
     {
       id: 'name-usage-boundary',
       title: '使用前注意',
-      summary: '分数只用于当前候选排序，不能代替现实读音、方言、重名率或登记适用性核验。',
+      summary: '综合分供比较候选时参考。实际读音、方言谐音、重名情况和登记要求仍需另行核对。',
       level: 'warning',
     },
   ];
@@ -99,6 +99,23 @@ export function createNameExplanationBundle(
   }
 
   return { ordinary, professional };
+}
+
+// Keep saved scores and source evidence intact. A word can have a familiar
+// everyday meaning even when both individual characters received high scores.
+export function explainNameForDisplay(name: GeneratedName, warning?: string): ExplanationBundle {
+  const bundle = name.explanations ?? createNameExplanationBundle(name);
+  if (!warning) return bundle;
+  return {
+    ordinary: bundle.ordinary.map((item) => item.id === 'name-meaning' ? {
+      ...item, level: 'warning', summary: warning,
+      detail: '单字含义和典籍出处可以分别参考。选名时，也请听一听家人平时会怎样称呼。',
+    } : item),
+    professional: bundle.professional.map((item) => item.id === 'name-semantic-combination' ? {
+      ...item, level: 'warning', summary: warning,
+      detail: `${item.summary}该分数未计入连读联想。${item.detail ?? ''}`,
+    } : item),
+  };
 }
 
 export function attachNameExplanations(

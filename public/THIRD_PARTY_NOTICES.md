@@ -17,7 +17,10 @@
 | ai-chinese-naming | https://github.com/cicbyte/ai-chinese-naming | `dict.json` | `5730237…` + 固定 SHA-256 | MIT | `build-character-libraries-v2.mjs` | `recommended-v2.json` 等 | 允许，须保留声明 |
 | Unicode Unihan | https://www.unicode.org/versions/Unicode17.0.0/ | `kDefinition`、`kMandarin` | 17.0.0 + 固定 SHA-256 | Unicode Terms of Use | 审校脚本，见下文 | 非运行时审校文件 | 依 Unicode 条款；未复制完整数据库 |
 | ChineseNames | https://github.com/psychbruce/ChineseNames | `givenname.csv` 覆盖结论 | `dd948e7…` + 固定 SHA-256 | GPL-3 + CC BY-NC-SA | 不适用 | 非运行时研究文档 | 仅非商业研究 |
-| Chinese-Names-Corpus | https://github.com/wainshine/Chinese-Names-Corpus | 现代/历史姓名聚合计数、姓氏表 | `47d4af8…` + 固定 SHA-256 | Apache-2.0 | `audit-second-source-name-corpus.mjs`、`audit-third-source-character-expansion.mjs` | 审校报告与受控推荐层 | 允许，须保留声明 |
+| Chinese-Names-Corpus | https://github.com/wainshine/Chinese-Names-Corpus | 现代/历史姓名聚合计数、姓氏表 | `47d4af8…` + 固定 SHA-256 | Apache-2.0 | `audit-second-source-name-corpus.mjs`、`audit-third-source-character-expansion.mjs`、`build-name-pair-index.mjs`、`build-language-profile.mjs` | 审校报告、受控推荐层、双字搭配索引、语境统计 | 允许，须保留声明 |
+| Mozilla Common Voice | [简体中文句子](https://github.com/common-voice/common-voice/tree/5c3af468d1480b984b585c29069efae1315c387c/server/data/zh-CN) | 现代汉语字位与共现统计 | `5c3af46…` + 逐文件 SHA-256 | [CC0](https://common-voice.github.io/community-playbook/sub_pages/text.html) | `build-language-profile.mjs` | `language-profile.json` | 只发布聚合统计 |
+| thu-coai/CDial-GPT | [对话样本](https://github.com/thu-coai/CDial-GPT/tree/81064865221d3503251d633f3d0b651004c938a6/data) | 闲聊用字与共现统计 | `8106486…` + 逐文件 SHA-256 | [MIT](https://github.com/thu-coai/CDial-GPT/blob/81064865221d3503251d633f3d0b651004c938a6/LICENSE) | `build-language-profile.mjs` | `language-profile.json` | 只发布聚合统计 |
+| thu-coai/CrossWOZ | [生活场景对话](https://github.com/thu-coai/CrossWOZ/tree/df82c9fdff91b9b130f2d6b89110d3870ba6260e/data/crosswoz) | 用户发言用字与共现统计 | `df82c9f…` + 逐文件 SHA-256 | [Apache-2.0](https://github.com/thu-coai/CrossWOZ/blob/df82c9fdff91b9b130f2d6b89110d3870ba6260e/LICENSE) | `build-language-profile.mjs` | `language-profile.json` | 只发布聚合统计 |
 | CC-CEDICT | https://www.mdbg.net/chinese/dictionary?page=cc-cedict | 候选字义项与读音 | `2026-09-03 08:26:05 GMT` + 固定 SHA-256 | CC BY-SA 4.0 | 审校证据脚本，见下文 | 非运行时审校文件 | 允许，派生材料须署名及相同方式共享 |
 | 教育部词典网站 | https://dict.revised.moe.edu.tw/ | 10 字事实摘要与链接 | 2026-09-08 核查 | 未确认开放数据许可 | 不适用 | 非运行时研究文档 | 未进入发布包，不作为发布授权依赖 |
 | kangxi-mcp | https://github.com/shunshi-ai/kangxi-mcp | `chars.json.gz`、`defs.json.gz` | `fad0bdf…` + 固定 SHA-256 | MIT | `audit-third-source-character-expansion.mjs` | 第三来源审计与推荐层 | 允许，须保留声明 |
@@ -212,10 +215,24 @@ SOFTWARE.
 | 使用文件 | `Chinese_Names_Corpus_Gender（120W）.txt`、`Chinese_Family_Name（1k）.xlsx` |
 | 文件 SHA-256 | 姓名语料 `30d83f3e682d355ac1d3f18482c14ff5e2bdd0ebe704bff1ef196eabdf93939b`；姓氏工作簿 `c0ec61ece459e1527f692bff9d1bb8d184f49d48966659b1eb3822769e8f28b6` |
 | License | Apache-2.0；固定 `LICENSE` SHA-256 `e03ba41d7fab20700769fe4118bab50d800cb74f990353a05d2f5fff1c228363` |
-| 导入范围 | 只保存逐字聚合次数、性别计数、来源 commit 与审校结论；不保存原始全名 |
+| 导入范围 | 逐字聚合次数、性别计数、来源 commit、审校结论及双字搭配的聚合分组，不保存原始全名 |
 | 生成文件 | `docs/recommended-character-second-source-audit-2026-09-12.json/.md`、`docs/recommended-character-review-batch-03-second-source.json` |
 
 脚本按 56 个固定复姓优先、其余单姓一字的口径拆分 1,144,226 个全名，得到 2,238 种名字用字。项目只对原审计中唯一规则为 `neutral.score.below-approve-threshold` 的候选补充 20 分语料证据，并要求至少观察到 5 次、总分至少 70；语义、读音、同音风险和用户明确拒绝均不可被该来源覆盖。最终 204 字通过受控导入，每条运行时记录带来源 commit。该语料库自身说明仍含少量 bad case，因此“出现”仅表示观察到姓名使用，不是对任何具体全名的适名背书。
+
+日常搭配索引 `src/core/recommendation/name-pairs.json` 由本项目通过 `scripts/build-name-pair-index.mjs` 修改、汇总上述固定版本的现代姓名语料生成。双字名只收录启用字库内出现至少五次的非叠字搭配，按搭配强度与性别倾向分组，记录每个搭配对应的不同姓氏数量，另统计各字常见搭配的跨姓使用范围。同音字分组取自本项目启用字库的普通话标音。姓氏样本至少 500 条时，按名字跨姓使用范围分组估计首字和尾字的期望次数，与实际次数对照。语境统计还使用了其中 965,530 条双字名的字位及搭配计数。索引不包含原始全名或逐条性别记录。原始项目为 wainshine/Chinese-Names-Corpus，许可全文见 `licenses/Apache-2.0.txt`。
+
+### Mozilla Common Voice 中文句子
+
+项目采用 [Common Voice 简体中文句子快照](https://github.com/common-voice/common-voice/tree/5c3af468d1480b984b585c29069efae1315c387c/server/data/zh-CN) 中的 `cn.txt`、`sentence-collector.txt` 和 `wiki.zh-cn.txt`。来源及许可见 [Common Voice 文本语料说明](https://common-voice.github.io/community-playbook/sub_pages/text.html)。原始文件的 SHA-256 固定在 `scripts/build-language-profile.mjs`。
+
+脚本对句子去重，统计汉字在句中的分布、相邻和隔字关系、前后文集中程度，并与上述姓名样本按字位对照，生成 `src/core/recommendation/language-profile.json`。只保留聚合后的统计档位和来源信息，未附原句。语料中百科类句子较多，样本分布不代表日常口语频率。判断方法及推荐结果均由本项目负责。
+
+### CDial-GPT 与 CrossWOZ 中文对话
+
+本项目使用 thu-coai/CDial-GPT 随仓提供的 `toy_train.txt` 与 `toy_data.json` 的训练部分。Copyright (c) 2020 lemon234071。许可全文见 `licenses/MIT-NOTICES.txt`。另使用 thu-coai/CrossWOZ 的 `train.json.zip` 中标为用户的发言，许可全文见 `licenses/Apache-2.0.txt`。
+
+本项目通过 `scripts/lib/dialogue-corpus.mjs` 校验固定快照，合并分词、遮盖 CrossWOZ 标注的专名与地址等字段并去重。`scripts/lib/dialogue-profile.mjs` 按来源分别统计字位、相邻和隔字关系，将处理后的统计档位汇入 `src/core/recommendation/language-profile.json`。不附原始对话、完整姓名或逐轮标注。`toy_valid.txt` 和 `val.json.zip` 仅用于离线对照。样本和来源项目不对本项目的姓名推荐作保证。
 
 ### CC-CEDICT 适名性复核
 
@@ -251,7 +268,9 @@ SOFTWARE.
 | 使用文件 | `packages/kangxi-core/data/chars.json.gz`、`defs.json.gz` |
 | 输入 SHA-256 | `ed0b463597e3f057bbd265ca1d8cfe7b426d34bc7a3c5aa332d77a63989cd9f2`、`2c0acb2f7deace4341be91119b36ceaadb53675d79c96c7df14580a179782a5b` |
 | LICENSE SHA-256 | `73fc4434dc41d6802fd019fc0c19d899bb50f019fddad6dd81248d174b30029f` |
-| 使用范围 | 第三来源推荐字审计中的现代释义、拼音、部首、简体/康熙笔画、繁体和五行字段 |
+| 使用范围 | 第三来源推荐字审计中的现代释义、拼音、部首、简体/康熙笔画、繁体和五行字段，以及姓名语境统计中的同义项例词对照 |
+
+本项目通过 `scripts/lib/sense-profile.mjs` 读取上述固定版本的 `defs.json.gz`，按义项统计完整双字例词在姓名中的使用情况，与字库取名义及正文样本对照。结果以聚合档位保存在 `src/core/recommendation/language-profile.json`，不附原始释义与例句。推荐判断由本项目负责，MIT 许可全文见 `licenses/MIT-NOTICES.txt`。
 
 来源 README 明示《康熙字典》1716 原文属于公有领域，现代字表、五行归类和释义由 Shunshi.AI 汇编并按 MIT 发布；项目不把五行归类描述为客观统一标准。来源缺失五行时本项目拒绝候选，不自行推断。运行时记录保留固定 commit，审计还用 Unicode Unihan 17.0.0 `kMandarin` 独立核对单一普通话读音。
 

@@ -13,6 +13,7 @@ import {
   attachNameExplanations,
   createBaziExplanationBundle,
   createNameExplanationBundle,
+  explainNameForDisplay,
 } from './index';
 
 const bazi: Bazi = {
@@ -143,6 +144,19 @@ describe('Phase 5 explanation core', () => {
       .toEqual(names.map(({ givenName, score }) => ({ givenName, score })));
     expect(advanced.every(({ explanations }) => explanations?.ordinary.length))
       .toBe(true);
+  });
+
+  it('连读提醒覆盖两种解释中的组合提示，不改变收藏中的原评分和历史解释', () => {
+    const [saved] = generateNames({ surname: '陈', characters, tendencies, pronunciations, limit: 1 });
+    const snapshot = JSON.stringify(saved);
+    const warning = '连姓后容易听成日常用语。';
+    const displayed = explainNameForDisplay(saved, warning);
+    expect(displayed.ordinary.find(({ id }) => id === 'name-meaning'))
+      .toMatchObject({ level: 'warning', summary: warning });
+    expect(displayed.professional.find(({ id }) => id === 'name-semantic-combination'))
+      .toMatchObject({ level: 'warning', summary: warning, detail: expect.stringContaining('未计入连读联想') });
+    expect(explainNameForDisplay(saved)).toBe(saved.explanations);
+    expect(JSON.stringify(saved)).toBe(snapshot);
   });
 
   it('通过门禁后在公开分析与姓名生成路径启用解释', () => {

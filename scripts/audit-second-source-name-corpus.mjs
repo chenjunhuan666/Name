@@ -36,7 +36,7 @@ function sha256(value) {
   return createHash('sha256').update(value).digest('hex');
 }
 
-export function parseNameCorpus(text) {
+export function parseNameCorpus(text, onGivenName) {
   const frequencies = new Map();
   const genderCounts = new Map();
   let names = 0;
@@ -65,6 +65,7 @@ export function parseNameCorpus(text) {
     if (!['男', '女', '未知'].includes(gender)) {
       throw new Error(`姓名语料包含未知性别标签：${gender}`);
     }
+    onGivenName?.(givenName, gender, fullName.slice(0, surnameLength));
     names += 1;
     if ([...givenName].length === 1) oneCharacterGivenNames += 1;
     else twoCharacterGivenNames += 1;

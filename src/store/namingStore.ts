@@ -14,6 +14,7 @@ import {
   MAX_NAMING_HISTORY,
   MAX_RECENT_VIEWS,
 } from '../core/storage/namingPersistence';
+import { initialNameFilters, type NameFilters } from './nameFilters';
 
 export interface NamingState {
   inputMode: InputMode;
@@ -23,6 +24,7 @@ export interface NamingState {
   calendarResult?: CalendarResult;
   bazi?: Bazi;
   analysis?: BaziAnalysis;
+  nameFilters: NameFilters;
   generatedNames: GeneratedName[];
   favorites: FavoriteNameRecord[];
   namingHistory: NamingHistoryRecord[];
@@ -38,6 +40,7 @@ export type NamingAction =
   | { type: 'CLEAR_BIRTH_RESULT' }
   | { type: 'SET_BAZI'; payload: Bazi }
   | { type: 'SET_ANALYSIS'; payload: BaziAnalysis }
+  | { type: 'UPDATE_NAME_FILTERS'; payload: Partial<NameFilters> }
   | { type: 'SET_GENERATED_NAMES'; payload: GeneratedName[] }
   | { type: 'TOGGLE_FAVORITE'; payload: FavoriteNameRecord }
   | { type: 'RECORD_NAME_VIEW'; payload: RecentNameViewRecord }
@@ -51,6 +54,7 @@ export const initialNamingState: NamingState = {
   inputMode: 'birth',
   surname: '',
   gender: 'male',
+  nameFilters: initialNameFilters,
   generatedNames: [],
   favorites: [],
   namingHistory: [],
@@ -65,9 +69,11 @@ export function namingReducer(
     case 'SET_INPUT_MODE':
       return { ...state, inputMode: action.payload };
     case 'SET_SURNAME':
-      return { ...state, surname: action.payload };
+      return action.payload === state.surname ? state
+        : { ...state, surname: action.payload, nameFilters: initialNameFilters, generatedNames: [] };
     case 'SET_GENDER':
-      return { ...state, gender: action.payload };
+      return action.payload === state.gender ? state
+        : { ...state, gender: action.payload, nameFilters: initialNameFilters, generatedNames: [] };
     case 'SET_BIRTH_INFO':
       return { ...state, birthInfo: action.payload };
     case 'SET_CALENDAR_RESULT':
@@ -83,10 +89,17 @@ export function namingReducer(
         ...state,
         bazi: action.payload,
         analysis: undefined,
+        nameFilters: initialNameFilters,
         generatedNames: [],
       };
     case 'SET_ANALYSIS':
       return { ...state, analysis: action.payload };
+    case 'UPDATE_NAME_FILTERS': {
+      const nameFilters = { ...state.nameFilters, ...action.payload };
+      const genderChanged = (nameFilters.gender ?? state.gender) !== (state.nameFilters.gender ?? state.gender);
+      if (nameFilters.mode === 'combined' || genderChanged) nameFilters.favoritePreference = undefined;
+      return { ...state, nameFilters };
+    }
     case 'SET_GENERATED_NAMES':
       return { ...state, generatedNames: action.payload };
     case 'TOGGLE_FAVORITE':
@@ -135,6 +148,7 @@ export function namingReducer(
         calendarResult: action.payload.calendarResult,
         bazi: action.payload.bazi,
         analysis: action.payload.analysis,
+        nameFilters: initialNameFilters,
         generatedNames: [],
       };
     case 'CLEAR_NAMING_HISTORY':

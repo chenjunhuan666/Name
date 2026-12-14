@@ -1,0 +1,48 @@
+import index from './name-pairs.json';
+import { createPairContext } from './pairContext';
+import { createPairUsage } from './pairUsage';
+
+// Decode the compact corpus once. Both context statistics and retrieval use
+// the same ordered rows, including the order used for exact ties.
+export const pairGroups = index.groups.map(({ gender, strength, pairs, coverage }) => ({
+  gender, strength, rows: Object.entries(pairs), coverage,
+}));
+
+// The default recommendation path does not need the pronunciation index.
+let usage: ReturnType<typeof createPairUsage> | undefined;
+export function pairUsage() {
+  usage ??= createPairUsage(pairContext.entries(), index.soundClasses);
+  return usage;
+}
+
+const firstPosition = new Set(index.positions.first);
+const lastPosition = new Set(index.positions.last);
+const spread = new Map<string, number>();
+for (const { level, chars } of index.partnerSpread) {
+  for (const char of chars) spread.set(char, level);
+}
+
+export function partnerSpread(char: string) {
+  return spread.get(char) ?? 0;
+}
+
+export function positionPreference(char: string) {
+  return Number(firstPosition.has(char)) - Number(lastPosition.has(char));
+}
+
+export const minimumPairSamples = index.minSamples;
+export const pairContext = createPairContext(pairGroups, minimumPairSamples);
+export const { direct: surnamePreference, score: surnameScore } = pairContext.surnameContext(index.bySurname);
+
+export function hasRecordedPair(first: string, last: string) {
+  return pairContext.expression(first, last) !== undefined;
+}
+
+// At most one required character can still be missing from this row.
+export function matchingEndings(start: string, endings: string, required: readonly string[]) {
+  if (!required.length) return endings;
+  if (required.length === 2 && !required.includes(start)) return '';
+  const missing = required.find((char) => char !== start);
+  if (!missing) return endings;
+  return endings.includes(missing) ? missing : '';
+}

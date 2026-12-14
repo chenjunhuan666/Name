@@ -1310,7 +1310,7 @@ select:focus-visible {
   padding: 6px 12px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  color: #777b74;
+  color: var(--muted);
   background: transparent;
   cursor: pointer;
 }
@@ -1319,6 +1319,30 @@ select:focus-visible {
   border-color: rgba(163, 65, 50, 0.24);
   color: var(--cinnabar-dark);
   background: rgba(163, 65, 50, 0.07);
+}
+
+.pairUsageFilter > div,
+.favoriteFilter,
+.favoriteFilter > div {
+  align-items: center;
+}
+
+.favoriteFilter > span {
+  padding-top: 0;
+}
+
+.pairUsageFilter small,
+.favoriteFilter small,
+.favoriteReference {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.favoriteReference {
+  margin: -8px 0 18px;
+  padding-left: 12px;
+  border-left: 2px solid var(--cinnabar);
 }
 
 .characterSearchRow {
@@ -1334,6 +1358,35 @@ select:focus-visible {
   align-items: center;
   gap: 12px;
   grid-template-columns: 52px 1fr;
+}
+
+@media (min-width: 1040px) {
+  .namesPage {
+    padding-top: 32px;
+  }
+
+  .namesPage .pageIntro {
+    margin-bottom: 22px;
+  }
+
+  .namesPage .pageIntro h1 {
+    font-size: 40px;
+    margin-bottom: 8px;
+  }
+
+  .characterFilters {
+    grid-template-columns: auto auto auto;
+    justify-content: space-between;
+  }
+
+  .filterGroup--styles,
+  .characterSearchRow {
+    grid-column: 1 / -1;
+  }
+
+  .characterSearchRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .characterSearchRow label > span {
@@ -1595,6 +1648,58 @@ select:focus-visible {
   font-size: 11px;
 }
 
+.namePairUsage {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.namePairUsage small {
+  display: block;
+  font-size: 12px;
+}
+
+.generatedNamesPanel .namePairUsage {
+  font-size: 12px;
+}
+
+.nameUsageNotice {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-left: 3px solid #c39751;
+  color: #79501a;
+  background: #fff7de;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.nameUsageNotice strong {
+  margin-right: 0.7em;
+}
+
+.nameUsageActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.nameUsageActions button {
+  padding: 6px 10px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.nameUsageActions button:hover {
+  color: #fffdf8;
+  background: #79501a;
+}
+
 .nameCharacterMeanings {
   display: grid;
   gap: 9px;
@@ -1628,7 +1733,7 @@ select:focus-visible {
   overflow: hidden;
   margin: 0;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.5;
   text-overflow: ellipsis;
   white-space: nowrap;
