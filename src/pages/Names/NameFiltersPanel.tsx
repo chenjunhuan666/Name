@@ -118,6 +118,7 @@ export function NameFiltersPanel() {
             <button
               aria-pressed={element === item}
               className={element === item ? 'isSelected' : ''}
+              data-element={item}
               key={item}
               onClick={() => updateFilters({ element: item })}
               type="button"

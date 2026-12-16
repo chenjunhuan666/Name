@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { FiveElementCycleDiagram } from '../../components/DaoistOrnaments';
 import { ExplanationPanel } from '../../components/ExplanationPanel';
 import { PageIntro } from '../../components/PageIntro';
 import { PhaseNotice } from '../../components/PhaseNotice';
@@ -130,12 +131,26 @@ export function AnalysisPage() {
           {pillars.map(({ key, label }) => {
             const pillar = bazi?.[key];
             const detail = analysis?.pillars[key];
+            const isDayPillar = key === 'day';
 
             return (
-              <div className="pillar" key={key}>
+              <div
+                className={isDayPillar ? 'pillar pillar--dayMaster' : 'pillar'}
+                key={key}
+              >
+                {isDayPillar && detail ? (
+                  <em className="pillarDayTag">日主</em>
+                ) : null}
                 <span>{label}</span>
-                <strong>{pillar?.stem ?? '—'}</strong>
-                <strong>{pillar?.branch ?? '—'}</strong>
+                <strong
+                  className={isDayPillar && detail ? 'pillarStem--dayMaster' : undefined}
+                  data-element={detail?.stemElement}
+                >
+                  {pillar?.stem ?? '—'}
+                </strong>
+                <strong data-element={detail?.branchElement}>
+                  {pillar?.branch ?? '—'}
+                </strong>
                 <small>{pillar ? formatPillar(pillar) : '等待录入'}</small>
                 {detail ? (
                   <div className="pillarMeta">
@@ -245,33 +260,44 @@ export function AnalysisPage() {
             <span>表层：四柱天干与地支</span>
             <span>藏干：四个地支所含天干</span>
           </div>
-          <div className="elementBars">
-            {FIVE_ELEMENTS.map((element) => {
-              const surfaceCount = analysis?.surfaceElements[element] ?? 0;
-              const hiddenCount = analysis?.hiddenElements[element] ?? 0;
+          <div className="elementsVisualLayout">
+            <FiveElementCycleDiagram
+              dayMasterElement={analysis?.dayMaster.element}
+              hiddenElements={analysis?.hiddenElements}
+              surfaceElements={analysis?.surfaceElements}
+            />
+            <div className="elementBars">
+              {FIVE_ELEMENTS.map((element) => {
+                const surfaceCount = analysis?.surfaceElements[element] ?? 0;
+                const hiddenCount = analysis?.hiddenElements[element] ?? 0;
 
-              return (
-                <div className="elementBar" key={element}>
-                  <strong>{element}</strong>
-                  <div className="elementTracks">
-                    <span>
-                      <small>表层</small>
-                      <i aria-hidden="true">
-                        <b style={{ width: getBarWidth(surfaceCount) }} />
-                      </i>
-                      <em>{analysis ? surfaceCount : '—'}</em>
-                    </span>
-                    <span>
-                      <small>藏干</small>
-                      <i aria-hidden="true">
-                        <b style={{ width: getBarWidth(hiddenCount) }} />
-                      </i>
-                      <em>{analysis ? hiddenCount : '—'}</em>
-                    </span>
+                return (
+                  <div
+                    className="elementBar"
+                    data-element={element}
+                    key={element}
+                  >
+                    <strong>{element}</strong>
+                    <div className="elementTracks">
+                      <span>
+                        <small>表层</small>
+                        <i aria-hidden="true">
+                          <b style={{ width: getBarWidth(surfaceCount) }} />
+                        </i>
+                        <em>{analysis ? surfaceCount : '—'}</em>
+                      </span>
+                      <span>
+                        <small>藏干</small>
+                        <i aria-hidden="true">
+                          <b style={{ width: getBarWidth(hiddenCount) }} />
+                        </i>
+                        <em>{analysis ? hiddenCount : '—'}</em>
+                      </span>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
           <p className="elementFootnote">
             图表只保留原始次数用于核对；V2 旺衰由月令、季节、通根、透干、生扶与克泄耗证据综合判定。

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { BaguaCompass } from './DaoistOrnaments';
 
 interface PageIntroProps {
   eyebrow: string;
@@ -15,6 +16,7 @@ export function PageIntro({
 }: PageIntroProps) {
   return (
     <header className="pageIntro">
+      <BaguaCompass variant="subtle" />
       <div>
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>

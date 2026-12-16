@@ -2,6 +2,11 @@ import { lazy, Suspense, useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BaziInput } from '../../components/BaziInput';
+import {
+  BaguaCompass,
+  BigDipperConstellation,
+  TaijiEmblem,
+} from '../../components/DaoistOrnaments';
 import { baziToInputValues } from '../../core/bazi/ganzhi';
 import { analyzeBazi } from '../../core/bazi/strengthAnalysis';
 import { createNamingHistoryRecord } from '../../core/storage/namingPersistence';
@@ -139,7 +144,16 @@ export function HomePage() {
   return (
     <>
       <section className="hero pageWidth">
+        <BaguaCompass variant="hero" />
+        <BigDipperConstellation />
+        <span aria-hidden="true" className="daoistMarginalia">
+          玄之又玄 · 众妙之门 · 顺应自然
+        </span>
         <div className="heroCopy">
+          <div className="heroDaoSeal" aria-hidden="true">
+            <TaijiEmblem size={16} />
+            <span>观象授时 · 依道寻名</span>
+          </div>
           <p className="eyebrow">传统有据 · 判断有理 · 推荐有解</p>
           <h1>
             从一纸生辰，
@@ -153,6 +167,16 @@ export function HomePage() {
             <span>不上传出生数据</span>
             <span>不以缺失论吉凶</span>
           </div>
+          <p aria-hidden="true" className="heroBaguaBar">
+            <span>☰ 乾</span>
+            <span>☱ 兑</span>
+            <span>☲ 离</span>
+            <span>☳ 震</span>
+            <span>☴ 巽</span>
+            <span>☵ 坎</span>
+            <span>☶ 艮</span>
+            <span>☷ 坤</span>
+          </p>
         </div>
 
         <section className="namingPanel" aria-labelledby="naming-panel-title">
@@ -272,17 +296,17 @@ export function HomePage() {
       <section className="principleStrip">
         <div className="pageWidth principleGrid">
           <div>
-            <span className="principleNumber">01</span>
+            <span className="principleNumber">乾</span>
             <strong>规则确定</strong>
             <p>干支、节气与五行判断由本地规则完成。</p>
           </div>
           <div>
-            <span className="principleNumber">02</span>
+            <span className="principleNumber">离</span>
             <strong>解释透明</strong>
             <p>先看名字和读音，也可以比较八项评分。</p>
           </div>
           <div>
-            <span className="principleNumber">03</span>
+            <span className="principleNumber">坤</span>
             <strong>文化真实</strong>
             <p>有真实关联才展示典籍出处，不牵强附会。</p>
           </div>

@@ -12,7 +12,7 @@ export function PhaseNotice({
   return (
     <section className="phaseNotice" aria-live="polite">
       <span className="phaseNotice__seal" aria-hidden="true">
-        待
+        契
       </span>
       <div>
         <p className="eyebrow">{eyebrow}</p>

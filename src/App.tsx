@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import { BrandSeal, DaoistDivider } from './components/DaoistOrnaments';
 
 const navigation = [
   { to: '/', label: '起名首页', end: true },
@@ -23,12 +24,10 @@ export function App() {
       <header className="siteHeader">
         <div className="headerInner">
           <NavLink className="brand" to="/" aria-label="返回起名首页">
-            <span className="brandMark" aria-hidden="true">
-              名
-            </span>
+            <BrandSeal />
             <span>
               <strong>传统文化宝宝起名</strong>
-              <small>字有根 · 名有据</small>
+              <small>道法自然 · 字有根 · 名有据</small>
             </span>
           </NavLink>
 
@@ -56,6 +55,9 @@ export function App() {
       </main>
 
       <footer className="siteFooter">
+        <div className="footerOrnament">
+          <DaoistDivider label="天人合一 · 归藏有据" />
+        </div>
         <div className="footerInner">
           <p>传统文化规则与现代审美结合的姓名推荐工具</p>
           <p>

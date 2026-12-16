@@ -1,12 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="10" fill="#a34132" />
-  <path d="M15 13h34v38H15z" fill="none" stroke="#f8edda" stroke-width="2" />
-  <text
-    x="32"
-    y="42"
-    fill="#fffaf0"
-    font-family="serif"
-    font-size="31"
-    text-anchor="middle"
-  >名</text>
+  <defs>
+    <linearGradient id="bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#b83424" />
+      <stop offset="100%" stop-color="#761d14" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="10" fill="url(#bg)" />
+  <rect x="6" y="6" width="52" height="52" rx="6" fill="none" stroke="#e5c782" stroke-opacity="0.82" stroke-width="1.6" />
+  <circle cx="32" cy="32" r="18" fill="none" stroke="#f5dfb0" stroke-opacity="0.72" stroke-width="1.4" />
+  <path d="M32 16 A16 16 0 0 1 32 48 A8 8 0 0 1 32 32 A8 8 0 0 0 32 16 Z" fill="#fbf1dc" />
+  <circle cx="32" cy="24" r="2.7" fill="#8f2419" />
+  <circle cx="32" cy="40" r="2.7" fill="#fbf1dc" />
 </svg>

@@ -106,41 +106,46 @@ export function NameDetailPage() {
       <NameUsageNotice name={name} />
       <NamePairUsage given={name.givenName} />
       <section className="nameCharacterDetails" aria-label="单字解释">
-        {name.characters.map((character) => (
-          <article className="contentCard" key={character.char}>
-            <header>
-              <strong>{character.char}</strong>
-              <div>
-                <h2>{character.pinyin}</h2>
-                <p>第 {character.tone} 声</p>
-              </div>
-            </header>
-            <p>{character.meaning}</p>
-            <dl>
-              <div>
-                <dt>五行</dt>
-                <dd>
-                  {Array.isArray(character.element)
-                    ? character.element.join(' / ')
-                    : character.element}
-                </dd>
-              </div>
-              <div>
-                <dt>部首</dt>
-                <dd>{character.radical ?? '未收录'}</dd>
-              </div>
-              <div>
-                <dt>笔画</dt>
-                <dd>{character.strokes ?? '未收录'}</dd>
-              </div>
-              <div>
-                <dt>生僻度</dt>
-                <dd>{character.rarity}</dd>
-              </div>
-            </dl>
-            <footer>{character.styleTags.join(' · ')}</footer>
-          </article>
-        ))}
+        {name.characters.map((character) => {
+          const primaryElement = Array.isArray(character.element)
+            ? character.element[0]
+            : character.element;
+          return (
+            <article className="contentCard" key={character.char}>
+              <header>
+                <strong data-element={primaryElement}>{character.char}</strong>
+                <div>
+                  <h2>{character.pinyin}</h2>
+                  <p>第 {character.tone} 声</p>
+                </div>
+              </header>
+              <p>{character.meaning}</p>
+              <dl>
+                <div>
+                  <dt>五行</dt>
+                  <dd data-element={primaryElement}>
+                    {Array.isArray(character.element)
+                      ? character.element.join(' / ')
+                      : character.element}
+                  </dd>
+                </div>
+                <div>
+                  <dt>部首</dt>
+                  <dd>{character.radical ?? '未收录'}</dd>
+                </div>
+                <div>
+                  <dt>笔画</dt>
+                  <dd>{character.strokes ?? '未收录'}</dd>
+                </div>
+                <div>
+                  <dt>生僻度</dt>
+                  <dd>{character.rarity}</dd>
+                </div>
+              </dl>
+              <footer>{character.styleTags.join(' · ')}</footer>
+            </article>
+          );
+        })}
       </section>
 
       {advancedExplanations ? (

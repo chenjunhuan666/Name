@@ -170,17 +170,22 @@ export function NamesPage() {
                   }) : undefined}
                 />
                 <div className="nameCharacterMeanings">
-                  {name.characters.map((character) => (
-                    <div key={character.char}>
-                      <strong>{character.char}</strong>
-                      <span>
-                        {Array.isArray(character.element)
-                          ? character.element.join(' / ')
-                          : character.element}
-                      </span>
-                      <p>{character.meaning}</p>
-                    </div>
-                  ))}
+                  {name.characters.map((character) => {
+                    const primaryElement = Array.isArray(character.element)
+                      ? character.element[0]
+                      : character.element;
+                    return (
+                      <div key={character.char}>
+                        <strong data-element={primaryElement}>{character.char}</strong>
+                        <span data-element={primaryElement}>
+                          {Array.isArray(character.element)
+                            ? character.element.join(' / ')
+                            : character.element}
+                        </span>
+                        <p>{character.meaning}</p>
+                      </div>
+                    );
+                  })}
                 </div>
                 {name.classic && (!everydayOrder || classicPreference !== 'none') && (
                   <p className="nameClassicReference hasSource">
@@ -269,25 +274,30 @@ export function NamesPage() {
             </p>
           ) : visibleCharacters.length ? (
             <div className="characterGrid">
-              {visibleCharacters.map((character) => (
-                <article className="characterCard" key={character.char}>
-                  <strong>{character.char}</strong>
-                  <div>
-                    <span>{character.pinyin}</span>
-                    <em>
-                      {Array.isArray(character.element)
-                        ? character.element.join(' / ')
-                        : character.element}
-                    </em>
-                  </div>
-                  <p>{character.meaning}</p>
-                  <footer>
-                    {character.styleTags.slice(0, 2).map((tag) => (
-                      <span key={tag}>{tag}</span>
-                    ))}
-                  </footer>
-                </article>
-              ))}
+              {visibleCharacters.map((character) => {
+                const primaryElement = Array.isArray(character.element)
+                  ? character.element[0]
+                  : character.element;
+                return (
+                  <article className="characterCard" key={character.char}>
+                    <strong data-element={primaryElement}>{character.char}</strong>
+                    <div>
+                      <span>{character.pinyin}</span>
+                      <em data-element={primaryElement}>
+                        {Array.isArray(character.element)
+                          ? character.element.join(' / ')
+                          : character.element}
+                      </em>
+                    </div>
+                    <p>{character.meaning}</p>
+                    <footer>
+                      {character.styleTags.slice(0, 2).map((tag) => (
+                        <span key={tag}>{tag}</span>
+                      ))}
+                    </footer>
+                  </article>
+                );
+              })}
             </div>
           ) : isLoading ? (
             <p className="libraryMessage">正在读取本地汉字数据…</p>
