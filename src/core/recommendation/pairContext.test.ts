@@ -40,6 +40,23 @@ describe('有序搭配的邻近关系', () => {
     }
   });
 
+  it('搭档均值按跨姓范围加权，扣掉当前搭配后可复用不同的参照和先验', () => {
+    const { partnerMean } = createPairContext([{
+      gender: 'neutral', rows: [['甲', '辰巳午'], ['乙', '辰']], coverage: '500,20,5,5',
+    }], 5);
+    const endings = new Map([['辰', -1], ['巳', 1], ['午', -1]]);
+    const starts = new Map([['甲', 1], ['乙', -1]]);
+    // The weights are 10, 2 and 1. A different excluded edge must
+    // change both the numerator and the denominator of the cached sum.
+    expect(partnerMean('甲', 'first', '辰', endings, 6)).toBeCloseTo(1 / 9);
+    expect(partnerMean('甲', 'first', '午', endings, 6)).toBeCloseTo(-8 / 18);
+    expect(partnerMean('甲', 'first', '辰', endings, 12)).toBeCloseTo(1 / 15);
+    expect(partnerMean('辰', 'last', '甲', starts, 6)).toBeCloseTo(-1 / 7);
+    expect(partnerMean('甲', 'first', '辰', new Map([['巳', -1]]), 6)).toBeCloseTo(-2 / 9);
+    expect(partnerMean('乙', 'first', '辰', endings, 6)).toBeUndefined();
+    expect(partnerMean('陌', 'first', '辰', endings, 6)).toBeUndefined();
+  });
+
   it('首尾方向独立，孤立搭配和陌生字不推断关联', () => {
     const context = build([...rows, ['戊', '戌']]);
     expect(context.affinity('戊', '戌')).toBe(0);

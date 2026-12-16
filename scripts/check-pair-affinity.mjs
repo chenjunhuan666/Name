@@ -1,6 +1,7 @@
 // Test the partner estimate alone. Keep both orders in one fold and preserve
 // the four characters when swapping endings. No individual names are needed.
 import { readFile } from 'node:fs/promises';
+import { createEraPenalty } from '../src/core/recommendation/eraRanking.ts';
 import { createPairContext } from '../src/core/recommendation/pairContext.ts';
 import { inferEra } from './build-name-era-profile.mjs';
 import { loadEraReports } from './lib/name-era-reports.mjs';
@@ -19,7 +20,7 @@ const examples = [...catalogue.entries()].map(([pair, n]) => {
 });
 
 const reports = process.argv[2] ? await loadEraReports(process.argv[2]) : undefined;
-const totals = { pairs: 0, uniform: 0, weighted: 0, withEra: 0 };
+const totals = { pairs: 0, uniform: 0, weighted: 0, withEra: 0, withPartners: 0 };
 const sparse = { ...totals };
 for (let fold = 0; fold < 5; fold++) {
   const rows = [];
@@ -49,6 +50,12 @@ for (let fold = 0; fold < 5; fold++) {
   const withEra = periods && {
     affinity: (a, b) => weighted.affinity(a, b) + 0.1 * level(periods[0], a) * level(periods[1], b),
   };
+  // Rebuild the runtime adjustment using only this fold's training graph.
+  const rounded = (table) => new Map([...table.keys()].map((char) => [char, level(table, char)]));
+  const penalty = periods && createEraPenalty(weighted, rounded(periods[0]), rounded(periods[1]));
+  const withPartners = penalty && {
+    affinity: (a, b) => weighted.affinity(a, b) - penalty(a, b, []) / 2.25,
+  };
   let seed = 1024;
   for (const group of groups.values()) {
     for (const { first: a, last: b, n } of group) {
@@ -63,11 +70,13 @@ for (let fold = 0; fold < 5; fold++) {
         const before = compare(uniform);
         const after = compare(weighted);
         const combined = withEra ? compare(withEra) : 0;
+        const adjusted = withPartners ? compare(withPartners) : 0;
         for (const stats of n < 2 * index.minSamples ? [totals, sparse] : [totals]) {
           stats.pairs++;
           stats.uniform += before;
           stats.weighted += after;
           stats.withEra += combined;
+          stats.withPartners += adjusted;
         }
         break;
       }
@@ -75,10 +84,10 @@ for (let fold = 0; fold < 5; fold++) {
   }
 }
 
-for (const [label, { pairs, uniform, weighted, withEra }] of Object.entries({ totals, sparse })) {
+for (const [label, { pairs, uniform, weighted, withEra, withPartners }] of Object.entries({ totals, sparse })) {
   const percent = (score) => (100 * score / pairs).toFixed(2) + '%';
   console.log(label, {
     pairs, uniform: percent(uniform), weighted: percent(weighted),
-    ...(reports && { withEra: percent(withEra) }),
+    ...(reports && { withEra: percent(withEra), withPartners: percent(withPartners) }),
   });
 }

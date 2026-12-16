@@ -29,7 +29,9 @@ export function stylePenalty(
     0.5 * sharedImage(first, otherLast),
     0.5 * sharedImage(last, otherFirst),
   );
-  return Math.min(1, Math.max(pattern, image));
+  // A repeated image can matter even across different naming patterns.
+  // Keep the same ceiling and never add the two signals together.
+  return Math.min(1, Math.max(pattern, 1.5 * image));
 }
 
 // A deferred candidate often competes in several consecutive rounds.

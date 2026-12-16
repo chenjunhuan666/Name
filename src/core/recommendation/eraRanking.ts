@@ -1,0 +1,36 @@
+import type { createPairContext } from './pairContext';
+
+// Prefer a broad middle range. At both extremes the period can dominate
+// the name. Apply a stronger correction only to distinctly older patterns.
+function slotCost(value: number) {
+  const distance = Math.max(0, 0.375 - value, value - 0.75);
+  return 2 * Math.max(0, -value - 0.125) + 1.5 * distance;
+}
+
+// Partner averages are closer to zero than individual levels. Ignore
+// near-neutral estimates down to half a level and recent ones up to three.
+function partnerCost(value = 0) {
+  return Math.min(0.5, 2.5 * Math.max(0, -value - 0.0625, value - 0.375));
+}
+
+export function createEraPenalty(
+  { partnerMean }: Pick<ReturnType<typeof createPairContext>, 'partnerMean'>,
+  starts: ReadonlyMap<string, number>, ends: ReadonlyMap<string, number>,
+) {
+  return (first: string, last: string, required: readonly string[]) => {
+    if (required.length === 2) return 0;
+    const a = starts.get(first) ?? 0;
+    const b = ends.get(last) ?? 0;
+    // A fixed character is the user's choice. Only score what we supply.
+    if (first === required[0]) return slotCost(b);
+    if (last === required[0]) return slotCost(a);
+    const base = slotCost(a) + slotCost(b) + 0.1125 * (a - b) ** 2;
+    // Compare the periods of other endings after A and other starts before
+    // B. Six units of neutral evidence shrink estimates from small samples.
+    const endings = partnerMean(first, 'first', last, ends, 6);
+    const beginnings = partnerMean(last, 'last', first, starts, 6);
+    const gap = endings === undefined || beginnings === undefined
+      ? 0 : Math.min(0.5, 2 * (endings - beginnings) ** 2);
+    return base + partnerCost(endings) + partnerCost(beginnings) + gap;
+  };
+}

@@ -211,8 +211,33 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
     );
   }
 
+  // The same weighted partner history supports surname and period estimates.
+  // Cache one sum per profile and slot, then remove A+B from both the sum
+  // and its weight. An isolated edge supplies no evidence about other names.
+  const partnerSums = new WeakMap<ReadonlyMap<string, number>, Map<Slot, number>>();
+  function partnerMean(
+    char: string, pos: Position, exclude: string | undefined, others: ReadonlyMap<string, number>, prior: number,
+  ) {
+    const slot = (pos === 'first' ? starts : ends).get(char);
+    if (!slot) return undefined;
+    const partner = exclude && (pos === 'first' ? ends : starts).get(exclude);
+    const self = partner ? slot.neighbors.get(partner)?.weight ?? 0 : 0;
+    if (slot.weight === self) return undefined;
+    const row = partnerSums.get(others) ?? new Map<Slot, number>();
+    let sum = row.get(slot);
+    if (sum === undefined) {
+      sum = 0;
+      for (const [other, edge] of slot.neighbors) {
+        sum += edge.weight * (others.get(other.char) ?? 0);
+      }
+      row.set(slot, sum);
+      partnerSums.set(others, row);
+    }
+    const remaining = sum - (partner ? self * (others.get(partner.char) ?? 0) : 0);
+    return remaining / (slot.weight - self + prior);
+  }
+
   function surnameContext(families: Record<string, Family>) {
-    const partnerSums = new WeakMap<Family, Map<Slot, number>>();
     const grades = new WeakMap<SlotUsage, Map<string, number>>();
 
     function levelsOf(usage: SlotUsage) {
@@ -266,31 +291,15 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
       return weighted;
     }
 
-    // Cache a single weighted sum per surname and slot. Subtract the
-    // proposed partner before averaging so A+B cannot reinforce itself.
     function score(surname: string, char: string, pos: Position, exclude?: string) {
       const family = families[surname];
       if (!family?.[pos]) return 0;
-      const slot = (pos === 'first' ? starts : ends).get(char);
-      if (!family[pos].levels) return coarseScore(surname, char, pos, slot);
-      const value = levelsOf(family[pos]).get(char) ?? 0;
-      if (!slot) return value * weights[pos];
-
-      const others = levelsOf(family[pos === 'first' ? 'last' : 'first']);
-      const row = partnerSums.get(family) ?? new Map<Slot, number>();
-      let sum = row.get(slot);
-      if (sum === undefined) {
-        sum = 0;
-        for (const [other, edge] of slot.neighbors) {
-          sum += edge.weight * (others.get(other.char) ?? 0);
-        }
-        row.set(slot, sum);
-        partnerSums.set(family, row);
+      if (!family[pos].levels) {
+        return coarseScore(surname, char, pos, (pos === 'first' ? starts : ends).get(char));
       }
-      const partner = exclude && (pos === 'first' ? ends : starts).get(exclude);
-      const self = partner ? slot.neighbors.get(partner)?.weight ?? 0 : 0;
-      const remaining = sum - (partner ? self * (others.get(partner.char) ?? 0) : 0);
-      const estimate = remaining / (slot.weight - self + 12);
+      const value = levelsOf(family[pos]).get(char) ?? 0;
+      const others = levelsOf(family[pos === 'first' ? 'last' : 'first']);
+      const estimate = partnerMean(char, pos, exclude, others, 12) ?? 0;
       return weights[pos] * (value + Math.max(-1 / 6, Math.min(1 / 6, estimate)));
     }
 
@@ -310,5 +319,7 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
     return { direct, score, fit };
   }
 
-  return { entries, evidence, expression, affinity, position, tendency, substitutes, partnerSimilarity, surnameContext };
+  return {
+    entries, evidence, expression, affinity, position, tendency, substitutes, partnerSimilarity, partnerMean, surnameContext,
+  };
 }
