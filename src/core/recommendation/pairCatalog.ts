@@ -8,10 +8,20 @@ export const pairGroups = index.groups.map(({ gender, strength, pairs, coverage 
   gender, strength, rows: Object.entries(pairs), coverage,
 }));
 
-// The default recommendation path does not need the pronunciation index.
+// The small character classes are also used for everyday readings. Only
+// the optional frequency comparison needs the full name-to-name index.
+const syllables = new Map<string, string>();
+for (const [key, row] of Object.entries(index.soundClasses)) {
+  for (const char of row) syllables.set(char, key);
+}
+
+export function soundKey(given: string) {
+  return Array.from(given, (char) => syllables.get(char) ?? char).join(' ');
+}
+
 let usage: ReturnType<typeof createPairUsage> | undefined;
 export function pairUsage() {
-  usage ??= createPairUsage(pairContext.entries(), index.soundClasses);
+  usage ??= createPairUsage(pairContext.entries(), soundKey);
   return usage;
 }
 
@@ -32,7 +42,6 @@ export function positionPreference(char: string) {
 
 export const minimumPairSamples = index.minSamples;
 export const pairContext = createPairContext(pairGroups, minimumPairSamples);
-export const { direct: surnamePreference, score: surnameScore } = pairContext.surnameContext(index.bySurname);
 
 export function hasRecordedPair(first: string, last: string) {
   return pairContext.expression(first, last) !== undefined;

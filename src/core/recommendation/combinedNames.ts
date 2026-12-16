@@ -62,6 +62,7 @@ export function combinedNames(request: PairRequest, limit: number): GeneratedNam
     : limit;
   const selected = selectNames(pool, request, target, {
     maxVerified: Math.max(GENERATOR_LIMITS.defaultResultLimit, limit * 3),
+    sortAfterSelection: true,
     accept: (names, name) => rerankForDiversity([...names, name], target).length > names.length,
   });
   return attachNameExplanations(selected.sort(compareScores), FEATURES.advancedExplanation);

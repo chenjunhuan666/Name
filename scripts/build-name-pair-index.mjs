@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parseNameCorpus, SOURCE } from './audit-second-source-name-corpus.mjs';
 
 const output = new URL('../src/core/recommendation/name-pairs.json', import.meta.url);
+const surnameOutput = new URL('../src/core/recommendation/surname-usage.json', import.meta.url);
 const corpusFile = 'Chinese_Names_Corpus_Gender（120W）.txt';
 export const MIN_PAIR_SAMPLES = 5;
 
@@ -67,10 +68,13 @@ function summarizeUsage(allowed, counts) {
 
   const bands = [...buckets.keys()].sort((a, b) => a - b);
   function surnameSlots(local, slot) {
+    const levels = {};
     let more = '';
     let less = '';
     let slightMore = '';
     let slightLess = '';
+    let hintMore = '';
+    let hintLess = '';
     for (const char of chars) {
       const observed = local[slot].get(char) ?? 0;
       let expected = 0;
@@ -79,26 +83,47 @@ function summarizeUsage(allowed, counts) {
         expected += (local.bands.get(band) ?? 0) * (bucket[slot].get(char) ?? 0) / bucket.total;
       }
       const ratio = (observed + 10) / (expected + 10);
+      // Ranking can use a small deviation even when it is too weak to
+      // disambiguate an everyday phrase. Cap sparse rows at a third.
+      const support = Math.max(observed, expected);
+      if (support >= MIN_PAIR_SAMPLES) {
+        const limit = support < 2 * MIN_PAIR_SAMPLES ? 2 : 6;
+        const level = Math.sign(observed - expected) * Math.min(limit, Math.round(6 * Math.abs(Math.log2(ratio))));
+        if (level) levels[level] = (levels[level] ?? '') + char;
+      }
       // In large samples a smaller but consistent deviation also matters.
       // Bound the inverse-square-root adjustment at both ends.
       const cutoff = Math.min(1.4, Math.max(1.15, 1 + 2 / Math.sqrt(expected + 10)));
       if (observed >= 10 && ratio >= 1.4) more += char;
       else if (observed >= 10 && ratio >= cutoff) slightMore += char;
-      if (expected >= 10 && ratio <= 1 / 1.4) less += char;
+      else if (expected >= 10 && ratio <= 1 / 1.4) less += char;
       else if (expected >= 10 && ratio <= 1 / cutoff) slightLess += char;
+      // Retain the old thresholds only for the offline swap comparison.
+      else if (observed >= 10 && ratio >= 2 ** (1 / 6)) hintMore += char;
+      else if (expected >= 10 && ratio <= 2 ** (-1 / 6)) hintLess += char;
     }
-    return { more, less, ...(slightMore && { slightMore }), ...(slightLess && { slightLess }) };
+    const direct = { more, less, ...(slightMore && { slightMore }), ...(slightLess && { slightLess }) };
+    return {
+      legacy: { ...direct, ...(hintMore && { hintMore }), ...(hintLess && { hintLess }) },
+      ranked: { ...direct, levels },
+    };
   }
 
   const bySurname = {};
+  const rankedSurnames = {};
   for (const surname of [...surnames.keys()].sort()) {
     const local = surnames.get(surname);
     if (local.total < 500) continue;
     const first = surnameSlots(local, 'first');
     const last = surnameSlots(local, 'last');
-    if ([...Object.values(first), ...Object.values(last)].some(Boolean)) bySurname[surname] = { first, last };
+    if ([...Object.values(first.legacy), ...Object.values(last.legacy)].some(Boolean)) {
+      bySurname[surname] = { first: first.legacy, last: last.legacy };
+    }
+    if (Object.keys(first.ranked.levels).length || Object.keys(last.ranked.levels).length) {
+      rankedSurnames[surname] = { first: first.ranked, last: last.ranked };
+    }
   }
-  return { positions, bySurname, starts, ends, samples };
+  return { positions, bySurname, rankedSurnames, starts, ends, samples };
 }
 
 // A character used mostly in very widespread combinations should not also
@@ -120,8 +145,8 @@ function partnerSpread(partners, mean) {
   return [...levels].map(([level, chars]) => ({ level, chars }));
 }
 
-// Classify the library's readings once, retaining both the vowel (ü vs u)
-// and the tone. A single character is its own class unless it has peers.
+// Include singleton readings so both syllables of an expression can be
+// verified against the supplied pronunciation, even with one variant.
 export function soundClasses(library) {
   const classes = new Map();
   for (const { char, pinyin, tone, naming } of library) {
@@ -131,11 +156,10 @@ export function soundClasses(library) {
     row.push(char);
     classes.set(key, row);
   }
-  return [...classes.values()].filter((row) => row.length > 1)
-    .map((row) => row.sort().join('')).sort();
+  return Object.fromEntries([...classes.keys()].sort().map((key) => [key, classes.get(key).sort().join('')]));
 }
 
-export function buildNamePairIndex(text, allowed, readings = []) {
+export function buildNamePairIndex(text, allowed, readings = {}) {
   const counts = new Map();
   const corpus = parseNameCorpus(text, (name, gender, surname) => {
     if (name.length !== 2) return;
@@ -146,7 +170,7 @@ export function buildNamePairIndex(text, allowed, readings = []) {
     increment(entry.families, surname);
     counts.set(name, entry);
   });
-  const { positions, bySurname, starts, ends, samples } = summarizeUsage(allowed, counts);
+  const { positions, bySurname, rankedSurnames, starts, ends, samples } = summarizeUsage(allowed, counts);
 
   const groups = new Map();
   const partners = new Map();
@@ -178,7 +202,7 @@ export function buildNamePairIndex(text, allowed, readings = []) {
   }
   return {
     sourceSha256: SOURCE.corpusSha256, sampleSize: corpus.counts.names, pairCount, minSamples: MIN_PAIR_SAMPLES,
-    positions, bySurname, partnerSpread: partnerSpread(partners, spreadSum / (pairCount || 1)),
+    positions, bySurname, rankedSurnames, partnerSpread: partnerSpread(partners, spreadSum / (pairCount || 1)),
     soundClasses: readings,
     groups: [...groups.values()].map(({ coverage, ...group }) => ({ ...group, coverage: coverage.join(',') })),
   };
@@ -208,14 +232,20 @@ async function main() {
   const args = process.argv.slice(2).filter((arg) => arg !== '--check');
   if (args.length !== 1) throw new Error('请指定本地语料路径或 --download');
   const { text, allowed, readings } = await loadPairSources(args[0]);
-  const index = buildNamePairIndex(text, allowed, readings);
-  const json = JSON.stringify(index, null, 2) + '\n';
-  if (process.argv.includes('--check')) {
-    if (await readFile(output, 'utf8') !== json) throw new Error('双字搭配索引有变化');
-  } else {
-    await writeFile(output, json);
+  const { bySurname: legacy, rankedSurnames: bySurname, ...index } = buildNamePairIndex(text, allowed, readings);
+  // Only the recommendation route needs surname preferences. A saved name
+  // can display frequency and pronunciation warnings without loading them.
+  const surnames = { sourceSha256: index.sourceSha256, bySurname };
+  for (const [url, data] of [[output, index], [surnameOutput, surnames]]) {
+    const json = JSON.stringify(data, null, 2) + '\n';
+    if (process.argv.includes('--check')) {
+      if (await readFile(url, 'utf8') !== json) throw new Error(path.basename(url.pathname) + ' 索引有变化');
+    } else {
+      await writeFile(url, json);
+    }
   }
-  console.log({ sampleSize: index.sampleSize, pairCount: index.pairCount, bytes: Buffer.byteLength(json) });
+  console.log({ sampleSize: index.sampleSize, pairCount: index.pairCount, surnames: Object.keys(bySurname).length,
+    previousSurnames: Object.keys(legacy).length });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

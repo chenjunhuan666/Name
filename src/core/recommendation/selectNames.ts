@@ -1,6 +1,7 @@
 import type { GeneratedName } from '../../types';
 import { generateNamesV2, type GenerateNamesOptions } from '../naming/nameGenerator';
 import { normalizePinyin } from '../naming/phonetic';
+import { createStyleWindow } from './nameSimilarity';
 import type { CandidatePair, PairPool } from './pairPool';
 
 const READING_GAP = 10;
@@ -15,6 +16,7 @@ interface Proposal {
 
 interface SelectionPolicy {
   maxVerified: number;
+  sortAfterSelection?: boolean;
   accept(names: readonly GeneratedName[], name: GeneratedName): boolean;
 }
 
@@ -25,6 +27,9 @@ export function selectNames(
   policy?: SelectionPolicy,
 ): GeneratedName[] {
   const required = new Set(request.preference?.includeCharacters);
+  // The window only makes sense when selection order is preserved.
+  const styles = policy?.sortAfterSelection || required.size >= 2
+    ? undefined : createStyleWindow(required, READING_GAP - 1);
   const usage = new Map<string, { position: number; count: number }>();
   const usedReadings = new Set<string>();
   // Reuse the scored proposals. Spacing can only reduce a priority, so once
@@ -55,13 +60,15 @@ export function selectNames(
         if (distance < READING_GAP) return;
         priority -= previous.count + READING_GAP / distance;
       }
+      if (priority < bestPriority) return;
+      priority -= styles?.penalty(pair) ?? 0;
       if (!best || priority > bestPriority || (priority === bestPriority && pair.order < best.pair.order)) {
         best = proposal;
         bestPriority = priority;
       }
     }
 
-    // Only spacing changes between slots. Keep the earlier checks and readings
+    // Only repetition costs change between slots. Keep the earlier checks and readings
     // for candidates that can still return later.
     for (const key of [...pending.keys()].sort((a, b) => b - a)) {
       if (key + 1 <= bestPriority) break;
@@ -99,6 +106,7 @@ export function selectNames(
     if (!name) continue;
     verified++;
     if (policy && !policy.accept(names, name)) continue;
+    styles?.accept(name);
     usedReadings.add(reading);
     for (const sound of new Set(freeSounds)) {
       usage.set(sound, { position: names.length, count: (usage.get(sound)?.count ?? 0) + 1 });

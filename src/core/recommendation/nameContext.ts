@@ -1,7 +1,8 @@
 import { assessSemanticRoleRelation, inferSemanticRoles } from '../../data/semanticRoles';
 import type { NamingCharacter } from '../../types';
 import { languageCosts, readLanguage } from './languageContext';
-import { pairContext, partnerSpread, surnamePreference, surnameScore } from './pairCatalog';
+import { pairContext, partnerSpread } from './pairCatalog';
+import { surnameFit, surnamePreference } from './surnameUsage';
 
 const senses = new WeakMap<NamingCharacter, ReturnType<typeof describe>>();
 
@@ -43,6 +44,17 @@ function echoes(left: NamingCharacter, right: NamingCharacter, a: Senses, b: Sen
   const root = Boolean(left.radical && left.radical === right.radical);
   const gloss = commonConcepts(a, b) > 0 || a.concepts.has(right.char) || b.concepts.has(left.char);
   return Number(root) + Number(gloss) + Number(sharedRole(a, b));
+}
+
+// A repeated definition is strongest when the characters also share an
+// image or a radical. A common radical or a broad tag alone is insufficient.
+export function sharedImage(left: NamingCharacter, right: NamingCharacter) {
+  const a = sensesOf(left);
+  const b = sensesOf(right);
+  const sameTerm = a.terms.some((term) => b.terms.includes(term));
+  const related = echoes(left, right, a, b) >= 2;
+  if (sameTerm && related) return 1;
+  return sameTerm || related ? 0.5 : 0;
 }
 
 function surnameMeaning(
@@ -118,8 +130,7 @@ export function assessNameContext(
   // Slot preferences are included in the search upper bound. Two separately
   // favored letters must not offset a redundant three-character reading.
   const wholeName = Math.max(repetition, language.boundary);
-  const slotBonus = wholeName > 0 ? Math.max(0, surnameScore(surname, first.char, 'first'))
-    + Math.max(0, surnameScore(surname, last.char, 'last')) : 0;
+  const slotBonus = wholeName > 0 ? surnameFit(surname, first.char, last.char).bonus : 0;
   const overlap = slotBonus * Math.min(1, wholeName / 4);
   const structure = relation === 'conflicting' ? 3
     : relation === 'fragment' && !recorded ? 2 : 0;

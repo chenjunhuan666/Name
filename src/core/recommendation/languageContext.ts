@@ -8,6 +8,28 @@ const gap = indexProfile(profile.gap, 2);
 const senses = indexProfile(profile.senses.groups, 2);
 const unknown = { link: 0, usage: 0, left: false, right: false, concentratedInText: false };
 
+// Require three other numeral prefixes for the same ending. Count only
+// independent, attested expressions. Never invent all possible substitutions.
+function collectQuantities() {
+  const numeral = /^[一二两三四五六七八九十百千万]$/u;
+  const groups = new Map<string, string[]>();
+  for (const [word, row] of adjacent) {
+    if (row.left || row.right || row.link < 2) continue;
+    const [prefix, ending] = [...word];
+    if (!numeral.test(prefix) || numeral.test(ending)) continue;
+    const words = groups.get(ending) ?? [];
+    words.push(word);
+    groups.set(ending, words);
+  }
+  return new Set([...groups.values()].filter((words) => words.length >= 4).flat());
+}
+
+const quantities = collectQuantities();
+
+export function hasQuantityReading(word: string) {
+  return quantities.has(word);
+}
+
 // Compare two possible boundaries: surname | given name, or a continuous
 // expression. For a compound surname, never detach its final character.
 export function readLanguage(surname: string, given: string) {
@@ -36,7 +58,7 @@ export function readLanguage(surname: string, given: string) {
   const illustrated = sense !== undefined && independent && link >= 2;
   const corroborated = illustrated && !usage && (slotCost >= 2 || sense.unusual);
   const writtenPhrase = corroborated || (independent && link >= 2 && (dominant || unusualSlots || concentrated));
-  const alternative = Boolean(sense?.alternative || (illustrated && usage <= 1)
+  const alternative = Boolean(hasQuantityReading(given) || sense?.alternative || (illustrated && usage <= 1)
     || (sense?.unusual && (illustrated || dialogue.expression >= 2.5)));
   const givenPhrase = writtenPhrase || dialogue.phrase;
   return {
@@ -46,6 +68,17 @@ export function readLanguage(surname: string, given: string) {
 }
 
 export type LanguageReading = ReturnType<typeof readLanguage>;
+
+// A fragment may recur in both speech and prose. Use complete dictionary
+// examples as the starting point before transferring a reading to a homophone.
+export function* everydayPhrases() {
+  yield* quantities;
+  for (const word of senses.keys()) {
+    if (hasQuantityReading(word)) continue;
+    const reading = readLanguage('', word);
+    if (reading.usage <= 1 && reading.writtenPhrase && reading.dialogue.phrase) yield word;
+  }
+}
 
 export function languageCosts(
   { prefix, outer, link, usage, slotCost, continuous, independent, dialogue, alternative, unusualSense }: LanguageReading,

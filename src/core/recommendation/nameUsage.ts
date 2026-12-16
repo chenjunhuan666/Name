@@ -1,5 +1,6 @@
 import type { NamingCharacter } from '../../types';
-import { readLanguage } from './languageContext';
+import { everydayPhrases, hasQuantityReading, readLanguage } from './languageContext';
+import { minimumPairSamples, pairContext, soundKey } from './pairCatalog';
 
 // Precise exceptions for concrete everyday readings that are also found in
 // personal names. General preference comes from context and meaning, not
@@ -66,7 +67,34 @@ const everydaySounds = new Map([
   ['shēng míng', '声明'], ['jiàn shè', '建设'], ['bǎo ān', '保安'],
 ]);
 
-type Reading = readonly Pick<NamingCharacter, 'pinyin'>[];
+type Reading = readonly (Pick<NamingCharacter, 'pinyin'> & Partial<Pick<NamingCharacter, 'tone'>>)[];
+const phrasesBySound = new Map<string, string[]>();
+for (const word of everydayPhrases()) {
+  const key = soundKey(word);
+  phrasesBySound.set(key, [...(phrasesBySound.get(key) ?? []), word]);
+}
+
+// Require the same character in one slot and the same reading in both.
+// Saved names may carry different readings from the current library.
+function spokenAlternative(given: string, reading: Reading) {
+  const key = soundKey(given);
+  const words = phrasesBySound.get(key);
+  if (!words) return;
+  const [first, last] = [...given];
+  const keys = key.split(' ');
+  if (!reading.every(({ pinyin, tone }, i) =>
+    keys[i].slice(0, -1) === pinyin.trim().normalize('NFC').toLowerCase()
+    && (tone === undefined || Number(keys[i].at(-1)) === tone))) return;
+  const established = (pairContext.evidence(first, last)?.surnames ?? 0) >= 2 * minimumPairSamples;
+  return words.find((word) => {
+    if (word === given) return false;
+    // For a quantity keep the measured unit itself. Even an established
+    // name can evoke a duration. This remains advisory, never a veto.
+    if (hasQuantityReading(word)) return word.endsWith(last);
+    return !established && (word.startsWith(first) || word.endsWith(last));
+  });
+}
+
 type NameUsage =
   | { kind: 'phrase'; scope: 'fullName' | 'givenName'; text: string; meaning?: string; conversational?: boolean }
   | { kind: 'sound'; text: string; soundsLike: string }
@@ -90,8 +118,9 @@ export function assessNameUsage(
   if (/^[清洁净纯]{2}$/u.test(givenName)) return { kind: 'repeated', text: givenName };
   const first = [...givenName][0];
   if (first && surname.trim().endsWith(first)) return { kind: 'boundaryRepeat', text: first };
-  if (reading?.length === 2) {
-    const soundsLike = everydaySounds.get(reading[0].pinyin + ' ' + reading[1].pinyin);
+  if (reading?.length === 2 && reading[0].pinyin && reading[1].pinyin) {
+    const soundsLike = everydaySounds.get(reading[0].pinyin + ' ' + reading[1].pinyin)
+      ?? spokenAlternative(givenName, reading);
     if (soundsLike && givenName !== soundsLike) return { kind: 'sound', text: givenName, soundsLike };
   }
   if (language.alternative) return { kind: 'alternative', text: givenName };
@@ -119,7 +148,7 @@ export function nameUsageWarning(surname: string, givenName: string, reading?: R
     return `姓氏末尾和名字开头都是“${usage.text}”，连读时容易听成叠字。`;
   }
   if (usage?.kind === 'sound') {
-    return `按标注的普通话读音，“${usage.text}”和“${usage.soundsLike}”同音。`;
+    return `按字库标注的单字读音，“${usage.text}”和“${usage.soundsLike}”同音。`;
   }
   if (usage?.kind === 'alternative') {
     return `“${usage.text}”也能单独成词。试着连姓叫几声，听听是否容易让人先想到词义。`;

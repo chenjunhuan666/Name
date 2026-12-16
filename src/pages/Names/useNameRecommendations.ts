@@ -189,5 +189,7 @@ export function useNameRecommendations() {
     isLoading, loadError, classicLoadWarning,
     characterCount: characters.length, filteredCharacters, visibleCharacters,
     source, generatedNames, visibleNames, everydayOrder, bothSpecified: required.length === 2,
+    showGenderHint: required.length === 1 && (gender === 'male' || gender === 'female')
+      && generatedNames.length < visibleLimit,
   };
 }

@@ -122,6 +122,30 @@ describe('姓名连读', () => {
     expect(nameUsageWarning('杜', '杜鹃')).toContain('叠字');
   });
 
+  it('释义、正文、对话都支持的同音读法只作提醒，保留有稳定记录的人名', () => {
+    const sounds = (a: string, b: string) => [{ pinyin: a }, { pinyin: b }];
+    expect(nameUsageWarning('陈', '学升', sounds('xué', 'shēng'))).toContain('“学生”同音');
+    expect(nameUsagePriority('陈', '学升', ['学'], sounds('xué', 'shēng'))).toBe('lower');
+    expect(nameUsageWarning('陈', '可希', sounds('kě', 'xī'))).toContain('“可惜”同音');
+    expect(nameUsageWarning('陈', '学升', sounds('xué', 'shèng'))).toBeUndefined();
+    expect(nameUsageWarning('陈', '学升', [{ pinyin: 'xué' }, { pinyin: 'shēng', tone: 4 }])).toBeUndefined();
+    expect(nameUsageWarning('陈', '学升')).toBeUndefined();
+    expect(nameUsageWarning('陈', '正明', sounds('zhèng', 'míng'))).toBeUndefined();
+    expect(nameUsageWarning('陈', '世真', sounds('shì', 'zhēn'))).toBeUndefined();
+    expect(nameUsageWarning('陈', '思言', sounds('sī', 'yán'))).toBeUndefined();
+  });
+
+  it('从正文中重复出现的数量结构识别同音联想，只提醒原字序并核对声调', () => {
+    const reading = [{ pinyin: 'bǎi' }, { pinyin: 'nián' }];
+    expect(nameUsageWarning('陈', '柏年', reading)).toContain('“百年”同音');
+    expect(nameUsagePriority('陈', '柏年', [], reading)).toBe('lower');
+    expect(nameUsagePriority('陈', '柏年', ['柏', '年'], reading)).toBe('lower');
+    expect(nameUsageWarning('陈', '柏年', [{ pinyin: 'bó' }, reading[1]])).toBeUndefined();
+    expect(nameUsageWarning('陈', '年柏', [...reading].reverse())).toBeUndefined();
+    expect(nameUsageWarning('陈', '柏宁', [reading[0], { pinyin: 'níng' }])).toBeUndefined();
+    expect(nameUsagePriority('陈', '一帆', [])).toBe('normal');
+  });
+
   it('只对特定的同声同调词降低优先级，声调不同或没有读音证据时不猜测', () => {
     const sounds = (a: string, b: string) => [{ pinyin: a }, { pinyin: b }];
     expect(nameUsagePriority('陈', '清杰', [], sounds('qīng', 'jié'))).toBe('lower');

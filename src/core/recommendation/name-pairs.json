@@ -7,2215 +7,6 @@
     "first": "一万上丕世丙乃久九习书争于井亚亦京介仕付代令以仲伊伏传伯作佩佳依俊保修允兆先克关冠冬凌则剑加劲化千卓占卫厚又双叔召可吉同后向启咏善嘉国圣培增士夏大天太奕妙婉孔存孝孟季学守宗定宛宪家少尚居峻崇巧巨希帮常幸幼广庆应延廷建开引彦彩得德忆志念怀思惟惠慕战承招振改效敦敬日时易映昭昱显晋晓景智曙更有朝木术李杏杜柏柳树桂梓梦楚正步殿毓永汉汝沛治泽洪济海润淑湘火炳焕爱献玉王现琬瑞登百益相知碧祖祝秀秉秋积立竞笑筱精素紫繁纪细绍经继绪绮维绿翠耀肇肖育腊自至致舒艺艾芙芷苏若茂荷蕴衍裕西观许诗贻赛跃轶迎运连逢逸道采金铁锡锦镇镜长阿际雅雪靖韶颂鲁黎",
     "last": "丰亭亮仑仓仙仪伦侠俭儒儿兰冉军农冲凝刚初勇勋勤升华南印卿原发君和图均坚坤城基堂奇奎妤妮妹姣姬威娇娜娟娣娥娴婕婷媚媛宁实容宽宾尘尧屏山岐岗岚岩岭峰嵘川州帆平年庄康廉强彤彪彬影意才扬捷敏斌斗旋旗旺昂晖晗晴曦朋朗权杉材村杰林枝枫柱标栋桐桢桥桦梁梅棋棠森楠楷楼模歌武毛池河泉波洋洲涛涵淇深渊湖源溪滔滨潮然煌爽牛猛环玲玺珊珍珠球琛琦琨琪琳琴琼瑛瑜瑶瑾璇璋璞生甫田真磊祥祺禄科程章筠纲群翔聪臣臻舟航良芝芬花芳芸芹英苹范茵茹莲莹菡菲萌萍萱蓉蕊蕾薇藩虎虹蝶衡诚诺谊谋谦豪豹贞财超轩辉辰达通遥里野鑫钊钗钢钧铃铎铨铭锋阁阳陵雄雯雷霏霖霞革韬音领飞香驰驹骅骥魁鸣鸥鸽鹏鹰麟龄龙"
   },
-  "bySurname": {
-    "丁": {
-      "first": {
-        "more": "一仕伯元兆洁润立",
-        "less": "天庆景清英锦",
-        "slightMore": "雪",
-        "slightLess": "东新永"
-      },
-      "last": {
-        "more": "方",
-        "less": "彬",
-        "slightLess": "敏"
-      }
-    },
-    "万": {
-      "first": {
-        "more": "仁家寿方正福绍良里",
-        "less": "伟凤天建慧",
-        "slightMore": "国德长",
-        "slightLess": "振文"
-      },
-      "last": {
-        "more": "全妹根红金",
-        "less": "阳",
-        "slightMore": "华"
-      }
-    },
-    "严": {
-      "first": {
-        "more": "巧",
-        "less": "振艳",
-        "slightMore": "家",
-        "slightLess": "玉"
-      },
-      "last": {
-        "more": "昌群",
-        "less": "宇艳"
-      }
-    },
-    "乔": {
-      "first": {
-        "more": "亚彦",
-        "less": "",
-        "slightMore": "建玉"
-      },
-      "last": {
-        "more": "",
-        "less": "文"
-      }
-    },
-    "于": {
-      "first": {
-        "more": "会占喜天学守广德忠恩景欣洪海润清连长鸿",
-        "less": "义云俊健先友启培宇家思敏日旭昌朝炳燕玉玲碧祖荣远锦雨",
-        "slightMore": "凤宝成振新春永淑秀立",
-        "slightLess": "伟元少智"
-      },
-      "last": {
-        "more": "利博水永江河波泽洋洲浩海涛源滨臣芝芹",
-        "less": "仙发妹宇怡明根玉琼秀良芬蓉贤贵锋雄",
-        "slightLess": "华斌林生红英辉"
-      }
-    },
-    "付": {
-      "first": {
-        "more": "兴士朝贵长",
-        "less": "凤惠树福",
-        "slightLess": "华家"
-      },
-      "last": {
-        "more": "博友",
-        "less": "良",
-        "slightLess": "文芳"
-      }
-    },
-    "代": {
-      "first": {
-        "more": "",
-        "less": "建海",
-        "slightMore": "玉"
-      },
-      "last": {
-        "more": "梅",
-        "less": ""
-      }
-    },
-    "任": {
-      "first": {
-        "more": "中书仲传军君广彦洪高",
-        "less": "云仁友振景水祖良荣锦",
-        "slightMore": "天",
-        "slightLess": "华嘉文明"
-      },
-      "last": {
-        "more": "利磊远霖",
-        "less": "发妹金雄",
-        "slightLess": "云华文明荣辉"
-      }
-    },
-    "伍": {
-      "first": {
-        "more": "世先嘉思",
-        "less": "明玉立",
-        "slightLess": "晓"
-      },
-      "last": {
-        "more": "贤辉雄",
-        "less": "丽伟",
-        "slightMore": "华"
-      }
-    },
-    "何": {
-      "first": {
-        "more": "为健光冠开智柳梓绮远雨",
-        "less": "作保占和圣士宪尚延恩晨焕红艺",
-        "slightMore": "世启正泽",
-        "slightLess": "一传克宏宝洪维雅鹏"
-      },
-      "last": {
-        "more": "全均基媚容权琼蓉霖",
-        "less": "凯博和学柱楠瑞磊臣",
-        "slightMore": "洋祥秀",
-        "slightLess": "山峰鑫"
-      }
-    },
-    "余": {
-      "first": {
-        "more": "仙传作定方日昌水泽祖章良运远道锦顺",
-        "less": "培士宇宝广延彦树玉瑞继雨",
-        "slightMore": "光华家少明荣",
-        "slightLess": "云亚凤福立艳"
-      },
-      "last": {
-        "more": "仙发旺根水江洋洪进鸿",
-        "less": "宁宇山怡磊",
-        "slightMore": "兴华海珍",
-        "slightLess": "伟峰超"
-      }
-    },
-    "侯": {
-      "first": {
-        "more": "佳俊军占宝庆延彦景继",
-        "less": "中华家泽洪美",
-        "slightMore": "亚立",
-        "slightLess": "伟"
-      },
-      "last": {
-        "more": "利如宇超",
-        "less": "",
-        "slightMore": "亮",
-        "slightLess": "华"
-      }
-    },
-    "俞": {
-      "first": {
-        "more": "伟佳利卫彩惠敏林梦水燕菊静",
-        "less": "世俊学庆玉艳",
-        "slightMore": "国建",
-        "slightLess": "明"
-      },
-      "last": {
-        "more": "仙娜根燕琴良萍锋飞",
-        "less": "刚勇宇玉",
-        "slightMore": "英",
-        "slightLess": "玲"
-      }
-    },
-    "倪": {
-      "first": {
-        "more": "佳",
-        "less": "世家玉",
-        "slightLess": "少明"
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "傅": {
-      "first": {
-        "more": "剑",
-        "less": "瑞艳",
-        "slightLess": "海"
-      },
-      "last": {
-        "more": "义",
-        "less": "亮",
-        "slightMore": "华生"
-      }
-    },
-    "兰": {
-      "first": {
-        "more": "天春美",
-        "less": ""
-      },
-      "last": {
-        "more": "生",
-        "less": ""
-      }
-    },
-    "关": {
-      "first": {
-        "more": "凤天景淑雅",
-        "less": "国建",
-        "slightLess": "金"
-      },
-      "last": {
-        "more": "文",
-        "less": "平"
-      }
-    },
-    "冯": {
-      "first": {
-        "more": "全占婉纪靖",
-        "less": "凤宏方朝林洪红荣鸿",
-        "slightMore": "学少建雪",
-        "slightLess": "传成明清福良"
-      },
-      "last": {
-        "more": "仪",
-        "less": "仁凤发",
-        "slightLess": "峰红"
-      }
-    },
-    "凌": {
-      "first": {
-        "more": "云华美雪",
-        "less": "明"
-      },
-      "last": {
-        "more": "云",
-        "less": "林玲"
-      }
-    },
-    "刘": {
-      "first": {
-        "more": "丙井召合洋禹西",
-        "less": "付令修凡勤叶幼柳楚灵琳繁鸣鼎",
-        "slightMore": "书会传保兆克兴凤占同增存延恩星景汉洪焕芳运铁长",
-        "slightLess": "丹九依友可启哲如妙宪惠敏晨有林梅梓水浩琼碧秋维舒良莉裕赛邦锦阿露靖鹏"
-      },
-      "last": {
-        "more": "伶合含岑庄庚彤杉汝湘起",
-        "less": "儿公姬桦泰添珊璋苗钧",
-        "slightMore": "会希志杨章翠臣魁",
-        "slightLess": "城如帆炎熙芸锦雄雯霖飞"
-      }
-    },
-    "包": {
-      "first": {
-        "more": "",
-        "less": "少"
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "华": {
-      "first": {
-        "more": "国玉",
-        "less": "世"
-      },
-      "last": {
-        "more": "",
-        "less": "华"
-      }
-    },
-    "单": {
-      "first": {
-        "more": "宝立连长",
-        "less": "少建"
-      },
-      "last": {
-        "more": "",
-        "less": "平"
-      }
-    },
-    "卢": {
-      "first": {
-        "more": "作俊嘉圣大彦汉盛锦",
-        "less": "利树继贵",
-        "slightLess": "华玉"
-      },
-      "last": {
-        "more": "",
-        "less": "",
-        "slightMore": "光",
-        "slightLess": "波"
-      }
-    },
-    "史": {
-      "first": {
-        "more": "可学梦济艳",
-        "less": "世思树燕金",
-        "slightMore": "俊文红",
-        "slightLess": "华家"
-      },
-      "last": {
-        "more": "杰洁磊",
-        "less": ""
-      }
-    },
-    "叶": {
-      "first": {
-        "more": "伟佩倩剑发巧日显林柳树根水盛碧祥章紫芷苏茂荣锦露青飞",
-        "less": "东中义保全占喜士学广延彦洪立继艳运",
-        "slightMore": "惠",
-        "slightLess": "亚传光兴凤宏宝庆忠玉贵"
-      },
-      "last": {
-        "more": "仙仪儿友妹旺有标盛茂连青",
-        "less": "义刚利博坤洋磊芝芹虎超",
-        "slightMore": "松芬莲",
-        "slightLess": "元军宇庆杰涛"
-      }
-    },
-    "向": {
-      "first": {
-        "more": "世东华安阳",
-        "less": "伟晓淑",
-        "slightLess": "建"
-      },
-      "last": {
-        "more": "山林琼",
-        "less": "娟荣",
-        "slightMore": "军"
-      }
-    },
-    "吕": {
-      "first": {
-        "more": "军凤士洪",
-        "less": "光卫友启宇开智祖立远雨",
-        "slightMore": "东宏新",
-        "slightLess": "利天"
-      },
-      "last": {
-        "more": "芹辰阳霖",
-        "less": "妹婷根",
-        "slightMore": "涛",
-        "slightLess": "华"
-      }
-    },
-    "吴": {
-      "first": {
-        "more": "佩修坤多奇孔岳应才承敦昊楚泉登章育越达钟锡",
-        "less": "久书令凡力占召喜守富希晋汝百祥西靖馨鲁",
-        "slightMore": "佳孟宗寿少昌杰松清礼祖英道高",
-        "slightLess": "一万会利友士如安宪崇广恒星智武洪焕瑞福艺"
-      },
-      "last": {
-        "more": "农坚桦烈瑾璋翰隆霖",
-        "less": "一侠博园宾岩彤然爱羽茹蕊钧",
-        "slightMore": "雄",
-        "slightLess": "会利武田磊"
-      }
-    },
-    "周": {
-      "first": {
-        "more": "乐公则勤升厚平才易李瑜生礼科芷裕训逸",
-        "less": "修占增娅守宪延得昊昭晋照",
-        "slightMore": "先叶广群贤长",
-        "slightLess": "一东天心承春景有秀秋超进雪"
-      },
-      "last": {
-        "more": "王",
-        "less": "周哲岩岭洲真诚雪",
-        "slightMore": "健全安来根良",
-        "slightLess": "宁"
-      }
-    },
-    "唐": {
-      "first": {
-        "more": "一中为仕代修先孝守安开柳湘登艺诗远",
-        "less": "占向培宝欣泽炳祥长",
-        "slightMore": "天",
-        "slightLess": "俊广庆景海金"
-      },
-      "last": {
-        "more": "一宗容尧琼蓉",
-        "less": "仁楠铭青",
-        "slightMore": "军林武",
-        "slightLess": "峰锋霞"
-      }
-    },
-    "喻": {
-      "first": {
-        "more": "世国德",
-        "less": "玉"
-      },
-      "last": {
-        "more": "华",
-        "less": ""
-      }
-    },
-    "夏": {
-      "first": {
-        "more": "中先冬日梦良雨",
-        "less": "亚嘉大家彦绍雅",
-        "slightMore": "云明正洪",
-        "slightLess": "佳庆惠晓"
-      },
-      "last": {
-        "more": "仙冰阳",
-        "less": "霞",
-        "slightLess": "东"
-      }
-    },
-    "姚": {
-      "first": {
-        "more": "元明树辉",
-        "less": "兆清祥耀",
-        "slightMore": "佳新金",
-        "slightLess": "世东晓"
-      },
-      "last": {
-        "more": "",
-        "less": "阳",
-        "slightMore": "良",
-        "slightLess": "勇"
-      }
-    },
-    "姜": {
-      "first": {
-        "more": "传兆恩良英雨",
-        "less": "佳光嘉家少江泽燕祥",
-        "slightMore": "福",
-        "slightLess": "建金"
-      },
-      "last": {
-        "more": "坤宇浩鹏",
-        "less": "根江雄",
-        "slightMore": "国",
-        "slightLess": "娟平强生"
-      }
-    },
-    "孔": {
-      "first": {
-        "more": "令凡宪庆德祥繁维",
-        "less": "世光国大天学家少成振文新明正永洪立长",
-        "slightLess": "志春玉"
-      },
-      "last": {
-        "more": "",
-        "less": "林",
-        "slightLess": "军平"
-      }
-    },
-    "孙": {
-      "first": {
-        "more": "业中丰久兆全占召吉启喜士守宝希常延悦承晋殿立笑继艺贺迎运铭长靖鹤",
-        "less": "仕仙代佩依俊先发坤奕定应恩才敏日昭朝木松柳梓楚欣水清湘琼生石碧祖紫细裕观贤辉远锦雄顺",
-        "slightMore": "一会传元嘉培大广彦成敬景树洪玉连",
-        "slightLess": "光勇如平开新春根正秋美"
-      },
-      "last": {
-        "more": "侠双哲岩岭广悦振永磊臣芹远雷",
-        "less": "仪儿剑如宗容星水洪琼瑜蓉虹钦雄霖",
-        "slightMore": "亮伟凯刚利奇楠洋涛超阳",
-        "slightLess": "兴华妹源生秀芬贤铭鸿"
-      }
-    },
-    "孟": {
-      "first": {
-        "more": "令兆凡宪广庆德昭照现祥素繁维翠",
-        "less": "世云光兴华嘉宝家志忠惠成振文明梦正永洪清福秋继美荣长",
-        "slightLess": "国玉金雪"
-      },
-      "last": {
-        "more": "宇芝芹雨",
-        "less": "",
-        "slightLess": "华明"
-      }
-    },
-    "季": {
-      "first": {
-        "more": "学",
-        "less": "世少志",
-        "slightMore": "晓"
-      },
-      "last": {
-        "more": "",
-        "less": "文辉"
-      }
-    },
-    "宁": {
-      "first": {
-        "more": "方",
-        "less": "明"
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "安": {
-      "first": {
-        "more": "东丰利静",
-        "less": "爱"
-      },
-      "last": {
-        "more": "儿利娜宁宇山",
-        "less": "",
-        "slightLess": "明"
-      }
-    },
-    "宋": {
-      "first": {
-        "more": "代佳修健占士宜彦怀恩承显来欣",
-        "less": "凤勇圣忠日昌朝松浩碧茂荣锦静龙",
-        "slightMore": "宝振长雨",
-        "slightLess": "东中伟先华少梦正永"
-      },
-      "last": {
-        "more": "公岩霖",
-        "less": "兰勤富洪秀金",
-        "slightMore": "刚",
-        "slightLess": "中华妹燕琼胜"
-      }
-    },
-    "尚": {
-      "first": {
-        "more": "东",
-        "less": "少"
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "尤": {
-      "first": {
-        "more": "伟",
-        "less": "永"
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "尹": {
-      "first": {
-        "more": "书传华延彦成承相继",
-        "less": "云宇月林永荣",
-        "slightLess": "海金"
-      },
-      "last": {
-        "more": "",
-        "less": "兴锋"
-      }
-    },
-    "屈": {
-      "first": {
-        "more": "云",
-        "less": "",
-        "slightMore": "晓"
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "岳": {
-      "first": {
-        "more": "彩",
-        "less": ""
-      },
-      "last": {
-        "more": "峰",
-        "less": ""
-      }
-    },
-    "崔": {
-      "first": {
-        "more": "京占向学广延恒恩景洪英连",
-        "less": "兴华家忠思春水清祖绍美翠",
-        "slightMore": "亚凤宝永玉艳"
-      },
-      "last": {
-        "more": "凯哲岩方旭月楠浩瑞田磊虎",
-        "less": "凤发妹根清金",
-        "slightMore": "娜峰",
-        "slightLess": "华辉"
-      }
-    },
-    "左": {
-      "first": {
-        "more": "天家",
-        "less": ""
-      },
-      "last": {
-        "more": "光",
-        "less": ""
-      }
-    },
-    "常": {
-      "first": {
-        "more": "有玉瑞雅",
-        "less": "世伟华明长"
-      },
-      "last": {
-        "more": "",
-        "less": "",
-        "slightLess": "华"
-      }
-    },
-    "庄": {
-      "first": {
-        "more": "伟少惠智泽绪雅",
-        "less": "世红"
-      },
-      "last": {
-        "more": "燕雄鹏",
-        "less": "",
-        "slightLess": "军林"
-      }
-    },
-    "庞": {
-      "first": {
-        "more": "天学家立",
-        "less": ""
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "康": {
-      "first": {
-        "more": "健宝忠",
-        "less": ""
-      },
-      "last": {
-        "more": "宁生",
-        "less": ""
-      }
-    },
-    "廖": {
-      "first": {
-        "more": "世为代作健华家日明正洪祖细远",
-        "less": "亚传兆培士天宝广彦旭景月玉立绍",
-        "slightMore": "文",
-        "slightLess": "佳大学晓瑞"
-      },
-      "last": {
-        "more": "全琼蓉雄",
-        "less": "利娜山峰杰欣涛",
-        "slightMore": "平生辉"
-      }
-    },
-    "张": {
-      "first": {
-        "more": "付余居晗皓翼轩",
-        "less": "上于令冠凡品宣山康时易昭昱泓珠盈禹章繁郁钟阳",
-        "slightMore": "业书会博友可喜太存守庭廷效晋殿治洪艺西连道风",
-        "slightLess": "一亦佳南奕妙威宜尚承方昌柳梓森楚江泰湘炜祥芳贤长隆"
-      },
-      "last": {
-        "more": "仓千帅旗谋赫越骞",
-        "less": "伶佑公含姬桦添煌璋章臻萱蔚霖",
-        "slightMore": "一会和学岭栋禄维起银",
-        "slightLess": "仪佳儿吉君坚宏彤晖柏毅珊球蓉贤钊钧雄雅鸿"
-      }
-    },
-    "彭": {
-      "first": {
-        "more": "仕代先友安定寿开朝湘祖细绍诗贵辉道",
-        "less": "保凤宝梦洪瑞",
-        "slightMore": "世家正",
-        "slightLess": "佳培宏晓"
-      },
-      "last": {
-        "more": "发容清琼贵",
-        "less": "宝磊飞鹏",
-        "slightMore": "华林武生辉",
-        "slightLess": "娜宁锋"
-      }
-    },
-    "徐": {
-      "first": {
-        "more": "以公加勤向增夏根梓田艺衍锡高",
-        "less": "久仕喜宇宪星相祥绪育诗雨颖",
-        "slightMore": "善嘉恩承敏有林梦茂贤长龙",
-        "slightLess": "书俊健彦思怡欣玉运远"
-      },
-      "last": {
-        "more": "初前达",
-        "less": "仪奇旭月瑞璇雄霖",
-        "slightMore": "仙娣新良",
-        "slightLess": "宇山"
-      }
-    },
-    "戴": {
-      "first": {
-        "more": "伟圣安林碧维",
-        "less": "兴成艳"
-      },
-      "last": {
-        "more": "根",
-        "less": "",
-        "slightMore": "华",
-        "slightLess": "玲"
-      }
-    },
-    "房": {
-      "first": {
-        "more": "玉立",
-        "less": ""
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "文": {
-      "first": {
-        "more": "华思成正",
-        "less": "德文明"
-      },
-      "last": {
-        "more": "武莲",
-        "less": "文",
-        "slightMore": "华明英"
-      }
-    },
-    "方": {
-      "first": {
-        "more": "中以可天如有水能",
-        "less": "启士安广彦成景洪",
-        "slightLess": "凤学德振春"
-      },
-      "last": {
-        "more": "仁仙仪友根正珠",
-        "less": "宁宝峰涛琼艳芳",
-        "slightMore": "平玉生",
-        "slightLess": "宇"
-      }
-    },
-    "施": {
-      "first": {
-        "more": "佳卫惠祖",
-        "less": "世庆思成桂瑞",
-        "slightMore": "建",
-        "slightLess": "玉"
-      },
-      "last": {
-        "more": "德美",
-        "less": "文梅超霞龙",
-        "slightMore": "萍",
-        "slightLess": "林"
-      }
-    },
-    "易": {
-      "first": {
-        "more": "先思正清祖继长",
-        "less": "丽玉",
-        "slightLess": "晓"
-      },
-      "last": {
-        "more": "华平生辉",
-        "less": "杰"
-      }
-    },
-    "曲": {
-      "first": {
-        "more": "宏延振洪淑",
-        "less": "国玉金"
-      },
-      "last": {
-        "more": "宇鹏",
-        "less": "平芳",
-        "slightLess": "华"
-      }
-    },
-    "曹": {
-      "first": {
-        "more": "会广恒景祥达馨",
-        "less": "万佩圣宗少成朝清碧祖",
-        "slightMore": "中文树洪连",
-        "slightLess": "丽伟泽"
-      },
-      "last": {
-        "more": "丰公喜雷",
-        "less": "容才",
-        "slightLess": "燕"
-      }
-    },
-    "曾": {
-      "first": {
-        "more": "令任佑凡华宪广庆德敏日昭楚湘照碧祥繁纪绍维观辉",
-        "less": "一世中亚佳保元光克军培士天学安宏宗宝延开忠成振新方景松树泽洪祖立英贵连长雨顺",
-        "slightMore": "丽少",
-        "slightLess": "东家建昌明春晓永玉继"
-      },
-      "last": {
-        "more": "仪发媚容权珊珠琼莹金雄鸿",
-        "less": "刚利博奇宝涛磊",
-        "slightMore": "清福群辉",
-        "slightLess": "伟元军宇峰杰江波艳"
-      }
-    },
-    "朱": {
-      "first": {
-        "more": "元叶品圣孔孟恒晨琳礼自虹霞",
-        "less": "中乃书太宜树楚舒若",
-        "slightMore": "加启宏家敏正红良贤",
-        "slightLess": "东喜嘉天宗德志忠承朝泽淑焕祥秋维雨"
-      },
-      "last": {
-        "more": "佳烨",
-        "less": "惠智柱洋涵珠禄钦",
-        "slightLess": "容川芝茹"
-      }
-    },
-    "李": {
-      "first": {
-        "more": "井典媛宛容岩昀昕术枝柱汶相粉阳",
-        "less": "乃于亦令以伊余凡利力千声峻忆望李柳楚理磊礼繁羽艺荷莉训迪通钧钰阿韵馨黎齐",
-        "slightMore": "京付元双发增孟宗宜尚树欣青",
-        "slightLess": "一丹为丽义信凯启奕宇宪展昭水琳益祥立能衍裕逸锡飞"
-      },
-      "last": {
-        "more": "修原唐实赫",
-        "less": "伊公妤娣弘挺淇炜理琨礼苗迪钦钧",
-        "slightMore": "一儒周善均增孝学广泽淑然真萌",
-        "slightLess": "丹力威木瑛羽铭麟"
-      }
-    },
-    "杜": {
-      "first": {
-        "more": "保君广彦心成江芳若雨",
-        "less": "仁士树祖锦",
-        "slightMore": "元长",
-        "slightLess": "大天智"
-      },
-      "last": {
-        "more": "泽霖风",
-        "less": "仙妹宏富珠",
-        "slightLess": "凤"
-      }
-    },
-    "杨": {
-      "first": {
-        "more": "代得改柳涵秀联胜舒茜选通钧",
-        "less": "令以信凡夏奕宪怡方杨楚炜祥科能良英虹贞阳馨",
-        "slightMore": "万仕光全占发喜宗富廷开昌朝树正青顺",
-        "slightLess": "一元南孝孟常平日星有江美艳艺贤锦颖鸿"
-      },
-      "last": {
-        "more": "会品岗帆广柳碧",
-        "less": "南扬杨洋湘阳",
-        "slightMore": "保利坤宗山森武洲清琼礼菊",
-        "slightLess": "丹佳倩妍强星浩翔颖"
-      }
-    },
-    "林": {
-      "first": {
-        "more": "乐仙佑佩依冠哲嘉奕如妙威婉宜少巧怡日映木柏森楚添清炎炜炳珠琼碧秀秋美聪育芳芷若茂观进郁钟锦镇阿鸿",
-        "less": "乃京代会保克全军凌利力博占双吉向善士太学宁守宪希广延廷彦怀恒恩晋林汝洪玲琳登相石礼红纪继绪维自艳西迎运连铁鹏",
-        "slightMore": "中伟华圣家志惠智水泽洁燕祥良荣诗雅静",
-        "slightLess": "云仁兆光兴卫安应成新昌梦玉胜银长"
-      },
-      "last": {
-        "more": "仪儿南叶吟坚城如妹娴媚寿彬影恩木枝森榕毅添源潮煌珊珠瑜璇益盛羽耀聪茂虹裕财钦铃锐镇雄鸿",
-        "less": "亚亭会侠保元先军刚利力博奎学岩广彦悦朋林柱桥江琳田磊礼科翠臣艳芹虎银雷",
-        "slightMore": "丰兴发宏富怡惠斌松泉清生贤辉金",
-        "slightLess": "一义亮伟俊友国宁宝根梅波秀红芝飞"
-      }
-    },
-    "柯": {
-      "first": {
-        "more": "善尊少昌美贤",
-        "less": "世德永"
-      },
-      "last": {
-        "more": "",
-        "less": "强"
-      }
-    },
-    "柳": {
-      "first": {
-        "more": "叶如清青",
-        "less": "世国德永"
-      },
-      "last": {
-        "more": "儿春青风",
-        "less": ""
-      }
-    },
-    "柴": {
-      "first": {
-        "more": "",
-        "less": ""
-      },
-      "last": {
-        "more": "霞",
-        "less": "华明"
-      }
-    },
-    "梁": {
-      "first": {
-        "more": "业伟倩健卓启咏嘉妙婉定恒敏日景智杰柳树梓洁绮耀艺芷观超锦颖",
-        "less": "一义传佳元先克全加圣孝安延怀方晨林玲祥继维良贤跃连道长顺",
-        "slightMore": "世国家少振桂永汉祖",
-        "slightLess": "云宗忠明梦"
-      },
-      "last": {
-        "more": "业仪健冰坚培基威娴媚怡恒恩权棠欣洪源珊瑜莹诗豪贞贤钊铭雯鸿",
-        "less": "利宝洋磊良虎",
-        "slightMore": "光婷斌昌琼荣",
-        "slightLess": "红花"
-      }
-    },
-    "梅": {
-      "first": {
-        "more": "雪",
-        "less": "明",
-        "slightLess": "文"
-      },
-      "last": {
-        "more": "新林芳雪",
-        "less": "梅",
-        "slightMore": "华"
-      }
-    },
-    "樊": {
-      "first": {
-        "more": "军利友启孝景祥继",
-        "less": ""
-      },
-      "last": {
-        "more": "武",
-        "less": ""
-      }
-    },
-    "欧": {
-      "first": {
-        "more": "亚少美",
-        "less": "",
-        "slightLess": "晓"
-      },
-      "last": {
-        "more": "兰婷雄",
-        "less": ""
-      }
-    },
-    "武": {
-      "first": {
-        "more": "传俊士彦文继",
-        "less": "伟德明美",
-        "slightMore": "晓玉"
-      },
-      "last": {
-        "more": "刚强磊",
-        "less": "明林",
-        "slightMore": "文",
-        "slightLess": "华"
-      }
-    },
-    "段": {
-      "first": {
-        "more": "会吉宏成绍连",
-        "less": "华嘉大燕",
-        "slightMore": "亚"
-      },
-      "last": {
-        "more": "瑞鹏",
-        "less": "珍",
-        "slightMore": "伟"
-      }
-    },
-    "殷": {
-      "first": {
-        "more": "月",
-        "less": ""
-      },
-      "last": {
-        "more": "",
-        "less": "英辉"
-      }
-    },
-    "毕": {
-      "first": {
-        "more": "可延思",
-        "less": "世伟少",
-        "slightMore": "晓玉"
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "毛": {
-      "first": {
-        "more": "一圣日江泽",
-        "less": "光宏宝少长",
-        "slightLess": "晓"
-      },
-      "last": {
-        "more": "仙飞",
-        "less": "",
-        "slightLess": "梅"
-      }
-    },
-    "江": {
-      "first": {
-        "more": "中南和林水泽苏雨青龙",
-        "less": "万亚光广庆江立继维",
-        "slightMore": "秀荣",
-        "slightLess": "思成"
-      },
-      "last": {
-        "more": "仪水源莲霖青",
-        "less": "刚利宁杰江超鹏",
-        "slightMore": "华清生",
-        "slightLess": "军强"
-      }
-    },
-    "汤": {
-      "first": {
-        "more": "伟水",
-        "less": "庆玉",
-        "slightLess": "立"
-      },
-      "last": {
-        "more": "",
-        "less": "刚",
-        "slightMore": "珍"
-      }
-    },
-    "汪": {
-      "first": {
-        "more": "义传兆家应承根正汉祖道银",
-        "less": "伟军树淑",
-        "slightMore": "东大忠金",
-        "slightLess": "丽俊瑞艳雪"
-      },
-      "last": {
-        "more": "旺来洋",
-        "less": "坤彬欣",
-        "slightMore": "林清芳",
-        "slightLess": "丽强杰玉鹏"
-      }
-    },
-    "沈": {
-      "first": {
-        "more": "丹佳剑勤奕如怡杏柏根水玲益菊逸阿鸿黎",
-        "less": "万书会传兆占喜圣平广成振日景胜运远雨",
-        "slightMore": "卫嘉家惠",
-        "slightLess": "世光兴少昌树立"
-      },
-      "last": {
-        "more": "初如娣宗康怡根玮瑛辰",
-        "less": "全勇博森欣武胜虎贵辉",
-        "slightMore": "君美良芬芳英",
-        "slightLess": "亮光志梅鹏"
-      }
-    },
-    "洪": {
-      "first": {
-        "more": "剑天少水淑碧美",
-        "less": "大正洪红",
-        "slightMore": "秀",
-        "slightLess": "世俊"
-      },
-      "last": {
-        "more": "发婷珠雄",
-        "less": "刚宇红超",
-        "slightMore": "生",
-        "slightLess": "伟军"
-      }
-    },
-    "涂": {
-      "first": {
-        "more": "传秋远",
-        "less": "",
-        "slightLess": "海"
-      },
-      "last": {
-        "more": "勇华平",
-        "less": "峰杰"
-      }
-    },
-    "温": {
-      "first": {
-        "more": "世圣少昌智祖",
-        "less": "云凤文正洪"
-      },
-      "last": {
-        "more": "发宝生",
-        "less": ""
-      }
-    },
-    "游": {
-      "first": {
-        "more": "庆",
-        "less": ""
-      },
-      "last": {
-        "more": "辉",
-        "less": "",
-        "slightMore": "华"
-      }
-    },
-    "滕": {
-      "first": {
-        "more": "建",
-        "less": ""
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "潘": {
-      "first": {
-        "more": "存孝怡柳祖锡锦龙",
-        "less": "万书天宝梦祥远连",
-        "slightMore": "丽伟家敏",
-        "slightLess": "元"
-      },
-      "last": {
-        "more": "如",
-        "less": "",
-        "slightLess": "秀"
-      }
-    },
-    "焦": {
-      "first": {
-        "more": "淑玉",
-        "less": "少"
-      },
-      "last": {
-        "more": "",
-        "less": "文明"
-      }
-    },
-    "熊": {
-      "first": {
-        "more": "中义光友国大安家开德汉祖细胜贤运远",
-        "less": "东嘉宏宝洪淑秀荣静",
-        "slightMore": "华",
-        "slightLess": "文晓玉立红"
-      },
-      "last": {
-        "more": "仁国林根珍秀菊贵辉",
-        "less": "利娜青",
-        "slightMore": "华平",
-        "slightLess": "伟杰"
-      }
-    },
-    "牛": {
-      "first": {
-        "more": "亚俊军瑞艳",
-        "less": "伟华明美"
-      },
-      "last": {
-        "more": "山峰涛",
-        "less": "华明",
-        "slightMore": "杰",
-        "slightLess": "文芳"
-      }
-    },
-    "王": {
-      "first": {
-        "more": "化印均好引得改珏贺辅首",
-        "less": "令凡孔宛扬时易望楚步涵添王百祥繁绮铭镇阳雄",
-        "slightMore": "一业义付以会作保军占守希延心怀恩悦李梓殿汝璐",
-        "slightLess": "乾佩剑南咏奕婉宪尚展幼承敏映柏柳水汉沛洁源炎益盛纯美良辉钟锦"
-      },
-      "last": {
-        "more": "力合巧庄懿珏相起",
-        "less": "仪伶公原含坚妤姬媚希慈挺桦棠榕添湖瀚炎煌衡钟锦",
-        "slightMore": "一为义会利喜增存学岩敬柱楠涵田礼立臣芝芹茹虎迪",
-        "slightLess": "儿初嘉城基容洪源珊羽能萍豪钊铭雄霖鸿"
-      }
-    },
-    "甘": {
-      "first": {
-        "more": "元国立",
-        "less": "玉"
-      },
-      "last": {
-        "more": "勇文梅",
-        "less": "",
-        "slightMore": "平"
-      }
-    },
-    "田": {
-      "first": {
-        "more": "书仁力园孝宝应忠恒景洪润维茂雨",
-        "less": "中传剑华嘉天敏朝水燕良荣远",
-        "slightMore": "大家玉",
-        "slightLess": "伟国建思明"
-      },
-      "last": {
-        "more": "丰刚川江雨",
-        "less": "妹根琼贤",
-        "slightMore": "军山",
-        "slightLess": "明"
-      }
-    },
-    "申": {
-      "first": {
-        "more": "亚艳",
-        "less": "伟德明"
-      },
-      "last": {
-        "more": "",
-        "less": "生"
-      }
-    },
-    "白": {
-      "first": {
-        "more": "云凤利如崇延彦景玉瑞素银雪",
-        "less": "伟兴华嘉大家德正泽维",
-        "slightMore": "俊",
-        "slightLess": "国庆成"
-      },
-      "last": {
-        "more": "冰天山峰虎轩雪",
-        "less": "兴君",
-        "slightLess": "华芳"
-      }
-    },
-    "盛": {
-      "first": {
-        "more": "佳春月",
-        "less": "少玉",
-        "slightLess": "文"
-      },
-      "last": {
-        "more": "萍",
-        "less": ""
-      }
-    },
-    "石": {
-      "first": {
-        "more": "中义宝景林",
-        "less": "世嘉思树泽",
-        "slightMore": "玉"
-      },
-      "last": {
-        "more": "刚天山岩峰玉磊",
-        "less": "良"
-      }
-    },
-    "祝": {
-      "first": {
-        "more": "华青",
-        "less": ""
-      },
-      "last": {
-        "more": "仙",
-        "less": "",
-        "slightMore": "明"
-      }
-    },
-    "秦": {
-      "first": {
-        "more": "书凤可怀绪",
-        "less": "云俊庆振林维",
-        "slightMore": "国大玉",
-        "slightLess": "金"
-      },
-      "last": {
-        "more": "公天川",
-        "less": "琴群良",
-        "slightLess": "华"
-      }
-    },
-    "程": {
-      "first": {
-        "more": "万传先思时显晋相绍茂诗远",
-        "less": "佳兴培成泽清燕静",
-        "slightMore": "世立",
-        "slightLess": "伟庆梦长"
-      },
-      "last": {
-        "more": "",
-        "less": "成",
-        "slightLess": "燕"
-      }
-    },
-    "窦": {
-      "first": {
-        "more": "金",
-        "less": ""
-      },
-      "last": {
-        "more": "霞",
-        "less": ""
-      }
-    },
-    "章": {
-      "first": {
-        "more": "伟华新月爱荣",
-        "less": "世俊光家振洪瑞艳长",
-        "slightLess": "明永玉"
-      },
-      "last": {
-        "more": "根花",
-        "less": "海玉艳超",
-        "slightMore": "华芳"
-      }
-    },
-    "童": {
-      "first": {
-        "more": "",
-        "less": "玉"
-      },
-      "last": {
-        "more": "松",
-        "less": "龙"
-      }
-    },
-    "符": {
-      "first": {
-        "more": "传永",
-        "less": ""
-      },
-      "last": {
-        "more": "敏",
-        "less": ""
-      }
-    },
-    "管": {
-      "first": {
-        "more": "清",
-        "less": ""
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "纪": {
-      "first": {
-        "more": "云荣",
-        "less": "世建",
-        "slightLess": "志金"
-      },
-      "last": {
-        "more": "",
-        "less": "明"
-      }
-    },
-    "缪": {
-      "first": {
-        "more": "",
-        "less": ""
-      },
-      "last": {
-        "more": "琴",
-        "less": ""
-      }
-    },
-    "罗": {
-      "first": {
-        "more": "中义仕会先发孝应开才日时映昭显曼朝来杰江湘登盛石贤运远",
-        "less": "乐书传兆占卫向喜培如学守宏宝延彦恩景爱立若雨",
-        "slightMore": "世光天安富德成",
-        "slightLess": "广振晓梦淑秀连长龙"
-      },
-      "last": {
-        "more": "基容汉洪琼群",
-        "less": "乐博哲喜晨栋楠永磊芹雷",
-        "slightMore": "中元全勇友发文梅辉金",
-        "slightLess": "伟宝峰杰霞静鹏龙"
-      }
-    },
-    "翁": {
-      "first": {
-        "more": "佳振美",
-        "less": "世红"
-      },
-      "last": {
-        "more": "婷芬",
-        "less": "梅"
-      }
-    },
-    "翟": {
-      "first": {
-        "more": "艳",
-        "less": ""
-      },
-      "last": {
-        "more": "超鹏",
-        "less": "",
-        "slightLess": "明"
-      }
-    },
-    "耿": {
-      "first": {
-        "more": "庆立",
-        "less": "国"
-      },
-      "last": {
-        "more": "涛",
-        "less": ""
-      }
-    },
-    "聂": {
-      "first": {
-        "more": "新",
-        "less": "德雪"
-      },
-      "last": {
-        "more": "",
-        "less": "",
-        "slightMore": "军",
-        "slightLess": "明"
-      }
-    },
-    "肖": {
-      "first": {
-        "more": "义云作冬力成承汉湘礼祖诗贵辉运雄龙",
-        "less": "丹佳兆嘉宝广晓有树浩",
-        "slightMore": "正",
-        "slightLess": "一伟海静"
-      },
-      "last": {
-        "more": "发连香",
-        "less": "凯利娇宁康超鑫",
-        "slightMore": "华平文明林生辉",
-        "slightLess": "峰"
-      }
-    },
-    "胡": {
-      "first": {
-        "more": "久佑余勤圣安定庭才方杨潇章笑细蓉顺",
-        "less": "丽京会吉奕如富树福英观鸿",
-        "slightMore": "传克大宗家昌朝梦祖",
-        "slightLess": "东书保凤华宏希思洪淑瑞祥立红若"
-      },
-      "last": {
-        "more": "炜琛蕾",
-        "less": "城彬恩河田臣财霖",
-        "slightMore": "胜",
-        "slightLess": "宁宏来鑫颖"
-      }
-    },
-    "舒": {
-      "first": {
-        "more": "",
-        "less": "",
-        "slightLess": "玉"
-      },
-      "last": {
-        "more": "文",
-        "less": "",
-        "slightMore": "华平"
-      }
-    },
-    "艾": {
-      "first": {
-        "more": "美",
-        "less": "晓"
-      },
-      "last": {
-        "more": "娜",
-        "less": ""
-      }
-    },
-    "苏": {
-      "first": {
-        "more": "婉巧曼焕碧锦",
-        "less": "书先光大思洪祥福",
-        "slightMore": "丽振雅",
-        "slightLess": "佳"
-      },
-      "last": {
-        "more": "卿婷聪铭雯",
-        "less": "松根",
-        "slightLess": "平"
-      }
-    },
-    "苗": {
-      "first": {
-        "more": "利春桂长雨",
-        "less": "国",
-        "slightLess": "晓"
-      },
-      "last": {
-        "more": "雨青",
-        "less": "平"
-      }
-    },
-    "范": {
-      "first": {
-        "more": "仲存广",
-        "less": "万兆凤惠昌树泽耀",
-        "slightMore": "文",
-        "slightLess": "建"
-      },
-      "last": {
-        "more": "凯",
-        "less": "胜"
-      }
-    },
-    "莫": {
-      "first": {
-        "more": "嘉宇家少惠燕秋",
-        "less": "学德新",
-        "slightMore": "丽",
-        "slightLess": "玉"
-      },
-      "last": {
-        "more": "萍豪雄",
-        "less": "国生",
-        "slightMore": "华"
-      }
-    },
-    "葛": {
-      "first": {
-        "more": "洪",
-        "less": "国少"
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "董": {
-      "first": {
-        "more": "书克力占双学方旭绍",
-        "less": "东中冬勇友宗忠惠昌清祖荣远锦",
-        "slightMore": "思文艳",
-        "slightLess": "伟德永"
-      },
-      "last": {
-        "more": "礼芹辰",
-        "less": "东中雄",
-        "slightMore": "利超",
-        "slightLess": "群"
-      }
-    },
-    "蒋": {
-      "first": {
-        "more": "依先兴卓君孝才方昌晨欣灵玲维苏雨",
-        "less": "会保嘉宝广彦景江祥进",
-        "slightMore": "佳卫",
-        "slightLess": "家少振树瑞秀长"
-      },
-      "last": {
-        "more": "涵维芸",
-        "less": "山昌森欣源",
-        "slightMore": "君琼良",
-        "slightLess": "光发新江美"
-      }
-    },
-    "蓝": {
-      "first": {
-        "more": "伟光天海雪",
-        "less": "世"
-      },
-      "last": {
-        "more": "花",
-        "less": "林"
-      }
-    },
-    "蔡": {
-      "first": {
-        "more": "佩佳依卓奕如妙孟宗宜少崇欣清灿琼育铭锦雨鸿",
-        "less": "书会传保兆军占士孝广延彦有继维艳",
-        "slightMore": "惠明智淑燕金",
-        "slightLess": "世光凤大宏洪海"
-      },
-      "last": {
-        "more": "伦侯基如彬标河珊瑜璇真航芸虹雄霖鸿",
-        "less": "虎",
-        "slightLess": "军海涛"
-      }
-    },
-    "薛": {
-      "first": {
-        "more": "万冰宝彦景瑞继",
-        "less": "天学家雪",
-        "slightLess": "国正"
-      },
-      "last": {
-        "more": "元峰",
-        "less": "",
-        "slightLess": "英"
-      }
-    },
-    "袁": {
-      "first": {
-        "more": "中义仁守定昌绍胜",
-        "less": "万云元兴广彦美艳远雨",
-        "slightMore": "世",
-        "slightLess": "佳"
-      },
-      "last": {
-        "more": "",
-        "less": "元源",
-        "slightLess": "福"
-      }
-    },
-    "裴": {
-      "first": {
-        "more": "",
-        "less": ""
-      },
-      "last": {
-        "more": "杰",
-        "less": "",
-        "slightLess": "平"
-      }
-    },
-    "覃": {
-      "first": {
-        "more": "世凤",
-        "less": ""
-      },
-      "last": {
-        "more": "凤玲",
-        "less": ""
-      }
-    },
-    "詹": {
-      "first": {
-        "more": "少美",
-        "less": ""
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "许": {
-      "first": {
-        "more": "力博哲崇琼育良艺铭馨鸿",
-        "less": "义喜孝学宇延思新昌茂贵运远雨",
-        "slightMore": "世传嘉家明",
-        "slightLess": "万玉立"
-      },
-      "last": {
-        "more": "丹源茂豪达铭雄",
-        "less": "",
-        "slightLess": "宇慧"
-      }
-    },
-    "谢": {
-      "first": {
-        "more": "代作光圣坤婉孟宗宜富帮应承欣琼礼章观贤远逸邦雨",
-        "less": "义占喜孝延彦日浩祥艳茂雅",
-        "slightMore": "东先忠良",
-        "slightLess": "传凤士学建立雪"
-      },
-      "last": {
-        "more": "恩霖",
-        "less": "义喜楠瑞虎",
-        "slightMore": "发妹彬清良荣",
-        "slightLess": "宁"
-      }
-    },
-    "谭": {
-      "first": {
-        "more": "兴力启日显",
-        "less": "佳士宝彦瑞维雨",
-        "slightLess": "大金"
-      },
-      "last": {
-        "more": "容文琼",
-        "less": "峰慧",
-        "slightMore": "平明林"
-      }
-    },
-    "谷": {
-      "first": {
-        "more": "凤雨",
-        "less": "国"
-      },
-      "last": {
-        "more": "阳",
-        "less": ""
-      }
-    },
-    "贺": {
-      "first": {
-        "more": "军江泽",
-        "less": "秀",
-        "slightLess": "世春"
-      },
-      "last": {
-        "more": "元雄",
-        "less": ""
-      }
-    },
-    "贾": {
-      "first": {
-        "more": "会利占士宝延彦洪瑞连鸿",
-        "less": "伟佳光华嘉家美锦雅",
-        "slightMore": "东振春玉艳",
-        "slightLess": "大荣"
-      },
-      "last": {
-        "more": "凡博楠涛磊超雷鹏",
-        "less": "妹雄",
-        "slightMore": "强",
-        "slightLess": "华"
-      }
-    },
-    "赖": {
-      "first": {
-        "more": "世伟华日碧素荣观锦",
-        "less": "亚利成立红艳",
-        "slightMore": "永",
-        "slightLess": "玉"
-      },
-      "last": {
-        "more": "发妹星洪秀荣辉金",
-        "less": "军刚国峰涛艳",
-        "slightMore": "明生"
-      }
-    },
-    "赵": {
-      "first": {
-        "more": "一久九书京兴军化喜增士崇常彦晋晨梓汝王相紫西轶连",
-        "less": "义仙代信兆凡厚圣太妙定宜寿少应怡才日昌昭朝木柳楚洁照盛礼祖细绍耀育茂裕观诗贤辉道邦钰铭锦飞",
-        "slightMore": "中云亚延新树欣洪玉福红鹏",
-        "slightLess": "仲佩佳先嘉孝开水泽祥美超跃运"
-      },
-      "last": {
-        "more": "侠博印增岭普朋磊程臣贺越阁",
-        "less": "坚妹媚标根桂珊琼盛茂金锦雄",
-        "slightMore": "一会凯刚利哲学宁宇楠瑞田阳雪",
-        "slightLess": "仁发怡清源珍群聪辉铭"
-      }
-    },
-    "路": {
-      "first": {
-        "more": "",
-        "less": ""
-      },
-      "last": {
-        "more": "",
-        "less": "华林"
-      }
-    },
-    "辛": {
-      "first": {
-        "more": "桂立",
-        "less": "",
-        "slightMore": "玉"
-      },
-      "last": {
-        "more": "生",
-        "less": "林"
-      }
-    },
-    "邓": {
-      "first": {
-        "more": "万世九仁先力卓友安平显智朝泽湘细绍经诗超远颖",
-        "less": "东佳俊培宝延彦振松梦进",
-        "slightLess": "广庆建新春晓瑞"
-      },
-      "last": {
-        "more": "仪元发容洪琼",
-        "less": "博宝峰洁磊芹茹虎雨",
-        "slightMore": "兰华君平文辉",
-        "slightLess": "娜青"
-      }
-    },
-    "邢": {
-      "first": {
-        "more": "增玉福立鹏",
-        "less": "新明雪"
-      },
-      "last": {
-        "more": "",
-        "less": "",
-        "slightLess": "明"
-      }
-    },
-    "邬": {
-      "first": {
-        "more": "剑海",
-        "less": ""
-      },
-      "last": {
-        "more": "亮波飞",
-        "less": ""
-      }
-    },
-    "邱": {
-      "first": {
-        "more": "仁吉士少日水",
-        "less": "秋维",
-        "slightMore": "伟华",
-        "slightLess": "亚庆晓"
-      },
-      "last": {
-        "more": "发源生福金雄",
-        "less": "宇",
-        "slightMore": "华祥",
-        "slightLess": "涛"
-      }
-    },
-    "邵": {
-      "first": {
-        "more": "光士明泽长",
-        "less": "大学少德",
-        "slightMore": "立",
-        "slightLess": "家庆"
-      },
-      "last": {
-        "more": "雯",
-        "less": ""
-      }
-    },
-    "邹": {
-      "first": {
-        "more": "吉圣平德积细贤运远道雨",
-        "less": "中天宝瑞秋",
-        "slightMore": "立",
-        "slightLess": "亚秀"
-      },
-      "last": {
-        "more": "仁根",
-        "less": "丽",
-        "slightMore": "华明清",
-        "slightLess": "飞"
-      }
-    },
-    "郑": {
-      "first": {
-        "more": "乃伊凯力周和孝少康旭智楚碧舒良",
-        "less": "代保凤占同增守宪崇应恒敬星正盛若西运",
-        "slightMore": "丹元惠清雅",
-        "slightLess": "一宗广庆振景青鸿"
-      },
-      "last": {
-        "more": "仙公焕珠璇钦雄",
-        "less": "一亚勤容",
-        "slightMore": "丹君彬文",
-        "slightLess": "华志然"
-      }
-    },
-    "郝": {
-      "first": {
-        "more": "一书亚俊凤延彦敬梦瑞静",
-        "less": "伟华学德正",
-        "slightMore": "建玉立艳",
-        "slightLess": "世海"
-      },
-      "last": {
-        "more": "亮凯博磊茹鹏",
-        "less": "华",
-        "slightMore": "伟杰",
-        "slightLess": "林"
-      }
-    },
-    "郭": {
-      "first": {
-        "more": "丰力占奕宏延怡晋风",
-        "less": "乐仕代伯作卓博和善国开日昌益祖茂诗贵运逸飞高",
-        "slightMore": "东书俊凤培大庆振景英",
-        "slightLess": "仲克华吉广思敏月雪鸿"
-      },
-      "last": {
-        "more": "含彤",
-        "less": "儿国容琼",
-        "slightMore": "楠鑫鹏",
-        "slightLess": "美"
-      }
-    },
-    "金": {
-      "first": {
-        "more": "东京仁光勇哲善圣基大恩惠成敏日星正水泰玲相美英莲贞贤钟银顺龙",
-        "less": "书会传兴军启天安宗广庆彦思新景欣泽清瑞绍继茂贵远金青",
-        "slightMore": "宝慧昌永海",
-        "slightLess": "俊少文树"
-      },
-      "last": {
-        "more": "一丰俊儿勋吉哲善园国城奎妍姬恩日旭根洙浩淑源焕熙爱玉珠秀美花贤鑫钧顺",
-        "less": "义全宁宏平文森欣武清琼磊群芹金",
-        "slightMore": "成龙",
-        "slightLess": "亮军斌江生艳霞"
-      }
-    },
-    "钟": {
-      "first": {
-        "more": "世久伟佩健华友发定少惠日水洁礼观远锦",
-        "less": "东中亚克冬士宗宝彦忠新梦江泽洪维",
-        "slightLess": "凤广庆春正艳"
-      },
-      "last": {
-        "more": "仪发娣彬明洪珊琼秀贵连鸣",
-        "less": "义刚利峰忠江涛超飞",
-        "slightMore": "华平文清英荣",
-        "slightLess": "娜阳"
-      }
-    },
-    "钱": {
-      "first": {
-        "more": "佳卫宇惠敏月林益菊",
-        "less": "世东天少庆淑艳长",
-        "slightLess": "明"
-      },
-      "last": {
-        "more": "康芬",
-        "less": "",
-        "slightLess": "文梅玲辉龙"
-      }
-    },
-    "闫": {
-      "first": {
-        "more": "俊军凤利宏洪立红",
-        "less": "云华德明正燕艳",
-        "slightMore": "志",
-        "slightLess": "金"
-      },
-      "last": {
-        "more": "亮利宇",
-        "less": "华燕芬",
-        "slightLess": "明"
-      }
-    },
-    "阮": {
-      "first": {
-        "more": "嘉心成文",
-        "less": "玉艳"
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "陆": {
-      "first": {
-        "more": "一佳健剑启怡惠敏浩益颖",
-        "less": "传学彦德成淑玉祥福立艳",
-        "slightMore": "建",
-        "slightLess": "利国宏庆瑞"
-      },
-      "last": {
-        "more": "一天妹娣婷康怡良萍",
-        "less": "义全利发坤志霞",
-        "slightLess": "涛"
-      }
-    },
-    "陈": {
-      "first": {
-        "more": "代冠奕姿威宣怡昱杭柏楚珠盈章贻阿齐",
-        "less": "丰井京令凡勤化合存守宪崇悦成承晋晨晶殿生程繁自贺辰迎雁风馨鲁",
-        "slightMore": "依信修卓可妙孝少巧康思星映碧秋美肖裕邦锦",
-        "slightLess": "一书会占均增宁延恒恩朋林欣海现连雨青靖鹏"
-      },
-      "last": {
-        "more": "仲任伊伶吟妃妙希桦榕火煌能钦",
-        "less": "冉增岩岭帅庄晨普淑皓纲臣贺起辰霄",
-        "slightMore": "兴南和嘉均坚如容新标桂水汉球羽豪",
-        "slightLess": "亭侠博彦成月洋涛瑞田磊芹超雨青"
-      }
-    },
-    "陶": {
-      "first": {
-        "more": "思正维",
-        "less": "少",
-        "slightLess": "晓"
-      },
-      "last": {
-        "more": "妹",
-        "less": "云伟涛"
-      }
-    },
-    "雷": {
-      "first": {
-        "more": "万光振雨",
-        "less": "家立",
-        "slightLess": "文"
-      },
-      "last": {
-        "more": "生金锋雨鸣",
-        "less": "君",
-        "slightLess": "玲"
-      }
-    },
-    "霍": {
-      "first": {
-        "more": "东俊永艳",
-        "less": "国"
-      },
-      "last": {
-        "more": "宇",
-        "less": "",
-        "slightLess": "林"
-      }
-    },
-    "靳": {
-      "first": {
-        "more": "亚",
-        "less": "金",
-        "slightMore": "晓"
-      },
-      "last": {
-        "more": "霞",
-        "less": ""
-      }
-    },
-    "韦": {
-      "first": {
-        "more": "世凤家昌柳秋良艳",
-        "less": "亚伟学洪淑瑞立",
-        "slightMore": "永"
-      },
-      "last": {
-        "more": "凤妹宁",
-        "less": "伟霞",
-        "slightMore": "强"
-      }
-    },
-    "韩": {
-      "first": {
-        "more": "东克冰吉孟宝延忠景松树立雨雪风高",
-        "less": "健元华友安开惠敏日汉碧祖良芳贤超运远锦顺",
-        "slightMore": "佳国广瑞",
-        "slightLess": "万伟家海荣"
-      },
-      "last": {
-        "more": "一信利吉磊臣轩雪霖",
-        "less": "妹洪琼贵雄",
-        "slightMore": "宇",
-        "slightLess": "兰华富文"
-      }
-    },
-    "项": {
-      "first": {
-        "more": "美雪",
-        "less": ""
-      },
-      "last": {
-        "more": "娟琴",
-        "less": ""
-      }
-    },
-    "顾": {
-      "first": {
-        "more": "佳凯嘉惠晨正玲益维",
-        "less": "俊光少智树桂泽淑瑞继",
-        "slightLess": "世玉"
-      },
-      "last": {
-        "more": "亚康燕菲铭",
-        "less": "勇文斌武秀",
-        "slightMore": "杰琴芳萍",
-        "slightLess": "云春"
-      }
-    },
-    "颜": {
-      "first": {
-        "more": "世丙克嘉培士廷昌景炳秀秋美",
-        "less": "亚大德",
-        "slightLess": "国金"
-      },
-      "last": {
-        "more": "雄",
-        "less": ""
-      }
-    },
-    "饶": {
-      "first": {
-        "more": "嘉家",
-        "less": "永"
-      },
-      "last": {
-        "more": "莉",
-        "less": "",
-        "slightMore": "华"
-      }
-    },
-    "马": {
-      "first": {
-        "more": "伊兰力千占士如存步洪生田腾艺超越跃骏鸣龙",
-        "less": "仕代作佩华发启太家开敏方日昌显柏根水洁炳益碧礼祖祥细美茂贤辉远道锡锦雅雨",
-        "slightMore": "云俊保利天宏彦忠成振晓晨玉瑞英连长",
-        "slightLess": "仁伟佳大建正"
-      },
-      "last": {
-        "more": "亭侠博原奎宁宝宾岭彦彪瑞田腾虎超骏骥",
-        "less": "发妹容权根洪琼秀金霖",
-        "slightMore": "凯利娜山涛艳飞龙",
-        "slightLess": "凤华安富平明清珠生贵辉"
-      }
-    },
-    "骆": {
-      "first": {
-        "more": "",
-        "less": ""
-      },
-      "last": {
-        "more": "",
-        "less": "梅"
-      }
-    },
-    "高": {
-      "first": {
-        "more": "云健占增士尚峰崇延振树洪润登端维连铭风鹏",
-        "less": "中丹兆兴孝定家平开思昌有朝林碧祖秋绍良茂运锡高",
-        "slightMore": "俊凤天志明清玉瑞福雅",
-        "slightLess": "光安少忠正"
-      },
-      "last": {
-        "more": "亭侠博宝宾岭泽翔雅",
-        "less": "仪儿琼辉霖",
-        "slightMore": "利喜山峰芝远阳",
-        "slightLess": "妹清良"
-      }
-    },
-    "魏": {
-      "first": {
-        "more": "书代传守广延朝良运铭",
-        "less": "伟健卫友惠祖维",
-        "slightMore": "国振新玉长",
-        "slightLess": "家德旭月"
-      },
-      "last": {
-        "more": "",
-        "less": "仙",
-        "slightLess": "良"
-      }
-    },
-    "鲁": {
-      "first": {
-        "more": "成",
-        "less": "永淑"
-      },
-      "last": {
-        "more": "公杰",
-        "less": ""
-      }
-    },
-    "鲍": {
-      "first": {
-        "more": "金",
-        "less": "红"
-      },
-      "last": {
-        "more": "",
-        "less": ""
-      }
-    },
-    "黄": {
-      "first": {
-        "more": "佐冠奕山日显楚河火灿煜碧礼祖细绿耀花观诗郁钰镇韵",
-        "less": "丙丰久京令会凡化博占召同向士婧存孟守宪希广延彦念怀恒方昊晋殿洪相红虹西迎连青鲁",
-        "slightMore": "世仁仕伟健华友圣太家少巧开彩朝柏水汉泽琼益石良裕辉达金锦飞龙",
-        "slightLess": "东云亚传保兰军力双增学宁宏庆康恩来树梦祥绪自艳长鸿鹏"
-      },
-      "last": {
-        "more": "坚婵桂榕欢添炎煌珊球祯祺能腾茵钦",
-        "less": "一亚亭侠吉增奎宾帆彤振晓月朋臣言辰雷",
-        "slightMore": "仪发嘉基妹娇彬惠汉河清源琳耀诚贤贵辉金雄雯",
-        "slightLess": "亮会利博君奇岩峰彦方来柱楠泽然磊礼芝超阳雨雪霞"
-      }
-    },
-    "黎": {
-      "first": {
-        "more": "伟嘉家少敏明永福锦",
-        "less": "云亚佳利大天宝振立",
-        "slightLess": "玉"
-      },
-      "last": {
-        "more": "健文欣珊豪",
-        "less": "云峰春玉飞",
-        "slightMore": "明",
-        "slightLess": "军"
-      }
-    },
-    "齐": {
-      "first": {
-        "more": "东向天宝彦艳",
-        "less": "华庆"
-      },
-      "last": {
-        "more": "公超香",
-        "less": "华",
-        "slightLess": "明"
-      }
-    },
-    "龙": {
-      "first": {
-        "more": "世云凤启天正江海腾运飞",
-        "less": "东亚伟佳洪淑立",
-        "slightLess": "文晓"
-      },
-      "last": {
-        "more": "云儿凤勇天山江海祥秀金",
-        "less": "亮娟峰霞龙",
-        "slightMore": "平",
-        "slightLess": "杰"
-      }
-    },
-    "龚": {
-      "first": {
-        "more": "代德成新良道",
-        "less": "东庆",
-        "slightLess": "永"
-      },
-      "last": {
-        "more": "妹",
-        "less": "新青",
-        "slightMore": "华平",
-        "slightLess": "峰"
-      }
-    }
-  },
   "partnerSpread": [
     {
       "level": 2,
@@ -2230,434 +21,732 @@
       "chars": "聪丽水花莉莲菊卫妹娇娥桂珠翠艳芹钊黎仙淑爱彩素向少细"
     }
   ],
-  "soundClasses": [
-    "一伊依医壹揖漪祎衣",
-    "丁玎",
-    "上尚",
-    "与予宇屿庾禹羽语雨",
-    "世事仕侍势士市是示誓轼适释",
-    "丘楸秋",
-    "丙柄炳禀秉",
-    "业叶夜晔烨邺",
-    "丛淙琮",
-    "东冬",
-    "丞乘呈城成承晟橙澄程诚铖",
-    "严妍岩延沿炎研言颜",
-    "中忠衷钟锺",
-    "丰峰枫沣烽锋风",
-    "临嶙林琳璘粼遴邻霖鳞麟",
-    "为位卫味尉慰未渭蔚霨魏",
-    "丽俐俪利力励历厉栎栗砺立笠荔莉",
-    "久九玖",
-    "义亦亿佾奕屹异弈弋忆怿意懿挹易毅溢熠益绎羿翊翌翼肄艺薏议译诣谊轶逸邑镒",
-    "乔桥樵",
-    "乙以倚旖苡",
-    "也冶野",
-    "习席",
-    "乡湘相襄香骧",
-    "书叔姝抒枢殊淑疏纾舒",
-    "乾前潜虔黔",
-    "争峥征徵筝蒸铮",
-    "于余俞妤娱嵎愉榆渔渝瑜禺萸虞逾隅鱼",
-    "云匀昀筠耘芸鋆",
-    "井儆憬景璟警",
-    "亚娅",
-    "亢伉抗",
-    "产阐",
-    "享响想",
-    "京兢惊旌晶泾精经荆菁鲸",
-    "亭停婷庭廷霆",
-    "亮量",
-    "亲钦",
-    "仁壬",
-    "今津矜襟金",
-    "介界",
-    "仑伦纶轮",
-    "仓沧苍",
-    "付复富赋阜馥",
-    "仙先暹纤鲜",
-    "仞任韧",
-    "仟千牵芊谦骞",
-    "代岱戴玳黛",
-    "仪宜嶷彝怡沂移诒贻颐",
-    "仰养",
-    "价稼",
-    "仿昉舫",
-    "伏孚扶拂服桴福芙黻",
-    "休修庥",
-    "优幽悠攸",
-    "会卉惠慧汇绘荟蕙诲",
-    "伟委娓洧炜玮纬苇",
-    "传船",
-    "伫助柱祝筑翥铸",
-    "伯勃博帛搏渤礴铂",
-    "伴瓣",
-    "伶凌泠灵玲绫羚翎聆苓菱铃陵零龄",
-    "伸深申绅莘",
-    "佐左",
-    "佑侑又右宥幼柚",
-    "作祚",
-    "佩沛霈",
-    "佳加嘉家珈葭",
-    "佶及吉戢极楫汲笈籍辑集",
-    "佼皎角",
-    "侔眸缪谋",
-    "侠暇瑕遐霞",
-    "俅球虬逑",
-    "俊峻浚珺竣郡骏",
-    "俏峭翘",
-    "保宝葆",
-    "俨琰眼衍",
-    "俭戬柬检简謇",
-    "俱具巨据炬聚",
-    "倍备蓓贝",
-    "倜悌惕逖",
-    "倡唱畅",
-    "倩茜",
-    "倪霓",
-    "倾卿清轻青",
-    "偎威巍微葳薇",
-    "偕勰协携谐",
-    "健剑建渐荐见谏践鉴键",
-    "傲奥",
-    "僖兮夕奚希息悉惜昔晞晰曦樨汐淅溪熙熹犀皙稀羲翕西锡",
-    "儒如孺濡茹",
-    "兀婺悟戊晤",
-    "元原员园圆垣塬援沅源爰缘",
-    "充冲憧",
-    "兆召照肇诏",
-    "克客恪",
-    "全权泉荃诠铨",
-    "公功宫工弓恭肱躬",
-    "兰岚斓澜篮蓝",
-    "共贡",
-    "关冠官观",
-    "兴惺星",
-    "典点",
-    "兹咨姿孜孳滋资",
-    "兼坚尖",
-    "冀季寄技暨洎济稷纪继绩迹际霁骥髻",
-    "冈刚纲罡钢",
-    "冉染苒",
-    "冕勉沔",
-    "军君均钧",
-    "农浓",
-    "况旷",
-    "冽列洌烈",
-    "净境婧径敬竞竟镜靓靖静",
-    "凉梁粱良",
-    "凝宁柠",
-    "凡璠繁蘩",
-    "凤奉",
-    "凯恺楷铠锴",
-    "凰潢煌璜皇篁簧黄",
-    "函含寒晗涵",
-    "划化桦画",
-    "则择泽赜",
-    "剡善汕",
-    "动峒栋洞",
-    "劭绍邵",
-    "劲晋缙近进",
-    "勇咏永涌甬",
-    "勋埙熏薰",
-    "勐猛",
-    "勖序旭煦絮绪续",
-    "勤溱琴秦芩芹",
-    "包苞褒",
-    "匠绛",
-    "十实拾时湜石识",
-    "升声生笙",
-    "华铧骅",
-    "卓濯灼茁",
-    "南楠",
-    "占战湛绽",
-    "卣友有酉",
-    "卯昴",
-    "印胤",
-    "厅汀",
-    "厚后",
-    "双霜",
-    "受寿授绶",
-    "变忭汴辨",
-    "叠蝶",
-    "古榖谷鹄鼓",
-    "史始矢",
-    "合和河禾翮荷",
-    "同彤桐潼瞳童",
-    "向象",
-    "吟垠寅银",
-    "启绮芑起",
-    "周州洲舟",
-    "咸娴弦衔贤闲",
-    "哲蛰",
-    "唐堂棠瑭糖",
-    "唤奂幻换浣涣焕",
-    "唯围圩嵬惟维",
-    "啸孝效校笑肖",
-    "喈接皆阶",
-    "喜洗玺禧铣",
-    "喻域堉寓峪彧御愈昱毓浴煜燠玉聿育裕誉谕豫遇郁钰预驭",
-    "器契憩",
-    "因殷茵荫音",
-    "固顾",
-    "国帼",
-    "图途",
-    "圃普朴浦溥谱",
-    "圣盛胜",
-    "圭归瑰规闺",
-    "圳振赈镇",
-    "场敞昶",
-    "圻奇岐旗棋淇琦琪祁祈祺綦锜颀骐麒齐",
-    "坊方枋芳",
-    "坛檀潭覃谈",
-    "坤堃焜琨锟鲲",
-    "坪屏平苹萍",
-    "垒磊耒蕾",
-    "垦肯",
-    "基姬机激玑畿积跻",
-    "堇槿瑾谨锦",
-    "堰宴彦晏滟焰焱燕砚艳雁",
-    "墀持池篪驰",
-    "墉邕镛雍",
-    "墨沫漠茉陌默",
-    "壑贺赫鹤",
-    "夔奎揆葵逵魁",
-    "夙宿愫涑溯粟素肃速",
-    "天添",
-    "太泰",
-    "央泱秧鸯",
-    "夺铎",
-    "妃扉绯菲霏飞",
-    "妆庄",
-    "妩武舞",
-    "妹媚",
-    "姗山杉珊",
-    "姚尧摇瑶繇遥",
-    "姣娇椒蛟郊骄",
-    "娆饶",
-    "娜纳",
-    "娟捐涓鹃",
-    "娣帝棣缔蒂谛",
-    "娥峨",
-    "婉宛晚琬皖绾菀",
-    "婕捷杰洁结节颉",
-    "婵潺禅蝉蟾",
-    "媛愿瑗苑",
-    "嫒爱艾",
-    "嫣烟",
-    "嫦尝常",
-    "嫱强蔷",
-    "字自",
-    "孟梦",
-    "守首",
-    "安庵桉谙",
-    "宏弘泓洪红虹闳鸿",
-    "宓密泌秘蜜觅谧",
-    "宗综",
-    "宙昼骤",
-    "宣暄煊瑄萱轩",
-    "宪献现羡",
-    "宵潇箫萧逍霄骁",
-    "宸尘忱晨沉臣谌辰",
-    "容嵘戎榕溶熔绒荣蓉融",
-    "宾彬斌滨玢缤镔",
-    "察查茶",
-    "寮燎缭辽",
-    "寰桓洹环",
-    "寻峋巡循恂旬洵浔询",
-    "导蹈",
-    "将江疆",
-    "尊樽遵",
-    "小晓筱",
-    "尤游猷由",
-    "就救",
-    "居琚鞠驹",
-    "展崭盏",
-    "履旅",
-    "岁穗遂邃",
-    "岫琇秀绣",
-    "岭领",
-    "岳悦月樾玥粤越跃阅",
-    "岷旻珉",
-    "峙帜志挚智治炙秩稚至致质陟",
-    "峤教",
-    "峦鸾",
-    "崖涯芽",
-    "崛桷爵珏觉",
-    "崧嵩松淞菘",
-    "巢晁朝潮",
-    "巩拱珙",
-    "己戟",
-    "巳驷",
-    "巽汛训讯迅逊",
-    "布步",
-    "帆翻藩",
-    "师施狮诗",
-    "帮邦",
-    "干旰淦赣",
-    "幸杏",
-    "庆磬箐",
-    "庇弼毖璧畀碧",
-    "应樱瑛璎缨膺英莺鹰",
-    "庚耕赓",
-    "府抚甫辅黼",
-    "庠祥翔详",
-    "度杜渡",
-    "庶恕戍数术树漱澍",
-    "康慷",
-    "廉怜涟濂联莲连",
-    "廓括阔",
-    "彩采",
-    "彪标镖飙骠",
-    "彰樟漳璋章",
-    "影郢颍颖",
-    "彻澈",
-    "律绿",
-    "得德",
-    "徽恢晖辉",
-    "心忻新昕欣歆炘薪鑫馨",
-    "恋潋炼练链",
-    "恒蘅衡",
-    "恬甜田畋",
-    "恰洽",
-    "悯敏闽",
-    "情擎晴檠",
-    "感敢",
-    "慈词辞",
-    "慕木沐牧目睦穆",
-    "憨酣",
-    "懋瑁茂袤",
-    "才材裁财",
-    "扬旸杨洋羊阳",
-    "护沪祜",
-    "报抱豹",
-    "招昭钊",
-    "拯整",
-    "指旨沚祉芷",
-    "捍汉瀚翰菡",
-    "掌长",
-    "提缇题",
-    "摘斋",
-    "摩模谟",
-    "播波",
-    "撰篆",
-    "支枝栀知祗芝",
-    "文纹闻雯",
-    "斐翡",
-    "斑班",
-    "斗豆",
-    "旃沾瞻詹",
-    "旋漩玄璇",
-    "族足",
-    "旦淡澹诞",
-    "早藻",
-    "旺望",
-    "昊浩灏皓颢",
-    "明溟茗铭鸣",
-    "春椿",
-    "曙署蜀",
-    "曜耀钥",
-    "曼漫蔓",
-    "朋蓬鹏",
-    "朔烁硕铄",
-    "期栖萋",
-    "朦檬盟萌蒙",
-    "朱株洙珠",
-    "李澧理礼里鲤",
-    "来莱",
-    "杭珩航",
-    "枚梅楣湄玫眉",
-    "柏百",
-    "柢砥",
-    "栩许",
-    "样漾",
-    "格葛阁革",
-    "桂桧贵鳜",
-    "桃淘陶",
-    "桢榛珍甄真祯箴臻蓁贞",
-    "梓紫",
-    "梗耿",
-    "梨漓璃离藜骊鹂黎",
-    "梵泛范",
-    "棉眠绵",
-    "楹滢潆瀛盈荧莹萤萦赢迎",
-    "概溉盖",
-    "榭燮獬谢",
-    "榴浏琉鎏骝",
-    "次赐",
-    "欧瓯讴鸥",
-    "歌鸽",
-    "正证诤郑",
-    "殿钿",
-    "毛矛茅髦",
-    "毫濠豪",
-    "汶问",
-    "沃渥",
-    "泮畔盼",
-    "泷珑茏隆龙",
-    "洛珞落骆",
-    "涛滔韬",
-    "涤狄笛翟荻迪",
-    "润闰",
-    "淳纯莼醇",
-    "淼缈邈",
-    "渊鸢鸳",
-    "渌潞璐禄陆露鹭鹿麓",
-    "渚瞩",
-    "渠璩蘧",
-    "湖瑚胡葫蝴",
-    "滕腾藤",
-    "漂飘",
-    "濮璞菩蒲",
-    "灌贯",
-    "灯登",
-    "灿璨粲",
-    "炅炯迥",
-    "炉芦鲈",
-    "炫绚铉",
-    "炽赤",
-    "烛竹竺",
-    "烜选",
-    "焘稻道",
-    "焯超",
-    "然燃",
-    "熊雄",
-    "玛马",
-    "珀魄",
-    "珂科轲",
-    "琅郎",
-    "琥虎",
-    "琼穹",
-    "瑞睿芮锐",
-    "璁聪葱骢",
-    "瓒赞",
-    "畴筹",
-    "皋膏高",
-    "盘磐蟠",
-    "直职",
-    "眷绢隽",
-    "睐籁",
-    "瞬舜顺",
-    "确雀鹊",
-    "管莞馆",
-    "粹翠萃",
-    "糯诺",
-    "系细",
-    "纱莎",
-    "纷芬",
-    "翱遨鳌",
-    "耐鼐",
-    "胥须",
-    "脉迈麦",
-    "芍苕韶",
-    "茑袅鸟",
-    "获霍",
-    "萨飒",
-    "蔼霭",
-    "蕴运韫韵",
-    "诵颂",
-    "顶鼎"
-  ],
+  "soundClasses": {
+    "biàn4": "变忭汴辨",
+    "biāo1": "彪标镖飙骠",
+    "biǎo3": "表",
+    "bàn4": "伴瓣",
+    "bào4": "报抱豹",
+    "bá2": "拔",
+    "bèi4": "倍备蓓贝",
+    "bì4": "庇弼毖璧畀碧",
+    "bó2": "伯勃博帛搏渤礴铂",
+    "bù4": "布步",
+    "bān1": "斑班",
+    "bāng1": "帮邦",
+    "bāo1": "包苞褒",
+    "bēn1": "奔",
+    "běi3": "北",
+    "bīn1": "宾彬斌滨玢缤镔",
+    "bīng1": "冰",
+    "bō1": "播波",
+    "bǎi3": "柏百",
+    "bǎng3": "榜",
+    "bǎo3": "保宝葆",
+    "bǐng3": "丙柄炳禀秉",
+    "chuàn4": "钏",
+    "chuàng4": "创",
+    "chuán2": "传船",
+    "chuí2": "垂",
+    "chuò4": "绰",
+    "chuān1": "川",
+    "chuō1": "踔",
+    "chuǎng3": "闯",
+    "chà4": "姹",
+    "chàng4": "倡唱畅",
+    "chá2": "察查茶",
+    "chán2": "婵潺禅蝉蟾",
+    "cháng2": "嫦尝常",
+    "cháo2": "巢晁朝潮",
+    "chè4": "彻澈",
+    "chén2": "宸尘忱晨沉臣谌辰",
+    "chéng2": "丞乘呈城成承晟橙澄程诚铖",
+    "chì4": "炽赤",
+    "chí2": "墀持池篪驰",
+    "chóng2": "崇",
+    "chóu2": "畴筹",
+    "chù4": "处",
+    "chú2": "雏",
+    "chún2": "淳纯莼醇",
+    "chāi1": "钗",
+    "chāng1": "昌",
+    "chāo1": "焯超",
+    "chēn1": "琛",
+    "chēng1": "称",
+    "chěng3": "骋",
+    "chōng1": "充冲憧",
+    "chū1": "初",
+    "chūn1": "春椿",
+    "chǎn3": "产阐",
+    "chǎng3": "场敞昶",
+    "chǒng3": "宠",
+    "chǔ3": "楚",
+    "cuì4": "粹翠萃",
+    "cuò4": "措",
+    "cuī1": "崔",
+    "cuǐ3": "璀",
+    "càn4": "灿璨粲",
+    "cái2": "才材裁财",
+    "cáng2": "藏",
+    "cè4": "策",
+    "cén2": "岑",
+    "cì4": "次赐",
+    "cí2": "慈词辞",
+    "cóng2": "丛淙琮",
+    "cù4": "簇",
+    "cún2": "存",
+    "cān1": "参",
+    "cāng1": "仓沧苍",
+    "cāo1": "操",
+    "cōng1": "璁聪葱骢",
+    "cūn1": "村",
+    "cǎi3": "彩采",
+    "cǎo3": "草",
+    "diàn4": "殿钿",
+    "diào4": "调",
+    "dié2": "叠蝶",
+    "diān1": "巅",
+    "diāo1": "雕",
+    "diǎn3": "典点",
+    "duàn4": "锻",
+    "duó2": "夺铎",
+    "duān1": "端",
+    "duō1": "多",
+    "duǒ3": "朵",
+    "dà4": "大",
+    "dài4": "代岱戴玳黛",
+    "dàn4": "旦淡澹诞",
+    "dàng4": "荡",
+    "dào4": "焘稻道",
+    "dá2": "达",
+    "dé2": "得德",
+    "dì4": "娣帝棣缔蒂谛",
+    "dìng4": "定",
+    "dí2": "涤狄笛翟荻迪",
+    "dòng4": "动峒栋洞",
+    "dòu4": "斗豆",
+    "dù4": "度杜渡",
+    "dùn4": "盾",
+    "dú2": "读",
+    "dān1": "丹",
+    "dāng1": "当",
+    "dēng1": "灯登",
+    "dī1": "镝",
+    "dīng1": "丁玎",
+    "dōng1": "东冬",
+    "dū1": "督",
+    "dūn1": "敦",
+    "dǎn3": "胆",
+    "dǎo3": "导蹈",
+    "dǐ3": "柢砥",
+    "dǐng3": "顶鼎",
+    "dǔ3": "笃",
+    "fàn4": "梵泛范",
+    "fàng4": "放",
+    "fán2": "凡璠繁蘩",
+    "fáng2": "房",
+    "fèi4": "芾",
+    "fèn4": "奋",
+    "fèng4": "凤奉",
+    "fén2": "汾",
+    "féng2": "逢",
+    "fù4": "付复富赋阜馥",
+    "fú2": "伏孚扶拂服桴福芙黻",
+    "fā1": "发",
+    "fān1": "帆翻藩",
+    "fāng1": "坊方枋芳",
+    "fēi1": "妃扉绯菲霏飞",
+    "fēn1": "纷芬",
+    "fēng1": "丰峰枫沣烽锋风",
+    "fěi3": "斐翡",
+    "fěn3": "粉",
+    "fū1": "敷",
+    "fǎng3": "仿昉舫",
+    "fǔ3": "府抚甫辅黼",
+    "guàn4": "灌贯",
+    "guì4": "桂桧贵鳜",
+    "guó2": "国帼",
+    "guā1": "栝",
+    "guān1": "关冠官观",
+    "guāng1": "光",
+    "guī1": "圭归瑰规闺",
+    "guǎn3": "管莞馆",
+    "guǎng3": "广",
+    "guǒ3": "果",
+    "gài4": "概溉盖",
+    "gàn4": "干旰淦赣",
+    "gèn4": "亘",
+    "gèng4": "更",
+    "gé2": "格葛阁革",
+    "gòng4": "共贡",
+    "gòu4": "构",
+    "gù4": "固顾",
+    "gā1": "伽",
+    "gāi1": "垓",
+    "gān1": "甘",
+    "gāng1": "冈刚纲罡钢",
+    "gāo1": "皋膏高",
+    "gē1": "歌鸽",
+    "gēn1": "根",
+    "gēng1": "庚耕赓",
+    "gě3": "舸",
+    "gěng3": "梗耿",
+    "gōng1": "公功宫工弓恭肱躬",
+    "gǎi3": "改",
+    "gǎn3": "感敢",
+    "gǎng3": "岗",
+    "gǎo3": "杲",
+    "gǒng3": "巩拱珙",
+    "gǔ3": "古榖谷鹄鼓",
+    "huà4": "划化桦画",
+    "huàn4": "唤奂幻换浣涣焕",
+    "huá2": "华铧骅",
+    "huái2": "怀",
+    "huán2": "寰桓洹环",
+    "huáng2": "凰潢煌璜皇篁簧黄",
+    "huì4": "会卉惠慧汇绘荟蕙诲",
+    "huò4": "获霍",
+    "huó2": "活",
+    "huā1": "花",
+    "huān1": "欢",
+    "huī1": "徽恢晖辉",
+    "huō1": "豁",
+    "huǎn3": "缓",
+    "huǎng3": "晃",
+    "huǒ3": "火",
+    "hàn4": "捍汉瀚翰菡",
+    "hàng4": "沆",
+    "hào4": "昊浩灏皓颢",
+    "hán2": "函含寒晗涵",
+    "háng2": "杭珩航",
+    "háo2": "毫濠豪",
+    "hè4": "壑贺赫鹤",
+    "hé2": "合和河禾翮荷",
+    "héng2": "恒蘅衡",
+    "hòu4": "厚后",
+    "hóng2": "宏弘泓洪红虹闳鸿",
+    "hóu2": "侯",
+    "hù4": "护沪祜",
+    "hú2": "湖瑚胡葫蝴",
+    "hún2": "浑",
+    "hān1": "憨酣",
+    "hāo1": "蒿",
+    "hēng1": "亨",
+    "hōng1": "烘",
+    "hǎi3": "海",
+    "hǎn3": "罕",
+    "hǎo3": "好",
+    "hǔ3": "琥虎",
+    "jià4": "价稼",
+    "jiàn4": "健剑建渐荐见谏践鉴键",
+    "jiàng4": "匠绛",
+    "jiào4": "峤教",
+    "jiá2": "戛",
+    "jiè4": "介界",
+    "jié2": "婕捷杰洁结节颉",
+    "jiù4": "就救",
+    "jiā1": "佳加嘉家珈葭",
+    "jiān1": "兼坚尖",
+    "jiāng1": "将江疆",
+    "jiāo1": "姣娇椒蛟郊骄",
+    "jiē1": "喈接皆阶",
+    "jiě3": "解",
+    "jiǎ3": "甲",
+    "jiǎn3": "俭戬柬检简謇",
+    "jiǎng3": "奖",
+    "jiǎo3": "佼皎角",
+    "jiǒng3": "炅炯迥",
+    "jiǔ3": "久九玖",
+    "juàn4": "眷绢隽",
+    "jué2": "崛桷爵珏觉",
+    "juān1": "娟捐涓鹃",
+    "juǎn3": "卷",
+    "jì4": "冀季寄技暨洎济稷纪继绩迹际霁骥髻",
+    "jìn4": "劲晋缙近进",
+    "jìng4": "净境婧径敬竞竟镜靓靖静",
+    "jí2": "佶及吉戢极楫汲笈籍辑集",
+    "jù4": "俱具巨据炬聚",
+    "jùn4": "俊峻浚珺竣郡骏",
+    "jú2": "菊",
+    "jī1": "基姬机激玑畿积跻",
+    "jīn1": "今津矜襟金",
+    "jīng1": "京兢惊旌晶泾精经荆菁鲸",
+    "jū1": "居琚鞠驹",
+    "jūn1": "军君均钧",
+    "jǐ3": "己戟",
+    "jǐn3": "堇槿瑾谨锦",
+    "jǐng3": "井儆憬景璟警",
+    "jǔ3": "矩",
+    "kuài4": "快",
+    "kuàng4": "况旷",
+    "kuí2": "夔奎揆葵逵魁",
+    "kuò4": "廓括阔",
+    "kuān1": "宽",
+    "kuāng1": "匡",
+    "kàng4": "亢伉抗",
+    "kè4": "克客恪",
+    "kòu4": "蔻",
+    "kāi1": "开",
+    "kān1": "堪",
+    "kāng1": "康慷",
+    "kē1": "珂科轲",
+    "kēng1": "铿",
+    "kě3": "可",
+    "kěn3": "垦肯",
+    "kūn1": "坤堃焜琨锟鲲",
+    "kǎi3": "凯恺楷铠锴",
+    "kǎn3": "侃",
+    "kǎo3": "考",
+    "kǒng3": "孔",
+    "liàn4": "恋潋炼练链",
+    "liàng4": "亮量",
+    "lián2": "廉怜涟濂联莲连",
+    "liáng2": "凉梁粱良",
+    "liáo2": "寮燎缭辽",
+    "liè4": "冽列洌烈",
+    "liú2": "榴浏琉鎏骝",
+    "liǎn3": "琏",
+    "liǔ3": "柳",
+    "luán2": "峦鸾",
+    "luò4": "洛珞落骆",
+    "luó2": "罗",
+    "là4": "腊",
+    "lài4": "睐籁",
+    "làng4": "浪",
+    "lái2": "来莱",
+    "lán2": "兰岚斓澜篮蓝",
+    "láng2": "琅郎",
+    "láo2": "劳",
+    "lè4": "乐",
+    "léi2": "雷",
+    "léng2": "棱",
+    "lì4": "丽俐俪利力励历厉栎栗砺立笠荔莉",
+    "lìng4": "令",
+    "lí2": "梨漓璃离藜骊鹂黎",
+    "lín2": "临嶙林琳璘粼遴邻霖鳞麟",
+    "líng2": "伶凌泠灵玲绫羚翎聆苓菱铃陵零龄",
+    "lóng2": "泷珑茏隆龙",
+    "lóu2": "楼",
+    "lù4": "渌潞璐禄陆露鹭鹿麓",
+    "lùn4": "论",
+    "lú2": "炉芦鲈",
+    "lún2": "仑伦纶轮",
+    "lüè4": "略",
+    "lěi3": "垒磊耒蕾",
+    "lǎn3": "览",
+    "lǎng3": "朗",
+    "lǐ3": "李澧理礼里鲤",
+    "lǐn3": "凛",
+    "lǐng3": "岭领",
+    "lǒng3": "陇",
+    "lǔ3": "鲁",
+    "lǚ3": "履旅",
+    "lǜ4": "律绿",
+    "miào4": "妙",
+    "mián2": "棉眠绵",
+    "miáo2": "苗",
+    "miǎn3": "冕勉沔",
+    "miǎo3": "淼缈邈",
+    "mài4": "脉迈麦",
+    "màn4": "曼漫蔓",
+    "mào4": "懋瑁茂袤",
+    "máng2": "芒",
+    "máo2": "毛矛茅髦",
+    "mèi4": "妹媚",
+    "mèng4": "孟梦",
+    "méi2": "枚梅楣湄玫眉",
+    "mén2": "门",
+    "méng2": "朦檬盟萌蒙",
+    "mì4": "宓密泌秘蜜觅谧",
+    "mí2": "弥",
+    "mín2": "岷旻珉",
+    "míng2": "明溟茗铭鸣",
+    "mò4": "墨沫漠茉陌默",
+    "mó2": "摩模谟",
+    "móu2": "侔眸缪谋",
+    "mù4": "慕木沐牧目睦穆",
+    "měi3": "美",
+    "měng3": "勐猛",
+    "mī1": "咪",
+    "mǎ3": "玛马",
+    "mǎn3": "满",
+    "mǎo3": "卯昴",
+    "mǐ3": "米",
+    "mǐn3": "悯敏闽",
+    "niàn4": "念",
+    "nián2": "年",
+    "niáng2": "娘",
+    "niú2": "牛",
+    "niū1": "妞",
+    "niǎo3": "茑袅鸟",
+    "nuò4": "糯诺",
+    "nuǎn3": "暖",
+    "nà4": "娜纳",
+    "nài4": "耐鼐",
+    "nán2": "南楠",
+    "nè4": "讷",
+    "néng2": "能",
+    "ní2": "倪霓",
+    "níng2": "凝宁柠",
+    "nóng2": "农浓",
+    "nān1": "囡",
+    "nī1": "妮",
+    "nǎi3": "乃",
+    "nǐ3": "旎",
+    "nǔ3": "努",
+    "piān1": "翩",
+    "piāo1": "漂飘",
+    "pài4": "派",
+    "pàn4": "泮畔盼",
+    "pán2": "盘磐蟠",
+    "pèi4": "佩沛霈",
+    "péi2": "培",
+    "péng2": "朋蓬鹏",
+    "pì4": "辟",
+    "pí2": "毗",
+    "pín2": "频",
+    "píng2": "坪屏平苹萍",
+    "pò4": "珀魄",
+    "póu2": "裒",
+    "pù4": "瀑",
+    "pú2": "濮璞菩蒲",
+    "pā1": "葩",
+    "pān1": "攀",
+    "pāng1": "滂",
+    "pēng1": "怦",
+    "pī1": "丕",
+    "pīn1": "拼",
+    "pīng1": "娉",
+    "pō1": "泊",
+    "pǐn3": "品",
+    "pǔ3": "圃普朴浦溥谱",
+    "qià4": "恰洽",
+    "qiàn4": "倩茜",
+    "qiào4": "俏峭翘",
+    "qián2": "乾前潜虔黔",
+    "qiáng2": "嫱强蔷",
+    "qiáo2": "乔桥樵",
+    "qiè4": "惬",
+    "qióng2": "琼穹",
+    "qiú2": "俅球虬逑",
+    "qiān1": "仟千牵芊谦骞",
+    "qiāng1": "锵",
+    "qiāo1": "悄",
+    "qiū1": "丘楸秋",
+    "qiǎo3": "巧",
+    "quán2": "全权泉荃诠铨",
+    "què4": "确雀鹊",
+    "qì4": "器契憩",
+    "qìn4": "沁",
+    "qìng4": "庆磬箐",
+    "qí2": "圻奇岐旗棋淇琦琪祁祈祺綦锜颀骐麒齐",
+    "qín2": "勤溱琴秦芩芹",
+    "qíng2": "情擎晴檠",
+    "qù4": "趣",
+    "qú2": "渠璩蘧",
+    "qún2": "群",
+    "qī1": "期栖萋",
+    "qīn1": "亲钦",
+    "qīng1": "倾卿清轻青",
+    "qǐ3": "启绮芑起",
+    "ruì4": "瑞睿芮锐",
+    "ruí2": "蕤",
+    "ruò4": "若",
+    "ruǐ3": "蕊",
+    "ràng4": "让",
+    "rán2": "然燃",
+    "ráo2": "娆饶",
+    "rè4": "热",
+    "rèn4": "仞任韧",
+    "rén2": "仁壬",
+    "réng2": "仍",
+    "rì4": "日",
+    "róng2": "容嵘戎榕溶熔绒荣蓉融",
+    "róu2": "柔",
+    "rùn4": "润闰",
+    "rú2": "儒如孺濡茹",
+    "rěn3": "稔",
+    "rǎn3": "冉染苒",
+    "rǔ3": "汝",
+    "shuài4": "帅",
+    "shuò4": "朔烁硕铄",
+    "shuāng1": "双霜",
+    "shuǎng3": "爽",
+    "shuǐ3": "水",
+    "shàn4": "剡善汕",
+    "shàng4": "上尚",
+    "shào4": "劭绍邵",
+    "sháo2": "芍苕韶",
+    "shèn4": "慎",
+    "shèng4": "圣盛胜",
+    "shén2": "神",
+    "shéng2": "绳",
+    "shì4": "世事仕侍势士市是示誓轼适释",
+    "shí2": "十实拾时湜石识",
+    "shòu4": "受寿授绶",
+    "shù4": "庶恕戍数术树漱澍",
+    "shùn4": "瞬舜顺",
+    "shú2": "塾",
+    "shā1": "纱莎",
+    "shān1": "姗山杉珊",
+    "shāng1": "商",
+    "shēn1": "伸深申绅莘",
+    "shēng1": "升声生笙",
+    "shěng3": "省",
+    "shī1": "师施狮诗",
+    "shōu1": "收",
+    "shū1": "书叔姝抒枢殊淑疏纾舒",
+    "shǎn3": "闪",
+    "shǎng3": "赏",
+    "shǎo3": "少",
+    "shǐ3": "史始矢",
+    "shǒu3": "守首",
+    "shǔ3": "曙署蜀",
+    "suì4": "岁穗遂邃",
+    "suí2": "绥",
+    "suǒ3": "索",
+    "sà4": "萨飒",
+    "sài4": "赛",
+    "sè4": "瑟",
+    "sì4": "巳驷",
+    "sòng4": "诵颂",
+    "sù4": "夙宿愫涑溯粟素肃速",
+    "sēn1": "森",
+    "sī1": "思",
+    "sōng1": "崧嵩松淞菘",
+    "sū1": "苏",
+    "sūn1": "荪",
+    "sǎ3": "洒",
+    "sǒng3": "竦",
+    "sǔn3": "隼",
+    "tián2": "恬甜田畋",
+    "tiān1": "天添",
+    "tiě3": "铁",
+    "tiǎn3": "腆",
+    "tiǎo3": "窕",
+    "tuán2": "团",
+    "tuì4": "蜕",
+    "tuò4": "拓",
+    "tuān1": "湍",
+    "tuī1": "推",
+    "tuō1": "托",
+    "tà4": "踏",
+    "tài4": "太泰",
+    "tàn4": "探",
+    "tái2": "台",
+    "tán2": "坛檀潭覃谈",
+    "táng2": "唐堂棠瑭糖",
+    "táo2": "桃淘陶",
+    "tè4": "特",
+    "téng2": "滕腾藤",
+    "tì4": "倜悌惕逖",
+    "tí2": "提缇题",
+    "tíng2": "亭停婷庭廷霆",
+    "tòu4": "透",
+    "tóng2": "同彤桐潼瞳童",
+    "tóu2": "头",
+    "tú2": "图途",
+    "tān1": "滩",
+    "tāo1": "涛滔韬",
+    "tī1": "梯",
+    "tīng1": "厅汀",
+    "tōng1": "通",
+    "tūn1": "暾",
+    "tǎ3": "塔",
+    "tǎn3": "坦",
+    "tǐng3": "挺",
+    "tǒng3": "统",
+    "wàn4": "万",
+    "wàng4": "旺望",
+    "wá2": "娃",
+    "wáng2": "王",
+    "wèi4": "为位卫味尉慰未渭蔚霨魏",
+    "wèn4": "汶问",
+    "wéi2": "唯围圩嵬惟维",
+    "wén2": "文纹闻雯",
+    "wò4": "沃渥",
+    "wù4": "兀婺悟戊晤",
+    "wú2": "梧",
+    "wā1": "娲",
+    "wān1": "湾",
+    "wāng1": "汪",
+    "wēi1": "偎威巍微葳薇",
+    "wēn1": "温",
+    "wēng1": "翁",
+    "wěi3": "伟委娓洧炜玮纬苇",
+    "wěn3": "稳",
+    "wǎi3": "崴",
+    "wǎn3": "婉宛晚琬皖绾菀",
+    "wǎng3": "往",
+    "wǔ3": "妩武舞",
+    "xià4": "夏",
+    "xiàn4": "宪献现羡",
+    "xiàng4": "向象",
+    "xiào4": "啸孝效校笑肖",
+    "xiá2": "侠暇瑕遐霞",
+    "xián2": "咸娴弦衔贤闲",
+    "xiáng2": "庠祥翔详",
+    "xiè4": "榭燮獬谢",
+    "xié2": "偕勰协携谐",
+    "xióng2": "熊雄",
+    "xiù4": "岫琇秀绣",
+    "xiān1": "仙先暹纤鲜",
+    "xiāng1": "乡湘相襄香骧",
+    "xiāo1": "宵潇箫萧逍霄骁",
+    "xiū1": "休修庥",
+    "xiǎn3": "显",
+    "xiǎng3": "享响想",
+    "xiǎo3": "小晓筱",
+    "xuàn4": "炫绚铉",
+    "xuán2": "旋漩玄璇",
+    "xué2": "学",
+    "xuān1": "宣暄煊瑄萱轩",
+    "xuě3": "雪",
+    "xuǎn3": "烜选",
+    "xì4": "系细",
+    "xìn4": "信",
+    "xìng4": "幸杏",
+    "xí2": "习席",
+    "xíng2": "行",
+    "xù4": "勖序旭煦絮绪续",
+    "xùn4": "巽汛训讯迅逊",
+    "xú2": "徐",
+    "xún2": "寻峋巡循恂旬洵浔询",
+    "xī1": "僖兮夕奚希息悉惜昔晞晰曦樨汐淅溪熙熹犀皙稀羲翕西锡",
+    "xīn1": "心忻新昕欣歆炘薪鑫馨",
+    "xīng1": "兴惺星",
+    "xū1": "胥须",
+    "xūn1": "勋埙熏薰",
+    "xǐ3": "喜洗玺禧铣",
+    "xǐng3": "醒",
+    "xǔ3": "栩许",
+    "yuàn4": "媛愿瑗苑",
+    "yuán2": "元原员园圆垣塬援沅源爰缘",
+    "yuè4": "岳悦月樾玥粤越跃阅",
+    "yuān1": "渊鸢鸳",
+    "yuē1": "约",
+    "yuǎn3": "远",
+    "yà4": "亚娅",
+    "yàn4": "堰宴彦晏滟焰焱燕砚艳雁",
+    "yàng4": "样漾",
+    "yào4": "曜耀钥",
+    "yá2": "崖涯芽",
+    "yán2": "严妍岩延沿炎研言颜",
+    "yáng2": "扬旸杨洋羊阳",
+    "yáo2": "姚尧摇瑶繇遥",
+    "yè4": "业叶夜晔烨邺",
+    "yì4": "义亦亿佾奕屹异弈弋忆怿意懿挹易毅溢熠益绎羿翊翌翼肄艺薏议译诣谊轶逸邑镒",
+    "yìn4": "印胤",
+    "yìng4": "映",
+    "yí2": "仪宜嶷彝怡沂移诒贻颐",
+    "yín2": "吟垠寅银",
+    "yíng2": "楹滢潆瀛盈荧莹萤萦赢迎",
+    "yòu4": "佑侑又右宥幼柚",
+    "yóu2": "尤游猷由",
+    "yù4": "喻域堉寓峪彧御愈昱毓浴煜燠玉聿育裕誉谕豫遇郁钰预驭",
+    "yùn4": "蕴运韫韵",
+    "yú2": "于余俞妤娱嵎愉榆渔渝瑜禺萸虞逾隅鱼",
+    "yún2": "云匀昀筠耘芸鋆",
+    "yān1": "嫣烟",
+    "yāng1": "央泱秧鸯",
+    "yāo1": "邀",
+    "yě3": "也冶野",
+    "yī1": "一伊依医壹揖漪祎衣",
+    "yīn1": "因殷茵荫音",
+    "yīng1": "应樱瑛璎缨膺英莺鹰",
+    "yōng1": "墉邕镛雍",
+    "yōu1": "优幽悠攸",
+    "yǎ3": "雅",
+    "yǎn3": "俨琰眼衍",
+    "yǎng3": "仰养",
+    "yǎo3": "窈",
+    "yǐ3": "乙以倚旖苡",
+    "yǐn3": "引",
+    "yǐng3": "影郢颍颖",
+    "yǒng3": "勇咏永涌甬",
+    "yǒu3": "卣友有酉",
+    "yǔ3": "与予宇屿庾禹羽语雨",
+    "yǔn3": "允",
+    "zhuàn4": "撰篆",
+    "zhuàng4": "壮",
+    "zhuì4": "缀",
+    "zhuó2": "卓濯灼茁",
+    "zhuān1": "专",
+    "zhuāng1": "妆庄",
+    "zhuī1": "追",
+    "zhuō1": "倬",
+    "zhàn4": "占战湛绽",
+    "zhào4": "兆召照肇诏",
+    "zhá2": "札",
+    "zhái2": "宅",
+    "zhè4": "浙",
+    "zhèn4": "圳振赈镇",
+    "zhèng4": "正证诤郑",
+    "zhé2": "哲蛰",
+    "zhì4": "峙帜志挚智治炙秩稚至致质陟",
+    "zhí2": "直职",
+    "zhòng4": "仲",
+    "zhòu4": "宙昼骤",
+    "zhù4": "伫助柱祝筑翥铸",
+    "zhú2": "烛竹竺",
+    "zhāi1": "摘斋",
+    "zhān1": "旃沾瞻詹",
+    "zhāng1": "彰樟漳璋章",
+    "zhāo1": "招昭钊",
+    "zhēn1": "桢榛珍甄真祯箴臻蓁贞",
+    "zhēng1": "争峥征徵筝蒸铮",
+    "zhěn3": "缜",
+    "zhěng3": "拯整",
+    "zhī1": "支枝栀知祗芝",
+    "zhōng1": "中忠衷钟锺",
+    "zhōu1": "周州洲舟",
+    "zhū1": "朱株洙珠",
+    "zhūn1": "谆",
+    "zhǎn3": "展崭盏",
+    "zhǎng3": "掌长",
+    "zhǐ3": "指旨沚祉芷",
+    "zhǔ3": "渚瞩",
+    "zhǔn3": "准",
+    "zuò4": "作祚",
+    "zuó2": "琢",
+    "zuān1": "钻",
+    "zuǎn3": "纂",
+    "zuǒ3": "佐左",
+    "zàn4": "瓒赞",
+    "zào4": "造",
+    "zèng4": "赠",
+    "zé2": "则择泽赜",
+    "zì4": "字自",
+    "zòng4": "纵",
+    "zòu4": "奏",
+    "zú2": "族足",
+    "zān1": "簪",
+    "zāng1": "臧",
+    "zēng1": "增",
+    "zī1": "兹咨姿孜孳滋资",
+    "zōng1": "宗综",
+    "zūn1": "尊樽遵",
+    "zǎo3": "早藻",
+    "zǐ3": "梓紫",
+    "zǒng3": "总",
+    "zǔ3": "祖",
+    "zǔn3": "撙",
+    "ài4": "嫒爱艾",
+    "àn4": "岸",
+    "àng4": "盎",
+    "ào4": "傲奥",
+    "áng2": "昂",
+    "áo2": "翱遨鳌",
+    "è4": "萼",
+    "é2": "娥峨",
+    "ér2": "儿",
+    "ā1": "阿",
+    "ān1": "安庵桉谙",
+    "ē1": "婀",
+    "ēn1": "恩",
+    "ōu1": "欧瓯讴鸥",
+    "ǎi3": "蔼霭"
+  },
   "groups": [
     {
       "gender": "masculine",

@@ -33,6 +33,30 @@ describe('日常搭配索引', () => {
     expect(buildNamePairIndex(text.trim().split('\n').reverse().join('\n'), allowed)).toEqual(result);
   });
 
+  it('轻微的组内偏差只作排序提示，低于样本下限的字不推断', () => {
+    const input = '王清宁,男\n'.repeat(50) + '王扬宁,男\n'.repeat(442) + '王思宁,女\n'.repeat(8)
+      + '陈清宁,男\n'.repeat(30) + '陈扬宁,男\n'.repeat(469) + '陈思宁,女\n';
+    const { bySurname } = buildNamePairIndex(input, new Set('清宁扬思'));
+    expect(bySurname['王'].first).toEqual({ more: '', less: '', hintMore: '清' });
+    expect(bySurname['陈'].first).toEqual({ more: '', less: '', hintLess: '清' });
+    expect(bySurname['王'].last).toEqual({ more: '', less: '' });
+  });
+
+  it('排序分档细分同姓偏差，稀疏样本限制幅度，连读判断仍用较高门槛', () => {
+    const input = '欧阳思宁,男\n'.repeat(9) + '欧阳禾宁,女\n'.repeat(4) + '欧阳清宁,女\n'.repeat(487)
+      + '陈松宁,男\n'.repeat(500) + '林欢宁,女\n'.repeat(500);
+    const allowed = new Set('思禾宁');
+    const { rankedSurnames } = buildNamePairIndex(input, allowed);
+    const { first, last } = rankedSurnames['欧阳'];
+    expect(first.levels).toEqual({ 2: '思' });
+    expect(first.more).toBe('');
+    expect(first.slightMore).toBeUndefined();
+    expect(last.levels).toEqual({});
+    expect(rankedSurnames['阳']).toBeUndefined();
+    expect(buildNamePairIndex(input.trim().split('\n').reverse().join('\n'), allowed).rankedSurnames)
+      .toEqual(rankedSurnames);
+  });
+
   it('在预期样本足够时保留零观察信号，尾字单独统计', () => {
     const input = '高清远,男\n'.repeat(500) + '陈兴平,男\n'.repeat(499) + '陈兴扬,男\n';
     const { bySurname } = buildNamePairIndex(input, new Set('清远兴平扬'));
@@ -59,14 +83,16 @@ describe('日常搭配索引', () => {
       item('远', 'yuan', 3), item('源', 'yuan', 2), item('吕', 'lǚ', 3), item('鲁', 'lǔ', 3),
       item('丝', 'sī', 1, false), item('甲', '', 1), item('乙', '', 1),
     ];
-    expect(soundClasses(input)).toEqual(['思斯']);
-    expect(soundClasses(input.reverse())).toEqual(['思斯']);
+    const expected = { sī1: '思斯', sì4: '四', yuan3: '远', yuan2: '源', lǚ3: '吕', lǔ3: '鲁' };
+    expect(soundClasses(input)).toEqual(expected);
+    expect(soundClasses(input.reverse())).toEqual(expected);
   });
 
   it('按跨姓使用范围分组后，不将大姓拥有更多孤例当成偏好', () => {
     const text = '王清扬,男\n'.repeat(500) + '王思远,男\n'.repeat(500) + '陈思远,男\n'.repeat(500);
     const result = buildNamePairIndex(text, new Set('清扬思远'));
     expect(result.bySurname).toEqual({});
+    expect(result.rankedSurnames).toEqual({});
   });
 
   it('发布的每个搭配仅出现一次，两个字都在当前启用字库内', () => {
@@ -74,6 +100,9 @@ describe('日常搭配索引', () => {
     const library = read('../public/data/characters/recommended-v2.json');
     const allowed = new Set(library.filter(({ naming }) => naming.suitable).map(({ char }) => char));
     const index = read('../src/core/recommendation/name-pairs.json');
+    const surnames = read('../src/core/recommendation/surname-usage.json');
+    expect(surnames.sourceSha256).toBe(index.sourceSha256);
+    expect(Object.keys(surnames.bySurname).length).toBeGreaterThan(0);
     const pairs = new Set();
     expect(index.sourceSha256).toBe(SOURCE.corpusSha256);
     expect(index.sampleSize).toBe(1_144_226);
@@ -87,10 +116,15 @@ describe('日常搭配索引', () => {
         partners.add(char);
       }
     }
-    for (const slot of Object.values(index.bySurname).flatMap(({ first, last }) => [first, last])) {
+    for (const { levels, ...slot } of Object.values(surnames.bySurname).flatMap(({ first, last }) => [first, last])) {
       const chars = [...Object.values(slot).join('')];
       if (new Set(chars).size !== chars.length || chars.some((char) => !allowed.has(char))) {
         throw new Error('姓氏偏好存在重复或未准入用字');
+      }
+      expect(Object.keys(levels).every((key) => /^-?[1-6]$/.test(key))).toBe(true);
+      const ranked = [...Object.values(levels).join('')];
+      if (new Set(ranked).size !== ranked.length || ranked.some((char) => !allowed.has(char))) {
+        throw new Error('排序分档存在重复或未准入用字');
       }
     }
     for (const group of index.groups) {

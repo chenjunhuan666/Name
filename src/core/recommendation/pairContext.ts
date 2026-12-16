@@ -29,6 +29,9 @@ interface SlotUsage {
   less: string;
   slightMore?: string;
   slightLess?: string;
+  hintMore?: string;
+  hintLess?: string;
+  levels?: Record<string, string>;
 }
 type Family = Record<Position, SlotUsage>;
 const weights = { first: 1.25, last: 0.75 };
@@ -154,6 +157,33 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
     return support + orientation;
   }
 
+  // Compare two starts by their other endings, or two endings by their
+  // other starts. Neither proposed name nor a swap can support the match.
+  function partnerSimilarity(
+    pos: Position, left: string, right: string, leftPartner: string, rightPartner: string,
+  ) {
+    const table = pos === 'first' ? starts : ends;
+    const others = pos === 'first' ? ends : starts;
+    const a = table.get(left);
+    const b = table.get(right);
+    if (!a || !b || a === b) return 0;
+    const skipA = others.get(leftPartner);
+    const skipB = others.get(rightPartner);
+    const [small, large] = a.neighbors.size <= b.neighbors.size ? [a, b] : [b, a];
+    let shared = 0;
+    for (const [partner, edge] of small.neighbors) {
+      if (partner === skipA || partner === skipB) continue;
+      const match = large.neighbors.get(partner);
+      if (match) shared += Math.min(edge.weight, match.weight);
+    }
+    if (!shared) return 0;
+    // Weighted Dice with five units of neutral evidence on either side.
+    const excluded = (slot?: Slot) => slot
+      ? (a.neighbors.get(slot)?.weight ?? 0) + (b.neighbors.get(slot)?.weight ?? 0) : 0;
+    const total = a.weight + b.weight - excluded(skipA) - (skipB === skipA ? 0 : excluded(skipB));
+    return 2 * shared / (total + 10);
+  }
+
   // Two characters can be alternatives for the same slot, e.g. both
   // mostly end names after the same set of starts. This differs from
   // affinity, which looks for evidence that one naturally follows the other.
@@ -182,7 +212,19 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
   }
 
   function surnameContext(families: Record<string, Family>) {
-    const cache = new WeakMap<Family, Map<Slot, number>>();
+    const partnerSums = new WeakMap<Family, Map<Slot, number>>();
+    const grades = new WeakMap<SlotUsage, Map<string, number>>();
+
+    function levelsOf(usage: SlotUsage) {
+      const cached = grades.get(usage);
+      if (cached) return cached;
+      const values = new Map<string, number>();
+      for (const [level, chars] of Object.entries(usage.levels ?? {})) {
+        for (const char of chars) values.set(char, Number(level) / 6);
+      }
+      grades.set(usage, values);
+      return values;
+    }
 
     function direct(surname: string, char: string, pos: Position = 'first') {
       const usage = families[surname]?.[pos];
@@ -194,19 +236,24 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
       return 0;
     }
 
-    // If a start has little direct evidence, its usual endings can still
-    // say something about fit with this surname, and vice versa. Use a
-    // single hop, shrink sparse neighborhoods and cap at 1/9 of a strong
-    // observation. Only direct evidence may influence phrase detection.
-    function score(surname: string, char: string, pos: Position) {
+    // Coarse snapshots are still used by the offline comparison.
+    function rankingValue(surname: string, char: string, pos: Position) {
+      const value = direct(surname, char, pos);
+      if (value || !char) return value;
+      const usage = families[surname][pos];
+      if (usage.hintMore?.includes(char)) return 1 / 6;
+      if (usage.hintLess?.includes(char)) return -1 / 6;
+      return 0;
+    }
+
+    const coarseScores = new WeakMap<Family, Map<Slot, number>>();
+    function coarseScore(surname: string, char: string, pos: Position, slot?: Slot) {
+      if (!slot) return rankingValue(surname, char, pos) * weights[pos];
       const family = families[surname];
-      if (!family?.[pos]) return 0;
-      const slot = (pos === 'first' ? starts : ends).get(char);
-      if (!slot) return direct(surname, char, pos) * weights[pos];
-      const row = cache.get(family) ?? new Map<Slot, number>();
+      const row = coarseScores.get(family) ?? new Map<Slot, number>();
       const known = row.get(slot);
       if (known !== undefined) return known;
-      const value = direct(surname, char, pos);
+      const value = rankingValue(surname, char, pos);
       const opposite = pos === 'first' ? 'last' : 'first';
       let total = 0;
       for (const neighbor of slot.neighbors.keys()) {
@@ -215,11 +262,53 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
       const estimate = Math.round(12 * total / (slot.neighbors.size + 25));
       const weighted = (value + Math.max(-4, Math.min(4, estimate)) / 36) * weights[pos];
       row.set(slot, weighted);
-      cache.set(family, row);
+      coarseScores.set(family, row);
       return weighted;
     }
-    return { direct, score };
+
+    // Cache a single weighted sum per surname and slot. Subtract the
+    // proposed partner before averaging so A+B cannot reinforce itself.
+    function score(surname: string, char: string, pos: Position, exclude?: string) {
+      const family = families[surname];
+      if (!family?.[pos]) return 0;
+      const slot = (pos === 'first' ? starts : ends).get(char);
+      if (!family[pos].levels) return coarseScore(surname, char, pos, slot);
+      const value = levelsOf(family[pos]).get(char) ?? 0;
+      if (!slot) return value * weights[pos];
+
+      const others = levelsOf(family[pos === 'first' ? 'last' : 'first']);
+      const row = partnerSums.get(family) ?? new Map<Slot, number>();
+      let sum = row.get(slot);
+      if (sum === undefined) {
+        sum = 0;
+        for (const [other, edge] of slot.neighbors) {
+          sum += edge.weight * (others.get(other.char) ?? 0);
+        }
+        row.set(slot, sum);
+        partnerSums.set(family, row);
+      }
+      const partner = exclude && (pos === 'first' ? ends : starts).get(exclude);
+      const self = partner ? slot.neighbors.get(partner)?.weight ?? 0 : 0;
+      const remaining = sum - (partner ? self * (others.get(partner.char) ?? 0) : 0);
+      const estimate = remaining / (slot.weight - self + 12);
+      return weights[pos] * (value + Math.max(-1 / 6, Math.min(1 / 6, estimate)));
+    }
+
+    // Only give the surname more influence once the complete, ordered
+    // pairing has twice the minimum coverage. The two slots keep their
+    // 5:3 balance. Reuse the same positive terms when suppressing echoes.
+    function fit(surname: string, first: string, last: string) {
+      const start = score(surname, first, 'first', last);
+      const end = score(surname, last, 'last', first);
+      const established = (evidence(first, last)?.surnames ?? 0) >= 2 * minSamples;
+      const scale = established ? 1.6 : 1;
+      return {
+        total: scale * (start + end),
+        bonus: scale * (Math.max(0, start) + Math.max(0, end)),
+      };
+    }
+    return { direct, score, fit };
   }
 
-  return { entries, evidence, expression, affinity, position, tendency, substitutes, surnameContext };
+  return { entries, evidence, expression, affinity, position, tendency, substitutes, partnerSimilarity, surnameContext };
 }

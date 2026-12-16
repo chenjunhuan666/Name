@@ -220,7 +220,9 @@ SOFTWARE.
 
 脚本按 56 个固定复姓优先、其余单姓一字的口径拆分 1,144,226 个全名，得到 2,238 种名字用字。项目只对原审计中唯一规则为 `neutral.score.below-approve-threshold` 的候选补充 20 分语料证据，并要求至少观察到 5 次、总分至少 70；语义、读音、同音风险和用户明确拒绝均不可被该来源覆盖。最终 204 字通过受控导入，每条运行时记录带来源 commit。该语料库自身说明仍含少量 bad case，因此“出现”仅表示观察到姓名使用，不是对任何具体全名的适名背书。
 
-日常搭配索引 `src/core/recommendation/name-pairs.json` 由本项目通过 `scripts/build-name-pair-index.mjs` 修改、汇总上述固定版本的现代姓名语料生成。双字名只收录启用字库内出现至少五次的非叠字搭配，按搭配强度与性别倾向分组，记录每个搭配对应的不同姓氏数量，另统计各字常见搭配的跨姓使用范围。同音字分组取自本项目启用字库的普通话标音。姓氏样本至少 500 条时，按名字跨姓使用范围分组估计首字和尾字的期望次数，与实际次数对照。语境统计还使用了其中 965,530 条双字名的字位及搭配计数。索引不包含原始全名或逐条性别记录。原始项目为 wainshine/Chinese-Names-Corpus，许可全文见 `licenses/Apache-2.0.txt`。
+日常搭配索引 `src/core/recommendation/name-pairs.json` 与姓氏用字统计 `src/core/recommendation/surname-usage.json` 由本项目通过 `scripts/build-name-pair-index.mjs` 修改、汇总上述固定版本的现代姓名语料生成。双字名只收录启用字库内出现至少五次的非叠字搭配，按搭配强度与性别倾向分组，记录每个搭配对应的不同姓氏数量，另统计各字常见搭配的跨姓使用范围。同音字分组取自本项目启用字库的普通话标音。姓氏样本至少 500 条时，按名字跨姓使用范围分组估计首字和尾字的期望次数，与实际次数对照。语境统计还使用了其中 965,530 条双字名的字位及搭配计数。索引不包含原始全名或逐条性别记录。原始项目为 wainshine/Chinese-Names-Corpus，许可全文见 `licenses/Apache-2.0.txt`。
+
+年代倾向索引 `src/core/recommendation/era-profile.json` 由本项目从上述有序搭配和以下公开统计字段计算。全国数据来自公安部户政管理研究中心的[2020 年全国姓名报告（表 4 至 7 转录）](https://www.cemingzi.com/article/view/162.html)与[2021 年全国姓名报告（表 1 至 3 转录）](https://www.cemingzi.com/article/view/163.html)，可对照[湖南省公安厅转载的报告](https://gat.hunan.gov.cn/gat/jwgk/jwzx/gabyw/202201/t20220126_22471460.html)。2025 年两地的新生儿常用字统计分别由[晋江新闻网](https://www.ijjnews.com/zygl/rdxw/2026-02-03/474073.shtml)和[四川在线](https://sichuan.scol.com.cn/xwtg/202601/83193168.html)报道，所列双字名示例仅用于对照检查。统计字段的来源与校验值见 `scripts/lib/name-era-reports.mjs`。不分发原网页、图表、榜单或逐人登记信息。发布的首尾用字倾向为项目自行估计，不代表发布机构的推荐意见。
 
 ### Mozilla Common Voice 中文句子
 

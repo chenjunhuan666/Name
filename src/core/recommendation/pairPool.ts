@@ -7,12 +7,15 @@ import { assessSemanticPair } from '../naming/semanticPair';
 import type { GenerateNamesOptions } from '../naming/nameGenerator';
 import type { NamingCharacter } from '../../types';
 import { everydayStyle, strokePenalty } from './everydayStyle';
+import { eraPenalty } from './eraContext';
 import { spokenPosition } from './dialogueContext';
 import { favoriteAffinity, type FavoritePreference } from './favoritePreference';
 import { readLanguage } from './languageContext';
 import { nameUsagePriority, reversesPhrase } from './nameUsage';
 import { assessNameContext } from './nameContext';
-import { minimumPairSamples, pairContext, pairUsage, positionPreference, surnameScore } from './pairCatalog';
+import { pairContext, pairUsage, positionPreference } from './pairCatalog';
+import { pairFit } from './pairFit';
+import { surnameFit, surnameScore } from './surnameUsage';
 
 // The strongest collocation alone cannot cancel a usage warning.
 const AMBIGUOUS_PHRASE_PENALTY = 7.5;
@@ -65,6 +68,7 @@ export function createPairPool({
   const preferred = preference?.genderExpression ?? 'neutral';
   const classicIndex = preference?.classicPreference && preference.classicPreference !== 'none'
     ? createClassicPhraseIndex(classicWorks) : undefined;
+  const useEra = !classicIndex && !preference?.styles.includes('古典');
 
   function describe(item: NamingCharacter) {
     const elements = Array.isArray(item.element) ? item.element : [item.element];
@@ -72,7 +76,6 @@ export function createPairPool({
     const sound = splitPinyin(item.pinyin);
     const base = everydayStyle(item) - (surnamePinyin.has(sound.plain) ? 6 : 0);
     const position = positionPreference(item.char);
-    const connection = surnameScore(surname, item.char, 'first');
     // The existing phonetic score checks adjacent syllables. Also compare the
     // surname's final syllable with the end of the given name, once per character.
     const repetition = Number(Boolean(sound.initial) && sound.initial === endingSound?.initial)
@@ -83,10 +86,9 @@ export function createPairPool({
       firstAffinity: reference ? favoriteAffinity(reference, 'first', item) : 0,
       lastAffinity: reference ? favoriteAffinity(reference, 'last', item) : 0,
       first: base + pairContext.position(item.char, 'first') + position / 2
-        + connection - strokePenalty(surnameEnd?.strokes, item.strokes)
+        - strokePenalty(surnameEnd?.strokes, item.strokes)
         - (item.meaning.includes('姓氏') ? 2 : 0),
-      last: base + pairContext.position(item.char, 'last') - position / 2 - repetition
-        + surnameScore(surname, item.char, 'last'),
+      last: base + pairContext.position(item.char, 'last') - position / 2 - repetition,
     };
   }
 
@@ -100,41 +102,24 @@ export function createPairPool({
   }
 
   const candidates: CandidatePair[] = [];
-  function usageFit(first: string, last: string, knownStrength?: number) {
-    const pair = pairContext.evidence(first, last);
-    if (pair) {
-      const match = preferred === 'neutral' || preferred === pair.gender;
-      // Free combinations also consult the observed pairing, but leave
-      // room for names whose support comes from similar partners alone.
-      const strength = knownStrength ?? (pair.strength ?? 0) * 0.4;
-      if (!match) return strength + (pair.gender === 'neutral' ? 0 : -10);
-      if (preferred === 'neutral' || pair.surnames >= 2 * minimumPairSamples) return strength + 2;
-      // At the inclusion threshold, a handful of labels can earn the full
-      // match bonus. Check other partners before granting it. This adjustment
-      // fades as direct evidence grows and cannot turn a bonus into a veto.
-      const left = pairContext.tendency(first, 'first', preferred, last);
-      const right = pairContext.tendency(last, 'last', preferred, first);
-      const uncertainty = 2 - pair.surnames / minimumPairSamples;
-      return strength + 2 * (1 + uncertainty * Math.min(0, left, right));
-    }
-    // For a previously unseen pair, use the two positions independently.
-    const left = pairContext.tendency(first, 'first', preferred);
-    const right = pairContext.tendency(last, 'last', preferred);
-    return left + right + 3 * Math.min(0, left, right);
-  }
-
   function add(first: NamingCharacter, last: NamingCharacter, knownStrength?: number) {
     if (first.char === last.char) return;
     const given = first.char + last.char;
     if (classicIndex && !classicIndex.has(given)) return;
+    const evidence = pairFit(first.char, last.char, preferred, required.length, knownStrength);
+    if (evidence === undefined) return;
     const a = featuresOf(first);
     const b = featuresOf(last);
-    const evidence = usageFit(first.char, last.char, knownStrength);
     const affinity = reference?.names.has(given) ? -4 : a.firstAffinity + b.lastAffinity;
-    // Include every bonus. The slower context and rhythm checks only deduct.
-    const upperBound = PHONETIC_SCORE.base / 2 + Math.max(a.level, b.level) + evidence
+    // Apply the fixed costs before sorting. This keeps candidates with a
+    // costly reading out of the expensive context and repetition checks.
+    const rhythm = assessPhonetics([...surnameSounds, first, last]);
+    const upperBound = rhythm.score / 2 + Math.max(a.level, b.level) + evidence
+      + surnameFit(surname, first.char, last.char).total
       + a.first + b.last - strokePenalty(first.strokes, last.strokes)
-      - tieBreak(surname + given) + affinity;
+      - tieBreak(surname + given) + affinity
+      - (useEra ? eraPenalty(first.char, last.char, required) : 0)
+      - (usagePenalty?.(given) ?? 0);
     candidates.push({ first, last, upperBound, order: candidates.length });
   }
 
@@ -143,7 +128,7 @@ export function createPairPool({
     // The final pair uses the higher of its two element levels. Applying
     // that preference to each shortlist would discard suitable partners
     // before seeing the other character, especially across elements.
-    return value[slot]
+    return value[slot] + surnameScore(surname, item.char, slot)
       + pairContext.tendency(item.char, slot, preferred) - spokenPosition(item.char, slot) * 0.35;
   }
 
@@ -159,9 +144,7 @@ export function createPairPool({
     const semantic = assessSemanticPair(first, last);
     if (!passesPairFilter(first, last, semantic, preference)) return undefined;
     const context = assessNameContext(surname, first, last, surnameChar, reading);
-    const rhythm = assessPhonetics([...surnameSounds, first, last]);
-    return upperBound - (PHONETIC_SCORE.base - rhythm.score) / 2 - context.penalty
-      - (usagePenalty?.(given) ?? 0)
+    return upperBound - context.penalty
       - (usage === 'lower' ? AMBIGUOUS_PHRASE_PENALTY : 0)
       - (semantic.overlyPopular || semantic.overlyWebNovel ? 5 : 0);
   }

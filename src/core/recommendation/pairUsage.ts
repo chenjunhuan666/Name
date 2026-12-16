@@ -5,16 +5,7 @@ interface Spelling {
 
 // Count surnames, not people. Build from the entire eligible catalogue so
 // that changing a filter (especially gender) cannot hide a competing sound.
-export function createPairUsage(entries: Iterable<[string, number]>, soundClasses: string[]) {
-  const representative = new Map<string, string>();
-  for (const row of soundClasses) {
-    const [first] = row;
-    for (const char of row) representative.set(char, first);
-  }
-  function sound(given: string) {
-    return Array.from(given, (char) => representative.get(char) ?? char).join('');
-  }
-
+export function createPairUsage(entries: Iterable<[string, number]>, sound: (given: string) => string) {
   const coverage = new Map(entries);
   const readings = new Map<string, Spelling[]>();
   for (const [given, surnames] of coverage) {

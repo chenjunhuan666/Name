@@ -27,7 +27,7 @@ export function NamesPage() {
   const {
     isLoading, loadError, classicLoadWarning,
     characterCount, filteredCharacters, visibleCharacters,
-    source, generatedNames, visibleNames, everydayOrder, bothSpecified,
+    source, generatedNames, visibleNames, everydayOrder, bothSpecified, showGenderHint,
   } = useNameRecommendations();
   const favoriteIds = useMemo(() => new Set(state.favorites.map(({ name }) => name.id)), [state.favorites]);
 
@@ -107,6 +107,12 @@ export function NamesPage() {
             </select>
           </label>
         </div>
+
+        {showGenderHint && state.surname && !isLoading && !loadError && (
+          <p className="libraryMessage">
+            指定一个字时，会避开样本中明显偏向另一性别的双字名。想看更多搭配，可将性别切换到“全部”。
+          </p>
+        )}
 
         {favoritePreference && source === 'everyday' && visibleNames.length > 0 && (
           <p className="favoriteReference" role="status">
@@ -302,7 +308,7 @@ export function NamesPage() {
           <p className="eyebrow">评分说明</p>
           <h2>综合分不是吉凶分</h2>
           <p>
-            推荐时会对照姓名、书面语和日常对话里的用字习惯，留意连姓后是否像常用说法、是否容易听错。指定两个字后，符合其他条件的搭配仍可查看。切换到“综合评分”可按下列权重比较同一批名字。
+            推荐时会参考不同年代的用字搭配，也会对照书面语和日常对话，留意连姓后是否容易听成普通词语。日常搭配会适当错开意象相近的名字。年代倾向和相似程度不计入综合分。指定两个字后，符合其他条件的搭配仍可查看。
           </p>
           <ul>
             {NAMING_SCORE_DIMENSIONS.map((dimension) => (

@@ -52,6 +52,23 @@ describe('有序搭配的邻近关系', () => {
     expect(context.tendency('甲', 'last', 'feminine')).toBe(0);
   });
 
+  it('比较同位置的搭档时扣除两组原名与交换组合，兼顾权重及小样本', () => {
+    const sample = (direct: number) => createPairContext([{
+      gender: 'neutral', rows: [['甲', '辰巳午未'], ['乙', '辰巳午申']],
+      coverage: [direct, direct, 5, 5, direct, direct, 20, 5].join(','),
+    }], 5);
+    const { partnerSimilarity } = sample(5);
+    // 午 is shared with weights 1 and 2. 未 and 申 each have weight 1.
+    const value = partnerSimilarity('first', '甲', '乙', '辰', '巳');
+    expect(value).toBeCloseTo(2 / 15);
+    expect(partnerSimilarity('first', '乙', '甲', '巳', '辰')).toBeCloseTo(value);
+    expect(sample(500).partnerSimilarity('first', '甲', '乙', '辰', '巳')).toBeCloseTo(value);
+    expect(partnerSimilarity('first', '甲', '乙', '辰', '辰')).toBeCloseTo(4 / 17);
+    expect(partnerSimilarity('last', '辰', '巳', '甲', '乙')).toBe(0);
+    expect(partnerSimilarity('last', '辰', '巳', '丙', '丁')).toBeCloseTo(4 / 14);
+    expect(partnerSimilarity('first', '甲', '陌', '辰', '巳')).toBe(0);
+  });
+
   it('识别两个字常占同一位置的情况，扣除自身搭配并区分方向', () => {
     const alternatives: [string, string][] = [...'甲乙丙丁戊己庚辛壬癸'].map((ch) => [ch, '春秋']);
     const context = build(alternatives);
@@ -63,6 +80,71 @@ describe('有序搭配的邻近关系', () => {
     const directed = build([...alternatives, ['春', '子丑寅卯辰巳午未申酉戌亥']]);
     expect(directed.substitutes('春', '秋')).toBe(0);
     expect(directed.substitutes('秋', '春')).toBeGreaterThan(0);
+  });
+
+  it('微弱的同姓用字提示只影响本字排序，不传给搭档或连读判断', () => {
+    const first = { more: '', less: '', hintMore: '甲陌', hintLess: '乙', slightMore: '丙' };
+    const { direct, score } = build().surnameContext({ 欧阳: { first, last: { more: '', less: '' } } });
+    expect(direct('欧阳', '甲')).toBe(0);
+    expect(direct('欧阳', '乙')).toBe(0);
+    expect(score('欧阳', '甲', 'first')).toBeGreaterThan(0);
+    expect(score('欧阳', '甲', 'first')).toBeLessThan(score('欧阳', '丙', 'first'));
+    expect(score('欧阳', '乙', 'first')).toBeLessThan(0);
+    expect(score('欧阳', '陌', 'first')).toBe(score('欧阳', '甲', 'first'));
+    expect(score('欧阳', '午', 'last')).toBe(0);
+    expect(score('欧阳', '甲', 'last')).toBe(0);
+    expect(score('阳', '甲', 'first')).toBe(0);
+  });
+
+  it('按搭档的跨姓范围加权，去掉当前组合后不重复计算另一字的偏好', () => {
+    const usage = {
+      欧阳: {
+        first: { more: '', less: '', levels: { 1: '甲' } },
+        last: { more: '', less: '', levels: { 2: '辰', '-2': '巳' } },
+      },
+    };
+    function sample(count: number) {
+      return createPairContext([{
+        gender: 'neutral', rows: [['甲', '辰巳']], coverage: count + ',5',
+      }], 5).surnameContext(usage);
+    }
+    const { direct, score } = sample(20);
+    expect(direct('欧阳', '甲')).toBe(0);
+    expect(direct('欧阳', '辰', 'last')).toBe(0);
+    const prior = score('欧阳', '甲', 'first');
+    const withoutChen = score('欧阳', '甲', 'first', '辰');
+    const withoutSi = score('欧阳', '甲', 'first', '巳');
+    expect(prior).toBeGreaterThan(sample(5).score('欧阳', '甲', 'first'));
+    expect(withoutChen).toBeLessThan(prior);
+    expect(withoutSi).toBeGreaterThan(prior);
+    expect(withoutChen).toBeCloseTo(sample(500).score('欧阳', '甲', 'first', '辰'));
+    expect(score('欧阳', '辰', 'last', '甲')).toBeCloseTo(0.75 / 3);
+    expect(score('欧阳', '甲', 'first', '陌')).toBe(prior);
+    expect(score('阳', '甲', 'first', '巳')).toBe(0);
+  });
+
+  it('孤立的搭配不能互相加分，未知字位中性，搭档支持最多增加一档', () => {
+    const first = { more: '', less: '', levels: {} };
+    const last = { more: '', less: '', levels: { 6: '辰' } };
+    const { score } = createPairContext([{
+      gender: 'neutral', rows: [['甲', '辰']], coverage: '500',
+    }], 5).surnameContext({ 王: { first, last } });
+    expect(score('王', '甲', 'first')).toBeCloseTo(1.25 / 6);
+    expect(score('王', '甲', 'first', '辰')).toBe(0);
+    expect(score('王', '辰', 'first', '甲')).toBe(0);
+    expect(score('王', '陌', 'first')).toBe(0);
+  });
+
+  it('整名只在当前字序有足够记录时加强姓氏影响，重复意象只能抵消正向部分', () => {
+    const first = { more: '', less: '', levels: { 6: '甲乙' } };
+    const last = { more: '', less: '', levels: { '-6': '辰巳' } };
+    const { fit } = createPairContext([{
+      gender: 'neutral', rows: [['甲', '辰'], ['乙', '巳']], coverage: '9,10',
+    }], 5).surnameContext({ 陈: { first, last } });
+    expect(fit('陈', '甲', '辰')).toEqual({ total: 0.5, bonus: 1.25 });
+    expect(fit('陈', '乙', '巳')).toEqual({ total: 0.8, bonus: 2 });
+    expect(fit('陈', '巳', '乙')).toEqual({ total: 0, bonus: 0 });
+    expect(fit('李', '乙', '巳')).toEqual({ total: 0, bonus: 0 });
   });
 
   it('用其他搭配推断同姓偏好，不跨姓、不拆复姓，不能盖过直接观察', () => {
