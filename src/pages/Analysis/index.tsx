@@ -1,4 +1,5 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { FiveElementCycleDiagram } from '../../components/DaoistOrnaments';
 import { ExplanationPanel } from '../../components/ExplanationPanel';
 import { PageIntro } from '../../components/PageIntro';
@@ -11,7 +12,7 @@ import { findBaziRule } from '../../data/baziRules';
 import { formatPillar } from '../../core/bazi/ganzhi';
 import { formatLunarDate } from '../../core/calendar/calendarEngine';
 import { useNaming } from '../../store/useNaming';
-import type { PillarKey } from '../../types';
+import type { FiveElement, PillarKey } from '../../types';
 
 const pillars: { key: PillarKey; label: string }[] = [
   { key: 'year', label: '年柱' },
@@ -27,7 +28,14 @@ const hiddenRoleLabels = {
 
 export function AnalysisPage() {
   const { state, dispatch } = useNaming();
+  const navigate = useNavigate();
+  const [selectedElement, setSelectedElement] = useState<FiveElement | null>(null);
   const { analysis, bazi, birthInfo, calendarResult } = state;
+
+  const filterNamesByElement = (element: FiveElement) => {
+    dispatch({ type: 'UPDATE_NAME_FILTERS', payload: { element } });
+    navigate('/names');
+  };
   const strengthBreakdown = analysis?.strengthBreakdown;
   const namingTendencies = analysis?.namingTendencies ?? [];
   const advancedExplanations =
@@ -132,10 +140,18 @@ export function AnalysisPage() {
             const pillar = bazi?.[key];
             const detail = analysis?.pillars[key];
             const isDayPillar = key === 'day';
+            const stemMatches = Boolean(selectedElement && detail?.stemElement === selectedElement);
+            const branchMatches = Boolean(selectedElement && detail?.branchElement === selectedElement);
 
             return (
               <div
-                className={isDayPillar ? 'pillar pillar--dayMaster' : 'pillar'}
+                className={
+                  isDayPillar
+                    ? 'pillar pillar--dayMaster'
+                    : stemMatches || branchMatches
+                      ? 'pillar pillar--elementMatch'
+                      : 'pillar'
+                }
                 key={key}
               >
                 {isDayPillar && detail ? (
@@ -145,10 +161,14 @@ export function AnalysisPage() {
                 <strong
                   className={isDayPillar && detail ? 'pillarStem--dayMaster' : undefined}
                   data-element={detail?.stemElement}
+                  data-highlight={stemMatches ? 'true' : undefined}
                 >
                   {pillar?.stem ?? '—'}
                 </strong>
-                <strong data-element={detail?.branchElement}>
+                <strong
+                  data-element={detail?.branchElement}
+                  data-highlight={branchMatches ? 'true' : undefined}
+                >
                   {pillar?.branch ?? '—'}
                 </strong>
                 <small>{pillar ? formatPillar(pillar) : '等待录入'}</small>
@@ -264,18 +284,31 @@ export function AnalysisPage() {
             <FiveElementCycleDiagram
               dayMasterElement={analysis?.dayMaster.element}
               hiddenElements={analysis?.hiddenElements}
+              onFilterNames={filterNamesByElement}
+              onSelectElement={setSelectedElement}
+              selectedElement={selectedElement}
               surfaceElements={analysis?.surfaceElements}
             />
             <div className="elementBars">
               {FIVE_ELEMENTS.map((element) => {
                 const surfaceCount = analysis?.surfaceElements[element] ?? 0;
                 const hiddenCount = analysis?.hiddenElements[element] ?? 0;
+                const isSelected = selectedElement === element;
 
                 return (
                   <div
-                    className="elementBar"
+                    className={isSelected ? 'elementBar isSelected' : 'elementBar'}
                     data-element={element}
                     key={element}
+                    onClick={() => setSelectedElement(isSelected ? null : element)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        setSelectedElement(isSelected ? null : element);
+                      }
+                    }}
                   >
                     <strong>{element}</strong>
                     <div className="elementTracks">

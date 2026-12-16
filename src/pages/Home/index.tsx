@@ -1,19 +1,22 @@
-import { lazy, Suspense, useId, useState } from 'react';
+import { lazy, Suspense, useCallback, useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BaziInput } from '../../components/BaziInput';
+import { BaziRitualOverlay } from '../../components/BaziRitualOverlay';
 import {
   BaguaCompass,
   BigDipperConstellation,
+  DaoistDivider,
   TaijiEmblem,
 } from '../../components/DaoistOrnaments';
 import { baziToInputValues } from '../../core/bazi/ganzhi';
 import { analyzeBazi } from '../../core/bazi/strengthAnalysis';
+import { useLiveCelestialTime } from '../../core/calendar/liveCelestialTime';
 import { createNamingHistoryRecord } from '../../core/storage/namingPersistence';
 import { validateBaziInput } from '../../core/validators/baziValidator';
 import type { BaziInputErrors } from '../../core/validators/baziValidator';
 import { useNaming } from '../../store/useNaming';
-import type { BirthInfo, Gender, InputMode, PillarKey } from '../../types';
+import type { Bazi, BaziAnalysis, BirthInfo, Gender, InputMode, PillarKey } from '../../types';
 
 const BirthForm = lazy(() =>
   import('../../components/BirthForm').then((module) => ({
@@ -22,10 +25,10 @@ const BirthForm = lazy(() =>
 );
 
 const processSteps = [
-  ['一', '录入信息', '出生信息或已知四柱'],
-  ['二', '分析结构', '日主、月令与五行分布'],
-  ['三', '筛选汉字', '音形义与文化出处'],
-  ['四', '获得名字', '查看可解释的评分构成'],
+  ['一', '青龙 · 启象', '录入信息', '出生信息或已知四柱', 'wood'],
+  ['二', '朱雀 · 观局', '分析结构', '日主、月令与五行分布', 'fire'],
+  ['三', '白虎 · 择字', '筛选汉字', '音形义与文化出处', 'metal'],
+  ['四', '玄武 · 归藏', '获得名字', '查看可解释的评分构成', 'water'],
 ] as const;
 
 export function HomePage() {
@@ -37,6 +40,17 @@ export function HomePage() {
   );
   const [baziErrors, setBaziErrors] = useState<BaziInputErrors>({});
   const [formMessage, setFormMessage] = useState('');
+  const [ritualPayload, setRitualPayload] = useState<{
+    surname: string;
+    bazi: Bazi;
+    analysis: BaziAnalysis;
+  } | null>(null);
+  const celestial = useLiveCelestialTime();
+
+  const finishRitual = useCallback(() => {
+    setRitualPayload(null);
+    navigate('/analysis', { state: { fromRitual: true } });
+  }, [navigate]);
 
   const setInputMode = (inputMode: InputMode) => {
     dispatch({ type: 'SET_INPUT_MODE', payload: inputMode });
@@ -95,7 +109,11 @@ export function HomePage() {
     });
     setBaziErrors({});
     setFormMessage('');
-    navigate('/analysis');
+    setRitualPayload({
+      surname: normalizedSurname,
+      bazi: validation.bazi,
+      analysis,
+    });
   };
 
   const submitBirthInfo = async (birthInfo: BirthInfo) => {
@@ -133,7 +151,11 @@ export function HomePage() {
         }),
       });
       setFormMessage('');
-      navigate('/analysis');
+      setRitualPayload({
+        surname: normalizedSurname,
+        bazi: result.bazi,
+        analysis,
+      });
     } catch (error: unknown) {
       setFormMessage(
         error instanceof Error ? error.message : '农历自动排盘失败',
@@ -143,8 +165,17 @@ export function HomePage() {
 
   return (
     <>
+      {ritualPayload ? (
+        <BaziRitualOverlay
+          analysis={ritualPayload.analysis}
+          bazi={ritualPayload.bazi}
+          onComplete={finishRitual}
+          surname={ritualPayload.surname}
+        />
+      ) : null}
+
       <section className="hero pageWidth">
-        <BaguaCompass variant="hero" />
+        <BaguaCompass activeBranch={celestial?.hourBranch} variant="hero" />
         <BigDipperConstellation />
         <span aria-hidden="true" className="daoistMarginalia">
           玄之又玄 · 众妙之门 · 顺应自然
@@ -154,6 +185,15 @@ export function HomePage() {
             <TaijiEmblem size={16} />
             <span>观象授时 · 依道寻名</span>
           </div>
+          {celestial ? (
+            <p className="celestialClock" aria-label="此刻干支天时">
+              <strong>此刻天时</strong>
+              <span>
+                {celestial.yearGanZhi}年 · {celestial.monthGanZhi}月 · {celestial.dayGanZhi}日 · {celestial.hourGanZhi}时
+              </span>
+              <em>{celestial.solarTerm}</em>
+            </p>
+          ) : null}
           <p className="eyebrow">传统有据 · 判断有理 · 推荐有解</p>
           <h1>
             从一纸生辰，
@@ -296,27 +336,38 @@ export function HomePage() {
       <section className="principleStrip">
         <div className="pageWidth principleGrid">
           <div>
+            <span aria-hidden="true" className="principleGlyph">☰</span>
             <span className="principleNumber">乾</span>
+            <small className="principleSub">天行有常 · 象数可循</small>
             <strong>规则确定</strong>
             <p>干支、节气与五行判断由本地规则完成。</p>
           </div>
           <div>
+            <span aria-hidden="true" className="principleGlyph">☲</span>
             <span className="principleNumber">离</span>
+            <small className="principleSub">虚明照鉴 · 八维明晰</small>
             <strong>解释透明</strong>
             <p>先看名字和读音，也可以比较八项评分。</p>
           </div>
           <div>
+            <span aria-hidden="true" className="principleGlyph">☷</span>
             <span className="principleNumber">坤</span>
+            <small className="principleSub">厚德载文 · 典籍有源</small>
             <strong>文化真实</strong>
             <p>有真实关联才展示典籍出处，不牵强附会。</p>
           </div>
         </div>
       </section>
 
+      <div className="pageWidth sectionOrbDivider">
+        <DaoistDivider label="道生一 · 一生二 · 二生三 · 三生万物" />
+      </div>
+
       <section className="processSection pageWidth">
+        <BaguaCompass variant="lower" />
         <div className="sectionHeading">
           <div>
-            <p className="eyebrow">起名脉络</p>
+            <p className="eyebrow">起名脉络 · 四象推演</p>
             <h2>从生辰到姓名，四步有迹可循</h2>
           </div>
           <Link className="textLink" to="/analysis">
@@ -324,9 +375,12 @@ export function HomePage() {
           </Link>
         </div>
         <div className="processGrid">
-          {processSteps.map(([number, title, description]) => (
-            <article className="processCard" key={number}>
-              <span>{number}</span>
+          {processSteps.map(([number, symbol, title, description, phase]) => (
+            <article className="processCard" data-phase={phase} key={number}>
+              <div className="processCard__top">
+                <span className="processCard__seal">{number}</span>
+                <em className="processCard__symbol">{symbol}</em>
+              </div>
               <h3>{title}</h3>
               <p>{description}</p>
             </article>

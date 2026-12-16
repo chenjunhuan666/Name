@@ -1,5 +1,8 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import { DaoistAtmosphere } from './components/DaoistAtmosphere';
+import { DaoistAudioControls } from './components/DaoistAudioControls';
 import { BrandSeal, DaoistDivider } from './components/DaoistOrnaments';
+import { DaoistRouteTransition } from './components/DaoistRouteTransition';
 
 const navigation = [
   { to: '/', label: '起名首页', end: true },
@@ -11,6 +14,7 @@ const navigation = [
 export function App() {
   return (
     <div className="siteFrame">
+      <DaoistAtmosphere />
       <a
         className="skipLink"
         href="#main-content"
@@ -46,12 +50,17 @@ export function App() {
             ))}
           </nav>
 
-          <span className="versionBadge">V2 · 可追溯本地计算</span>
+          <div className="headerActions">
+            <DaoistAudioControls />
+            <span className="versionBadge">V2 · 可追溯本地计算</span>
+          </div>
         </div>
       </header>
 
       <main id="main-content" tabIndex={-1}>
-        <Outlet />
+        <DaoistRouteTransition>
+          <Outlet />
+        </DaoistRouteTransition>
       </main>
 
       <footer className="siteFooter">

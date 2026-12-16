@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { FiveElement } from '../types';
 
 /**
@@ -29,12 +30,66 @@ const ELEMENT_NODES: Array<{
   color: string;
   glow: string;
   direction: string;
+  generates: FiveElement;
+  generatedBy: FiveElement;
+  controls: FiveElement;
+  controlledBy: FiveElement;
 }> = [
-  { element: '火', angle: -90, color: '#e06852', glow: 'rgba(224, 104, 82, 0.34)', direction: '南' },
-  { element: '土', angle: -18, color: '#d7ab5b', glow: 'rgba(215, 171, 91, 0.34)', direction: '中' },
-  { element: '金', angle: 54, color: '#dfd9c6', glow: 'rgba(223, 217, 198, 0.28)', direction: '西' },
-  { element: '水', angle: 126, color: '#5c9ec2', glow: 'rgba(92, 158, 194, 0.34)', direction: '北' },
-  { element: '木', angle: 198, color: '#5eb48a', glow: 'rgba(94, 180, 138, 0.34)', direction: '东' },
+  {
+    element: '火',
+    angle: -90,
+    color: 'var(--el-fire)',
+    glow: 'rgba(224, 104, 82, 0.34)',
+    direction: '南',
+    generates: '土',
+    generatedBy: '木',
+    controls: '金',
+    controlledBy: '水',
+  },
+  {
+    element: '土',
+    angle: -18,
+    color: 'var(--el-earth)',
+    glow: 'rgba(215, 171, 91, 0.34)',
+    direction: '中',
+    generates: '金',
+    generatedBy: '火',
+    controls: '水',
+    controlledBy: '木',
+  },
+  {
+    element: '金',
+    angle: 54,
+    color: 'var(--el-metal)',
+    glow: 'rgba(223, 217, 198, 0.28)',
+    direction: '西',
+    generates: '水',
+    generatedBy: '土',
+    controls: '木',
+    controlledBy: '火',
+  },
+  {
+    element: '水',
+    angle: 126,
+    color: 'var(--el-water)',
+    glow: 'rgba(92, 158, 194, 0.34)',
+    direction: '北',
+    generates: '木',
+    generatedBy: '金',
+    controls: '火',
+    controlledBy: '土',
+  },
+  {
+    element: '木',
+    angle: 198,
+    color: 'var(--el-wood)',
+    glow: 'rgba(94, 180, 138, 0.34)',
+    direction: '东',
+    generates: '火',
+    generatedBy: '水',
+    controls: '土',
+    controlledBy: '金',
+  },
 ];
 
 export function TaijiEmblem({
@@ -113,9 +168,11 @@ export function BrandSeal() {
 export function BaguaCompass({
   className = '',
   variant = 'hero',
+  activeBranch,
 }: {
   className?: string;
-  variant?: 'hero' | 'subtle';
+  variant?: 'hero' | 'subtle' | 'lower';
+  activeBranch?: string;
 }) {
   return (
     <div
@@ -125,34 +182,34 @@ export function BaguaCompass({
       <svg fill="none" viewBox="0 0 600 600">
         <defs>
           <radialGradient id="compassAura" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#d4af68" stopOpacity="0.16" />
-            <stop offset="48%" stopColor="#4f8f7d" stopOpacity="0.06" />
-            <stop offset="100%" stopColor="#0b0f11" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--gold)" stopOpacity="0.18" />
+            <stop offset="48%" stopColor="var(--jade)" stopOpacity="0.06" />
+            <stop offset="100%" stopColor="var(--obsidian)" stopOpacity="0" />
           </radialGradient>
         </defs>
 
         <circle cx="300" cy="300" fill="url(#compassAura)" r="292" />
 
-        {/* Outer celestial ticks & Heavenly Stems ring (slow clockwise) */}
+        {/* Outer celestial ticks & Heavenly Stems ring */}
         <g className="compassRing compassRing--outer">
-          <circle cx="300" cy="300" r="284" stroke="#d4af68" strokeOpacity="0.16" strokeWidth="1" />
+          <circle cx="300" cy="300" r="284" stroke="var(--gold)" strokeOpacity="0.18" strokeWidth="1" />
           <circle
             cx="300"
             cy="300"
             r="272"
-            stroke="#d4af68"
+            stroke="var(--gold)"
             strokeDasharray="2 7"
             strokeOpacity="0.34"
             strokeWidth="1"
           />
-          <circle cx="300" cy="300" r="236" stroke="#d4af68" strokeOpacity="0.2" strokeWidth="1" />
+          <circle cx="300" cy="300" r="236" stroke="var(--gold)" strokeOpacity="0.22" strokeWidth="1" />
 
           {Array.from({ length: 24 }, (_, idx) => {
             const angle = idx * 15;
             return (
               <line
                 key={angle}
-                stroke="#d4af68"
+                stroke="var(--gold)"
                 strokeOpacity={idx % 3 === 0 ? '0.45' : '0.2'}
                 strokeWidth={idx % 3 === 0 ? '1.3' : '0.8'}
                 transform={`rotate(${angle} 300 300)`}
@@ -169,8 +226,8 @@ export function BaguaCompass({
             return (
               <g key={stem} transform={`rotate(${angle} 300 300)`}>
                 <text
-                  fill="#e5c882"
-                  fillOpacity="0.46"
+                  fill="var(--gold-bright)"
+                  fillOpacity="0.48"
                   fontFamily="var(--serif)"
                   fontSize="14"
                   textAnchor="middle"
@@ -184,18 +241,19 @@ export function BaguaCompass({
           })}
         </g>
 
-        {/* Middle Earthly Branches ring (slow counter-clockwise) */}
+        {/* Middle Earthly Branches ring with live current-hour highlight */}
         <g className="compassRing compassRing--middle">
-          <circle cx="300" cy="300" r="228" stroke="#d4af68" strokeOpacity="0.14" strokeWidth="0.9" />
-          <circle cx="300" cy="300" r="184" stroke="#d4af68" strokeOpacity="0.26" strokeWidth="1.1" />
+          <circle cx="300" cy="300" r="228" stroke="var(--gold)" strokeOpacity="0.16" strokeWidth="0.9" />
+          <circle cx="300" cy="300" r="184" stroke="var(--gold)" strokeOpacity="0.28" strokeWidth="1.1" />
 
           {EARTHLY_BRANCHES.map((branch, index) => {
             const angle = index * 30;
+            const isCurrentHour = activeBranch === branch;
             return (
               <g key={branch} transform={`rotate(${angle} 300 300)`}>
                 <line
-                  stroke="#d4af68"
-                  strokeOpacity="0.16"
+                  stroke="var(--gold)"
+                  strokeOpacity="0.18"
                   strokeWidth="0.8"
                   x1="300"
                   x2="300"
@@ -203,14 +261,34 @@ export function BaguaCompass({
                   y2="116"
                   transform="rotate(15 300 300)"
                 />
+                {isCurrentHour ? (
+                  <>
+                    <circle
+                      cx="300"
+                      cy="95"
+                      fill="var(--cinnabar)"
+                      fillOpacity="0.28"
+                      r="17"
+                    />
+                    <circle
+                      cx="300"
+                      cy="95"
+                      r="13.5"
+                      stroke="var(--gold-bright)"
+                      strokeOpacity="0.92"
+                      strokeWidth="1.3"
+                    />
+                  </>
+                ) : null}
                 <text
-                  fill="#d8ba76"
-                  fillOpacity="0.62"
+                  fill={isCurrentHour ? 'var(--ink-strong)' : 'var(--gold)'}
+                  fillOpacity={isCurrentHour ? '1' : '0.66'}
                   fontFamily="var(--serif)"
-                  fontSize="16"
+                  fontSize={isCurrentHour ? '17' : '16'}
+                  fontWeight={isCurrentHour ? '700' : '400'}
                   textAnchor="middle"
                   x="300"
-                  y="100"
+                  y="101"
                 >
                   {branch}
                 </text>
@@ -219,25 +297,24 @@ export function BaguaCompass({
           })}
         </g>
 
-        {/* Inner Xiantian Bagua Trigram ring (slow clockwise) */}
+        {/* Inner Xiantian Bagua Trigram ring */}
         <g className="compassRing compassRing--inner">
-          <circle cx="300" cy="300" r="176" stroke="#d4af68" strokeOpacity="0.22" strokeWidth="0.9" />
-          <circle cx="300" cy="300" r="96" stroke="#d4af68" strokeOpacity="0.34" strokeWidth="1.2" />
+          <circle cx="300" cy="300" r="176" stroke="var(--gold)" strokeOpacity="0.24" strokeWidth="0.9" />
+          <circle cx="300" cy="300" r="96" stroke="var(--gold)" strokeOpacity="0.34" strokeWidth="1.2" />
           <circle
             cx="300"
             cy="300"
             r="86"
-            stroke="#c9402e"
+            stroke="var(--cinnabar)"
             strokeDasharray="3 5"
-            strokeOpacity="0.4"
+            strokeOpacity="0.45"
             strokeWidth="1"
           />
 
           {BAGUA_TRIGRAMS.map(({ name, angle, lines }) => (
             <g key={name} transform={`rotate(${angle} 300 300)`}>
-              {/* Radial divider between trigrams */}
               <line
-                stroke="#d4af68"
+                stroke="var(--gold)"
                 strokeOpacity="0.18"
                 strokeWidth="0.8"
                 transform="rotate(22.5 300 300)"
@@ -246,14 +323,13 @@ export function BaguaCompass({
                 y1="124"
                 y2="204"
               />
-              {/* 3 Yao lines */}
               {lines.map((isYang, lineIndex) => {
                 const y = 138 + lineIndex * 11;
                 if (isYang) {
                   return (
                     <line
                       key={lineIndex}
-                      stroke="#e5c882"
+                      stroke="var(--gold-bright)"
                       strokeLinecap="round"
                       strokeOpacity="0.72"
                       strokeWidth="3.4"
@@ -267,7 +343,7 @@ export function BaguaCompass({
                 return (
                   <g key={lineIndex}>
                     <line
-                      stroke="#e5c882"
+                      stroke="var(--gold-bright)"
                       strokeLinecap="round"
                       strokeOpacity="0.72"
                       strokeWidth="3.4"
@@ -277,7 +353,7 @@ export function BaguaCompass({
                       y2={y}
                     />
                     <line
-                      stroke="#e5c882"
+                      stroke="var(--gold-bright)"
                       strokeLinecap="round"
                       strokeOpacity="0.72"
                       strokeWidth="3.4"
@@ -290,8 +366,8 @@ export function BaguaCompass({
                 );
               })}
               <text
-                fill="#c9402e"
-                fillOpacity="0.82"
+                fill="var(--cinnabar)"
+                fillOpacity="0.84"
                 fontFamily="var(--serif)"
                 fontSize="14"
                 fontWeight="600"
@@ -307,15 +383,15 @@ export function BaguaCompass({
 
         {/* Center Taiji */}
         <g className="compassCenter">
-          <circle cx="300" cy="300" fill="#101517" r="68" stroke="#d4af68" strokeOpacity="0.52" strokeWidth="1.5" />
+          <circle cx="300" cy="300" fill="var(--paper)" r="68" stroke="var(--gold)" strokeOpacity="0.52" strokeWidth="1.5" />
           <path
             d="M300 242 A58 58 0 0 1 300 358 A29 29 0 0 1 300 300 A29 29 0 0 0 300 242 Z"
-            fill="#d4af68"
-            fillOpacity="0.28"
+            fill="var(--gold)"
+            fillOpacity="0.3"
           />
-          <circle cx="300" cy="300" r="58" stroke="#d4af68" strokeOpacity="0.45" strokeWidth="1" />
-          <circle cx="300" cy="271" fill="#101517" r="7.5" stroke="#d4af68" strokeOpacity="0.55" strokeWidth="1.2" />
-          <circle cx="300" cy="329" fill="#d4af68" fillOpacity="0.55" r="7.5" />
+          <circle cx="300" cy="300" r="58" stroke="var(--gold)" strokeOpacity="0.45" strokeWidth="1" />
+          <circle cx="300" cy="271" fill="var(--paper)" r="7.5" stroke="var(--gold)" strokeOpacity="0.55" strokeWidth="1.2" />
+          <circle cx="300" cy="329" fill="var(--gold)" fillOpacity="0.55" r="7.5" />
         </g>
       </svg>
     </div>
@@ -342,15 +418,15 @@ export function BigDipperConstellation({ className = '' }: { className?: string 
     >
       <polyline
         points="46,42 118,24 190,58 256,88 334,82 398,122 354,174 256,88"
-        stroke="#d4af68"
+        stroke="var(--gold)"
         strokeDasharray="4 4"
-        strokeOpacity="0.28"
+        strokeOpacity="0.32"
         strokeWidth="1"
       />
       {stars.map((star) => (
         <g key={star.label}>
-          <circle cx={star.x} cy={star.y} fill="#d4af68" fillOpacity="0.18" r={star.r * 3.2} />
-          <circle cx={star.x} cy={star.y} fill="#f2d89b" r={star.r} />
+          <circle cx={star.x} cy={star.y} fill="var(--gold)" fillOpacity="0.2" r={star.r * 3.2} />
+          <circle cx={star.x} cy={star.y} fill="var(--gold-bright)" r={star.r} />
         </g>
       ))}
     </svg>
@@ -375,11 +451,20 @@ export function FiveElementCycleDiagram({
   surfaceElements,
   hiddenElements,
   dayMasterElement,
+  selectedElement,
+  onSelectElement,
+  onFilterNames,
 }: {
   surfaceElements?: Record<FiveElement, number>;
   hiddenElements?: Record<FiveElement, number>;
   dayMasterElement?: FiveElement;
+  selectedElement?: FiveElement | null;
+  onSelectElement?: (element: FiveElement | null) => void;
+  onFilterNames?: (element: FiveElement) => void;
 }) {
+  const [hoveredElement, setHoveredElement] = useState<FiveElement | null>(null);
+  const focused = selectedElement ?? hoveredElement ?? null;
+
   const cx = 160;
   const cy = 152;
   const radius = 100;
@@ -395,84 +480,165 @@ export function FiveElementCycleDiagram({
     };
   });
 
-  // Generating cycle: 火(0) -> 土(1) -> 金(2) -> 水(3) -> 木(4) -> 火(0)
-  // Controlling star: 火(0) -> 金(2) -> 木(4) -> 土(1) -> 水(3) -> 火(0)
+  const pointByElement = new Map(points.map((pt) => [pt.element, pt]));
+  const focusedNode = focused ? pointByElement.get(focused) : undefined;
   const controlOrder = [0, 2, 4, 1, 3, 0];
 
+  const handleToggle = (element: FiveElement) => {
+    if (!onSelectElement) return;
+    onSelectElement(selectedElement === element ? null : element);
+  };
+
   return (
-    <figure className="fiveElementDiagram" aria-label="五行生克气象图">
+    <figure className="fiveElementDiagram" aria-label="交互式五行生克气象图">
       <svg fill="none" viewBox="0 0 320 304">
         {/* Outer generating circle */}
         <circle
           cx={cx}
           cy={cy}
           r={radius}
-          stroke="#d4af68"
-          strokeOpacity="0.32"
+          stroke="var(--gold)"
+          strokeOpacity="0.3"
           strokeWidth="1.2"
         />
         <circle
           cx={cx}
           cy={cy}
           r={radius + 14}
-          stroke="#d4af68"
+          stroke="var(--gold)"
           strokeDasharray="2 5"
           strokeOpacity="0.16"
           strokeWidth="0.9"
         />
 
-        {/* Inner controlling pentagram (相克星轨) */}
+        {/* Base controlling pentagram */}
         <polyline
           points={controlOrder
             .map((idx) => `${points[idx].x.toFixed(1)},${points[idx].y.toFixed(1)}`)
             .join(' ')}
-          stroke="#d4af68"
+          stroke="var(--gold)"
           strokeDasharray="3 4"
-          strokeOpacity="0.22"
+          strokeOpacity={focusedNode ? '0.12' : '0.24'}
           strokeWidth="1"
         />
 
+        {/* Highlighted dynamic generating & controlling rays for focused element */}
+        {focusedNode ? (() => {
+          const genTarget = pointByElement.get(focusedNode.generates);
+          const genSource = pointByElement.get(focusedNode.generatedBy);
+          const ctrlTarget = pointByElement.get(focusedNode.controls);
+          const ctrlSource = pointByElement.get(focusedNode.controlledBy);
+
+          return (
+            <g className="elementActiveRays">
+              {genSource ? (
+                <line
+                  stroke="var(--jade)"
+                  strokeOpacity="0.88"
+                  strokeWidth="2.2"
+                  x1={genSource.x}
+                  x2={focusedNode.x}
+                  y1={genSource.y}
+                  y2={focusedNode.y}
+                />
+              ) : null}
+              {genTarget ? (
+                <line
+                  stroke="var(--gold-bright)"
+                  strokeOpacity="0.92"
+                  strokeWidth="2.2"
+                  x1={focusedNode.x}
+                  x2={genTarget.x}
+                  y1={focusedNode.y}
+                  y2={genTarget.y}
+                />
+              ) : null}
+              {ctrlTarget ? (
+                <line
+                  stroke="var(--cinnabar)"
+                  strokeDasharray="5 3"
+                  strokeOpacity="0.85"
+                  strokeWidth="1.8"
+                  x1={focusedNode.x}
+                  x2={ctrlTarget.x}
+                  y1={focusedNode.y}
+                  y2={ctrlTarget.y}
+                />
+              ) : null}
+              {ctrlSource ? (
+                <line
+                  stroke="var(--gold)"
+                  strokeDasharray="2 4"
+                  strokeOpacity="0.62"
+                  strokeWidth="1.4"
+                  x1={ctrlSource.x}
+                  x2={focusedNode.x}
+                  y1={ctrlSource.y}
+                  y2={focusedNode.y}
+                />
+              ) : null}
+            </g>
+          );
+        })() : null}
+
         {/* Center Taiji seal */}
-        <circle cx={cx} cy={cy} fill="#0e1315" r="24" stroke="#d4af68" strokeOpacity="0.34" strokeWidth="1" />
+        <circle cx={cx} cy={cy} fill="var(--paper-deep)" r="24" stroke="var(--gold)" strokeOpacity="0.34" strokeWidth="1" />
         <path
           d={`M${cx} ${cy - 17} A17 17 0 0 1 ${cx} ${cy + 17} A8.5 8.5 0 0 1 ${cx} ${cy} A8.5 8.5 0 0 0 ${cx} ${cy - 17} Z`}
-          fill="#d4af68"
+          fill="var(--gold)"
           fillOpacity="0.32"
         />
-        <circle cx={cx} cy={cy - 8.5} fill="#0e1315" r="2.4" />
-        <circle cx={cx} cy={cy + 8.5} fill="#d4af68" fillOpacity="0.6" r="2.4" />
+        <circle cx={cx} cy={cy - 8.5} fill="var(--paper-deep)" r="2.4" />
+        <circle cx={cx} cy={cy + 8.5} fill="var(--gold)" fillOpacity="0.6" r="2.4" />
 
-        {/* Five element orbs */}
+        {/* Interactive five element orbs */}
         {points.map((point) => {
           const isDayMaster = dayMasterElement === point.element;
+          const isFocused = focused === point.element;
           const total = (point.surface ?? 0) + (point.hidden ?? 0);
           return (
-            <g key={point.element}>
-              {isDayMaster ? (
+            <g
+              aria-label={`${point.element}行，${surfaceElements ? `表层 ${point.surface ?? 0}，藏干 ${point.hidden ?? 0}` : point.direction}，点击查看生克联动`}
+              aria-pressed={selectedElement === point.element}
+              className={isFocused ? 'elementOrb isFocused' : 'elementOrb'}
+              key={point.element}
+              onClick={() => handleToggle(point.element)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  handleToggle(point.element);
+                }
+              }}
+              onMouseEnter={() => setHoveredElement(point.element)}
+              onMouseLeave={() => setHoveredElement(null)}
+              role="button"
+              tabIndex={0}
+            >
+              {isDayMaster || isFocused ? (
                 <circle
                   cx={point.x}
                   cy={point.y}
-                  r="33"
-                  stroke="#e5c882"
-                  strokeDasharray="3 3"
-                  strokeOpacity="0.78"
-                  strokeWidth="1.2"
+                  r={isFocused ? '35' : '33'}
+                  stroke={isFocused ? point.color : 'var(--gold-bright)'}
+                  strokeDasharray={isFocused ? 'none' : '3 3'}
+                  strokeOpacity={isFocused ? '0.92' : '0.78'}
+                  strokeWidth={isFocused ? '1.6' : '1.2'}
                 />
               ) : null}
               <circle
                 cx={point.x}
                 cy={point.y}
-                fill={total > 0 ? point.glow : 'rgba(18, 24, 26, 0.9)'}
+                fill={total > 0 || isFocused ? point.glow : 'rgba(18, 24, 26, 0.45)'}
                 r="28"
               />
               <circle
                 cx={point.x}
                 cy={point.y}
-                fill="#111719"
+                fill="var(--paper)"
                 r="24"
                 stroke={point.color}
-                strokeOpacity={total > 0 || !surfaceElements ? '0.92' : '0.38'}
-                strokeWidth={isDayMaster ? '2' : '1.4'}
+                strokeOpacity={total > 0 || !surfaceElements || isFocused ? '0.95' : '0.42'}
+                strokeWidth={isDayMaster || isFocused ? '2.2' : '1.4'}
               />
               <text
                 fill={point.color}
@@ -486,7 +652,7 @@ export function FiveElementCycleDiagram({
                 {point.element}
               </text>
               <text
-                fill="#d2c7b0"
+                fill="var(--muted)"
                 fontSize="10"
                 textAnchor="middle"
                 x={point.x}
@@ -500,7 +666,27 @@ export function FiveElementCycleDiagram({
           );
         })}
       </svg>
-      <figcaption>外圈相生 · 内星相克（表层 / 藏干）</figcaption>
+
+      {focusedNode ? (
+        <figcaption className="fiveElementCaption isActive">
+          <span>
+            <strong>{focusedNode.element}</strong> · 得{focusedNode.generatedBy}生 · 生{focusedNode.generates} · 克{focusedNode.controls} · 受{focusedNode.controlledBy}克
+          </span>
+          {onFilterNames ? (
+            <button
+              className="elementFilterLink"
+              onClick={() => onFilterNames(focusedNode.element)}
+              type="button"
+            >
+              按「{focusedNode.element}」寻名 →
+            </button>
+          ) : null}
+        </figcaption>
+      ) : (
+        <figcaption className="fiveElementCaption">
+          外圈相生 · 内星相克（点击任意五行可联动四柱与起名）
+        </figcaption>
+      )}
     </figure>
   );
 }

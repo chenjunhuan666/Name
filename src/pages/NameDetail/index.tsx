@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ExplanationPanel } from '../../components/ExplanationPanel';
 import { NamePairUsage } from '../../components/NamePairUsage';
@@ -7,17 +7,21 @@ import { PageIntro } from '../../components/PageIntro';
 import { PhaseNotice } from '../../components/PhaseNotice';
 import { FEATURES } from '../../config/featureFlags';
 import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
+import { daoistAudio } from '../../core/audio/daoistAudio';
 import { explainNameForDisplay } from '../../core/explanation';
+import { exportDaoistNameScroll } from '../../core/export/nameScrollExporter';
 import { nameUsageWarning } from '../../core/recommendation/nameUsage';
 import {
   createFavoriteNameRecord,
   createRecentNameViewRecord,
 } from '../../core/storage/namingPersistence';
+import { daoistTheme } from '../../core/theme/daoistTheme';
 import { useNaming } from '../../store/useNaming';
 
 export function NameDetailPage() {
   const { nameId } = useParams();
   const { state, dispatch } = useNaming();
+  const [exportStatus, setExportStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const name =
     state.generatedNames.find(({ id }) => id === nameId) ??
     state.favorites.find(({ name: favorite }) => favorite.id === nameId)
@@ -87,19 +91,47 @@ export function NameDetailPage() {
           <p className="eyebrow">综合参考分</p>
           <strong>{name.score}</strong>
           <p>当前八项维度加权结果</p>
-          <button
-            aria-pressed={isFavorite}
-            className="favoriteButton favoriteButton--detail"
-            onClick={() =>
-              dispatch({
-                type: 'TOGGLE_FAVORITE',
-                payload: createFavoriteNameRecord(name),
-              })
-            }
-            type="button"
-          >
-            {isFavorite ? '取消收藏' : '收藏这个姓名'}
-          </button>
+          <div className="detailHeroActions">
+            <button
+              aria-pressed={isFavorite}
+              className="favoriteButton favoriteButton--detail"
+              onClick={() =>
+                dispatch({
+                  type: 'TOGGLE_FAVORITE',
+                  payload: createFavoriteNameRecord(name),
+                })
+              }
+              type="button"
+            >
+              {isFavorite ? '取消收藏' : '收藏这个姓名'}
+            </button>
+            <button
+              className="secondaryButton exportScrollButton"
+              disabled={exportStatus === 'saving'}
+              onClick={() => {
+                setExportStatus('saving');
+                void exportDaoistNameScroll(name, daoistTheme.getTheme())
+                  .then(() => {
+                    daoistAudio.playSfx('favorite');
+                    setExportStatus('saved');
+                    window.setTimeout(() => setExportStatus('idle'), 2400);
+                  })
+                  .catch(() => {
+                    setExportStatus('error');
+                    window.setTimeout(() => setExportStatus('idle'), 2600);
+                  });
+              }}
+              type="button"
+            >
+              {exportStatus === 'saving'
+                ? '正在拓印…'
+                : exportStatus === 'saved'
+                  ? '已拓印保存 ✓'
+                  : exportStatus === 'error'
+                    ? '拓印失败，请重试'
+                    : '拓印泥金名帖'}
+            </button>
+          </div>
         </div>
       </section>
 
