@@ -26,7 +26,7 @@ export async function loadDefinitions(folder) {
 
 // One vote per complete example in one sense. Never collect substrings of
 // idioms, definitions, pronunciation notes or examples for another headword.
-function* senses(char, gloss, meanings) {
+export function* definitionSenses(char, gloss, meanings) {
   const clean = gloss.replace(/（[^（）]*）/gu, (note) => note.replace(/[；。：]/gu, '，'));
   for (const sense of clean.split('；')) {
     const split = sense.indexOf('：');
@@ -37,7 +37,8 @@ function* senses(char, gloss, meanings) {
       if (!match) continue;
       const [, pair, note = ''] = match;
       const [a, b] = pair;
-      if (a === b || !pair.includes(char) || !meanings.has(a) || !meanings.has(b)) continue;
+      if (a === b || !pair.includes(char)) continue;
+      if (meanings && (!meanings.has(a) || !meanings.has(b))) continue;
       // Repeated examples count once. Retain all notes for the sense check.
       examples.set(pair, [examples.get(pair), note].filter(Boolean).join('，'));
     }
@@ -58,7 +59,7 @@ export function buildSenseProfile(definitions, meanings, counts, prose) {
   const uses = (pair) => counts.get(pair) ?? 0;
   for (const [char, gloss] of Object.entries(definitions)) {
     if (!meanings.has(char)) continue;
-    for (const { meaning, examples } of senses(char, gloss, meanings)) {
+    for (const { meaning, examples } of definitionSenses(char, gloss, meanings)) {
       const peers = examples.size - 1;
       const established = [...examples.keys()].filter((pair) => uses(pair) >= MIN_PAIR_SAMPLES).length;
       for (const [pair, note] of examples) {

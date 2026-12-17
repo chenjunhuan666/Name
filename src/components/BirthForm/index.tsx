@@ -234,7 +234,7 @@ export function BirthForm({
             setLocation(event.target.value);
             reportChange();
           }}
-          placeholder="如：深圳市；V1 仅记录，不启用真太阳时"
+          placeholder="如：深圳市（仅记录，不参与计算）"
           value={location}
         />
       </label>

@@ -98,7 +98,9 @@ export function DaoistRouteTransition({ children }: { children: ReactNode }) {
     nodes.forEach((node, index) => {
       const rect = node.getBoundingClientRect();
       node.style.setProperty('--reveal-delay', `${Math.min((index % 4) * 70, 210)}ms`);
-      if (rect.top < window.innerHeight * 0.92) {
+      // The results grow after loading. On phones even a full viewport can
+      // contain less than 8% of a 60-name list.
+      if (node.matches('.generatedNamesPanel') || rect.top < window.innerHeight * 0.92) {
         node.classList.add('isRevealed');
       } else {
         node.classList.add('daoReveal');

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { ExplanationPanel } from '../../components/ExplanationPanel';
 import { NamePairUsage } from '../../components/NamePairUsage';
 import { NameUsageNotice } from '../../components/NameUsageNotice';
@@ -11,6 +11,7 @@ import { daoistAudio } from '../../core/audio/daoistAudio';
 import { explainNameForDisplay } from '../../core/explanation';
 import { exportDaoistNameScroll } from '../../core/export/nameScrollExporter';
 import { nameUsageWarning } from '../../core/recommendation/nameUsage';
+import { weightsFor } from '../../core/scoreWeights';
 import {
   createFavoriteNameRecord,
   createRecentNameViewRecord,
@@ -20,13 +21,15 @@ import { useNaming } from '../../store/useNaming';
 
 export function NameDetailPage() {
   const { nameId } = useParams();
+  const { state: navigation } = useLocation();
   const { state, dispatch } = useNaming();
   const [exportStatus, setExportStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
-  const name =
-    state.generatedNames.find(({ id }) => id === nameId) ??
-    state.favorites.find(({ name: favorite }) => favorite.id === nameId)
-      ?.name ??
-    state.recentViews.find(({ name: recent }) => recent.id === nameId)?.name;
+  const current = state.generatedNames.find(({ id }) => id === nameId);
+  const favorite = state.favorites.find(({ name }) => name.id === nameId)?.name;
+  const recent = state.recentViews.find(({ name }) => name.id === nameId)?.name;
+  const snapshot = navigation?.record === 'favorite' ? favorite : navigation?.record === 'recent' ? recent : undefined;
+  const name = snapshot ?? current ?? favorite ?? recent;
+  const weights = name && weightsFor(name);
   const isFavorite = state.favorites.some(
     ({ name: favorite }) => favorite.id === nameId,
   );
@@ -250,7 +253,7 @@ export function NameDetailPage() {
                 <div>
                   <strong>{dimension.label}</strong>
                   <span>
-                    权重 {dimension.weight}% · {dimensionScore} 分
+                    权重 {weights?.[dimension.key] ?? dimension.weight}% · {dimensionScore} 分
                   </span>
                 </div>
                 <div className="scoreBar" aria-hidden="true">

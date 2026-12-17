@@ -1,10 +1,12 @@
 import type { RecommendationMode } from '../core/recommendation';
 import type { FavoritePreference } from '../core/recommendation/favoritePreference';
+import type { ScoreWeights } from '../core/scoreWeights';
 import type { FiveElement, Gender, NamingPreference, NamingStyle } from '../types';
 
 // Session only. An unset gender follows the input form, including restored history.
 export interface NameFilters {
   mode: RecommendationMode;
+  scoreWeights?: ScoreWeights;
   preferDistinct: boolean;
   favoritePreference?: FavoritePreference;
   element: FiveElement | 'all';

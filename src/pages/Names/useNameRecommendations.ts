@@ -103,7 +103,7 @@ export function useNameRecommendations() {
   const {
     mode, element, gender = state.gender, style, excludedStyles, query,
     rarityPreference, classicPreference, includeCharacters, excludeCharacters,
-    sortBy, visibleLimit, favoritePreference, preferDistinct,
+    sortBy, visibleLimit, favoritePreference, preferDistinct, scoreWeights,
   } = state.nameFilters;
   const maxRarity = RARITY_LIMITS[rarityPreference];
   const required = useMemo(() => parseCharacterInput(includeCharacters), [includeCharacters]);
@@ -138,6 +138,7 @@ export function useNameRecommendations() {
         characters: filteredCharacters,
         favoritePreference,
         preferDistinct,
+        scoreWeights,
         tendencies: state.analysis?.namingTendencies,
         pronunciations,
         classicWorks,
@@ -162,6 +163,7 @@ export function useNameRecommendations() {
       filteredCharacters,
       favoritePreference,
       preferDistinct,
+      scoreWeights,
       gender,
       required,
       mode,

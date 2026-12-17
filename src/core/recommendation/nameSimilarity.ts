@@ -1,5 +1,5 @@
 import type { GeneratedName } from '../../types';
-import { sharedImage } from './nameContext';
+import { meaningTerms, sharedImage } from './nameContext';
 import { pairContext } from './pairCatalog';
 import type { CandidatePair } from './pairPool';
 
@@ -36,16 +36,40 @@ export function stylePenalty(
 
 // A deferred candidate often competes in several consecutive rounds.
 // Keep its comparison only for the lifetime of the accepted neighbor.
-export function createStyleWindow(required: ReadonlySet<string>, size: number) {
+export function createStyleWindow(required: ReadonlySet<string>, size: number, trackTerms = true) {
   const recent: { characters: GeneratedName['characters']; costs: Map<CandidatePair, number> }[] = [];
+  const owners = new Map<string, Set<string>>();
 
   function accept({ characters }: GeneratedName) {
     recent.push({ characters, costs: new Map() });
     if (recent.length > size) recent.shift();
+    if (!trackTerms || required.size) return;
+
+    // Count distinct accepted names, not occurrences in a definition. Rebuild
+    // only when the short window moves, never while comparing candidates.
+    owners.clear();
+    for (const { characters: [first, last] } of recent) {
+      const given = first.char + last.char;
+      for (const term of [...meaningTerms(first), ...meaningTerms(last)]) {
+        const names = owners.get(term) ?? new Set<string>();
+        names.add(given);
+        owners.set(term, names);
+      }
+    }
   }
 
   function penalty(pair: CandidatePair) {
     let strongest = 0;
+    // A second independent repetition matters more than a single echo.
+    // Do not stack costs for multiple glosses or penalize a requested letter.
+    if (owners.size) {
+      for (const item of [pair.first, pair.last]) {
+        for (const term of meaningTerms(item)) {
+          strongest = Math.max(strongest, owners.get(term)?.size ?? 0);
+        }
+      }
+      if (strongest) return Math.min(2, strongest);
+    }
     for (const { characters, costs } of recent) {
       let value = costs.get(pair);
       if (value === undefined) {

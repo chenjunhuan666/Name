@@ -1,4 +1,5 @@
 import { PHONETIC_SCORE } from '../../config/namingScore';
+import { defaultWeights, classicWeightCost, type ScoreWeights } from '../scoreWeights';
 import { createClassicPhraseIndex } from '../classics/classicRepository';
 import { filterCharacterPool } from '../naming/filters/characterFilter';
 import { passesPairFilter } from '../naming/filters/pairFilter';
@@ -6,15 +7,14 @@ import { assessPhonetics, normalizePinyin, splitPinyin } from '../naming/phoneti
 import { assessSemanticPair } from '../naming/semanticPair';
 import type { GenerateNamesOptions } from '../naming/nameGenerator';
 import type { NamingCharacter } from '../../types';
-import { everydayStyle, strokePenalty } from './everydayStyle';
-import { eraPenalty } from './eraContext';
+import { everydayStyle, strokePenalty, usesContemporaryStyle } from './everydayStyle';
 import { spokenPosition } from './dialogueContext';
 import { favoriteAffinity, type FavoritePreference } from './favoritePreference';
 import { readLanguage } from './languageContext';
 import { nameUsagePriority, reversesPhrase } from './nameUsage';
 import { assessNameContext } from './nameContext';
 import { pairContext, pairUsage, positionPreference } from './pairCatalog';
-import { pairFit } from './pairFit';
+import { createPairFit } from './pairFit';
 import { surnameFit, surnameScore } from './surnameUsage';
 
 // The strongest collocation alone cannot cancel a usage warning.
@@ -43,12 +43,13 @@ function tieBreak(fullName: string): number {
 }
 
 export interface PairRequest extends GenerateNamesOptions {
+  scoreWeights?: ScoreWeights;
   surnameChar?: NamingCharacter;
   preferDistinct?: boolean;
 }
 
 export function createPairPool({
-  characters, preference, tendencies, surname, surnameChar, pronunciations = [], classicWorks = [], preferDistinct,
+  characters, preference, tendencies, surname, surnameChar, pronunciations = [], classicWorks = [], preferDistinct, scoreWeights,
 }: PairRequest, favorites?: FavoritePreference) {
   const reference = favorites?.surname === surname ? favorites : undefined;
   const allowed = filterCharacterPool(characters, preference);
@@ -68,7 +69,11 @@ export function createPairPool({
   const preferred = preference?.genderExpression ?? 'neutral';
   const classicIndex = preference?.classicPreference && preference.classicPreference !== 'none'
     ? createClassicPhraseIndex(classicWorks) : undefined;
-  const useEra = !classicIndex && !preference?.styles.includes('古典');
+  const classicIncrease = scoreWeights ? scoreWeights.classic - defaultWeights.classic : 0;
+  const citations = classicIncrease > 0 ? createClassicPhraseIndex(classicWorks) : undefined;
+  const contemporary = usesContemporaryStyle(preference);
+  const checkEmphasis = contemporary && required.length < 2;
+  const pairFit = createPairFit(preferred, required, contemporary);
 
   function describe(item: NamingCharacter) {
     const elements = Array.isArray(item.element) ? item.element : [item.element];
@@ -106,7 +111,7 @@ export function createPairPool({
     if (first.char === last.char) return;
     const given = first.char + last.char;
     if (classicIndex && !classicIndex.has(given)) return;
-    const evidence = pairFit(first.char, last.char, preferred, required.length, knownStrength);
+    const evidence = pairFit(first.char, last.char, knownStrength);
     if (evidence === undefined) return;
     const a = featuresOf(first);
     const b = featuresOf(last);
@@ -118,7 +123,7 @@ export function createPairPool({
       + surnameFit(surname, first.char, last.char).total
       + a.first + b.last - strokePenalty(first.strokes, last.strokes)
       - tieBreak(surname + given) + affinity
-      - (useEra ? eraPenalty(first.char, last.char, required) : 0)
+      - (citations ? classicWeightCost(classicIncrease, citations.get(given)) : 0)
       - (usagePenalty?.(given) ?? 0);
     candidates.push({ first, last, upperBound, order: candidates.length });
   }
@@ -143,7 +148,7 @@ export function createPairPool({
     }
     const semantic = assessSemanticPair(first, last);
     if (!passesPairFilter(first, last, semantic, preference)) return undefined;
-    const context = assessNameContext(surname, first, last, surnameChar, reading);
+    const context = assessNameContext(surname, first, last, surnameChar, reading, checkEmphasis);
     return upperBound - context.penalty
       - (usage === 'lower' ? AMBIGUOUS_PHRASE_PENALTY : 0)
       - (semantic.overlyPopular || semantic.overlyWebNovel ? 5 : 0);

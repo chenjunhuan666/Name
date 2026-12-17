@@ -4,6 +4,39 @@ import { createEraPenalty } from './eraRanking';
 import { createPairContext } from './pairContext';
 
 describe('两字的年代倾向', () => {
+  it('只收敛真实搭配的正向加分，两个方向都有相同倾向时才进一步调整', () => {
+    const discount = (endings: number | undefined, beginnings: number | undefined, strength: number) => {
+      const context = { partnerMean: (_: string, pos: 'first' | 'last') => pos === 'first' ? endings : beginnings };
+      const cost = createEraPenalty(context, new Map(), new Map());
+      return cost('甲', '乙', [], strength) - cost('甲', '乙', []);
+    };
+    expect(discount(-1, -1, -3)).toBe(0);
+    expect(discount(-1, undefined, 4)).toBe(0);
+    expect(discount(undefined, 1, 4)).toBe(0);
+    expect(discount(0, 0, 2)).toBe(0);
+    expect(discount(-1, 1, 4)).toBeCloseTo(0.5);
+    expect(discount(0, 0, 4)).toBeCloseTo(0.5);
+    expect(discount(-1, -0.0625, 4)).toBeCloseTo(1.25);
+    expect(discount(0.5, 1, 4)).toBeCloseTo(1.25);
+    expect(discount(-1, -1, 4)).toBeCloseTo(2);
+    expect(discount(1, 1, 4)).toBeCloseTo(2);
+  });
+
+  it('增加当前组合的跨姓记录不会改变其他搭档的年代判断，指定用字时不折减搭配加分', () => {
+    const sample = (count: number) => {
+      const context = createPairContext([{
+        gender: 'neutral', rows: [['甲', '辰春'], ['乙', '辰']], coverage: [count, 9, 9].join(','),
+      }]);
+      return createEraPenalty(context, new Map([['乙', -1]]), new Map([['春', -1]]));
+    };
+    const cost = sample(1);
+    expect(cost('甲', '辰', [], 4)).toBeCloseTo(sample(400)('甲', '辰', [], 4));
+    expect(cost('甲', '辰', [], 4)).toBeGreaterThan(cost('甲', '辰', []));
+    for (const fixed of [['甲'], ['辰'], ['辰', '甲']]) {
+      expect(cost('甲', '辰', fixed, 4)).toBe(cost('甲', '辰', fixed));
+    }
+  });
+
   it('首尾单字档位相同时，用其他真实搭档区分原组合与交换组合', () => {
     const context = createPairContext([{
       gender: 'neutral', rows: [['甲', '春'], ['乙', '秋'], ['丙', '辰'], ['丁', '巳']],

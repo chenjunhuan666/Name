@@ -1,0 +1,129 @@
+.scoreWeights {
+  grid-column: 1 / -1;
+  border-top: 1px dashed var(--line);
+  padding-top: 12px;
+  min-width: 0;
+}
+
+.scoreWeights summary,
+.scoreWeightActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.scoreWeights summary {
+  min-height: 30px;
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.scoreWeights summary::-webkit-details-marker {
+  display: none;
+}
+
+.scoreWeights summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin: 0 6px 3px auto;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+
+.scoreWeights[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.scoreWeights small,
+.scoreWeights p,
+.scoreWeightActions span {
+  color: var(--muted);
+  font: 12px/1.65 var(--sans);
+}
+
+.scoreWeights p {
+  margin: 6px 0 14px;
+}
+
+.scoreWeightGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 40px;
+}
+
+.scoreWeightItem {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 7em minmax(0, 1fr) auto;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.scoreWeightItem input[type="range"] {
+  min-width: 0;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.scoreWeightItem span {
+  color: var(--muted);
+}
+
+.scoreWeightItem input[type="number"],
+.scoreWeightActions button {
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.scoreWeightItem input[type="number"] {
+  width: 66px;
+  padding: 6px 3px;
+  margin-right: 4px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreWeightActions {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.scoreWeightActions span {
+  margin-right: auto;
+}
+
+.scoreWeightActions button {
+  padding: 8px 16px;
+}
+
+.scoreWeightActions button[type="submit"] {
+  color: var(--paper);
+  background: var(--gold);
+}
+
+.scoreWeightActions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@media (max-width: 800px) {
+  .scoreWeightGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scoreWeightActions span {
+    flex-basis: 100%;
+  }
+}

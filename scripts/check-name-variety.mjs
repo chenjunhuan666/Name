@@ -1,5 +1,5 @@
-// A diagnostic for the visible top ten. Measure the output with a simple
-// shared-gloss count, independent of the selector's similarity function.
+// Measure the visible top ten. Include surname-to-surname overlap and
+// sample coverage alongside the glosses used by the style window.
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import profile from '../src/core/recommendation/era-profile.json' with { type: 'json' };
@@ -34,6 +34,7 @@ function measure(names) {
 
 const server = await createServer({ root, logLevel: 'error', appType: 'custom', server: { middlewareMode: true } });
 try {
+  const { pairContext, minimumPairSamples } = await server.ssrLoadModule('/src/core/recommendation/pairCatalog.ts');
   const [{ recommendNames }, { filterCharacters }, { analyzeBazi }, { BAZI_GOLDEN_CASES }, runtime] =
     await Promise.all([
       server.ssrLoadModule('/src/core/recommendation/index.ts'),
@@ -45,11 +46,13 @@ try {
   const unique = new Set();
   const result = {
     lists: 0, listsWithOverlap: 0, sharedTermPairs: 0, termsInThreeOrMore: 0,
-    levelSumAtMostMinusTwo: 0, bothAtMaxLevel: 0,
+    levelSumAtMostMinusTwo: 0, bothAtMaxLevel: 0, sparsePairs: 0, sharedAcrossSurnames: 0,
   };
   for (const { bazi } of BAZI_GOLDEN_CASES.slice(0, expanded ? 3 : 1)) {
     const tendencies = analyzeBazi(bazi).namingTendencies;
     for (const gender of ['male', 'female']) {
+      // Compare different surnames only within the same birth chart and gender.
+      const seen = new Map();
       const characters = filterCharacters(runtime.characters, { gender, maxRarity: 0.5 });
       const genderExpression = gender === 'male' ? 'masculine' : 'feminine';
       for (const surname of surnames) {
@@ -64,6 +67,12 @@ try {
         for (const { givenName } of names) {
           unique.add(givenName);
           const [a, b] = givenName;
+          const evidence = pairContext.evidence(a, b);
+          if (!evidence) throw new Error('日常搭配缺少语料记录');
+          result.sparsePairs += Number(evidence.surnames < 2 * minimumPairSamples);
+          const prior = seen.get(givenName) ?? 0;
+          result.sharedAcrossSurnames += prior;
+          seen.set(givenName, prior + 1);
           const total = (starts.get(a)?.level ?? 0) + (ends.get(b)?.level ?? 0);
           result.levelSumAtMostMinusTwo += Number(total <= -2);
           result.bothAtMaxLevel += Number(total === 16);

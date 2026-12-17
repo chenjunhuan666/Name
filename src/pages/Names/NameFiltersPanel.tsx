@@ -4,6 +4,7 @@ import { collectFavoritePreference } from '../../core/recommendation/favoritePre
 import { FIVE_ELEMENTS } from '../../data/fiveElements';
 import type { NameFilters } from '../../store/nameFilters';
 import { useNaming } from '../../store/useNaming';
+import { ScoreWeightPanel } from './ScoreWeightPanel';
 import type { Gender, NamingPreference } from '../../types';
 
 const styleOptions = ['全部', ...NAMING_STYLE_OPTIONS] as const;
@@ -93,7 +94,7 @@ export function NameFiltersPanel() {
               key={value}
               onClick={() => updateFilters({
                 mode: value,
-                sortBy: value === 'everyday' ? 'recommended' : 'score',
+                sortBy: value === 'everyday' && !state.nameFilters.scoreWeights ? 'recommended' : 'score',
               })}
               type="button"
             >
@@ -274,6 +275,7 @@ export function NameFiltersPanel() {
         </label>
         {mode === 'everyday' && <FavoriteFilter />}
       </div>
+      <ScoreWeightPanel />
     </section>
   );
 }

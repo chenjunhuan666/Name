@@ -1,7 +1,12 @@
 import { SHAPE_SCORE } from '../../config/namingScore';
 import { HIGH_FREQUENCY_NAMING_CHARACTERS } from '../../data/namingConstraints';
-import type { NamingCharacter } from '../../types';
+import type { NamingCharacter, NamingPreference } from '../../types';
 import { partnerSpread } from './pairCatalog';
+
+export function usesContemporaryStyle(preference?: NamingPreference) {
+  return !preference?.styles.includes('古典')
+    && (!preference?.classicPreference || preference.classicPreference === 'none');
+}
 
 export function strokePenalty(left: number | undefined, right: number | undefined): number {
   if (!left || !right) return 0;

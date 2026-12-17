@@ -1,6 +1,7 @@
 import { assessSemanticRoleRelation, inferSemanticRoles } from '../../data/semanticRoles';
 import type { NamingCharacter } from '../../types';
 import { languageCosts, readLanguage } from './languageContext';
+import { emphasisCost } from './meaningContext';
 import { pairContext, partnerSpread } from './pairCatalog';
 import { surnameFit, surnamePreference } from './surnameUsage';
 
@@ -21,6 +22,10 @@ function sensesOf(item: NamingCharacter) {
   const result = describe(item);
   senses.set(item, result);
   return result;
+}
+
+export function meaningTerms(item: NamingCharacter): readonly string[] {
+  return sensesOf(item).terms;
 }
 
 type Senses = ReturnType<typeof describe>;
@@ -97,6 +102,7 @@ function surnameMeaning(
 export function assessNameContext(
   surname: string, first: NamingCharacter, last: NamingCharacter, surnameChar?: NamingCharacter,
   reading = readLanguage(surname, first.char + last.char),
+  checkEmphasis = true,
 ) {
   const a = sensesOf(first);
   const b = sensesOf(last);
@@ -120,7 +126,8 @@ export function assessNameContext(
   // support, check if both characters normally fill the same role instead.
   const substitutes = pairContext.substitutes(first.char, last.char);
   const competing = Math.max(0, substitutes - 0.1) * (1 - support) * (sharedRole(a, b) || sameRadical ? 8 : 5);
-  const redundancy = Math.max(repetitionCost * (1 - support * 0.4), competing,
+  const emphasis = checkEmphasis && relation !== 'coherent' ? emphasisCost(first, last, affinity) : 0;
+  const redundancy = Math.max(repetitionCost * (1 - support * 0.4), competing, emphasis,
     relation === 'repetitive' ? 1.5 * (1 - support) : 0);
   // Two characters that both occur in many widely used combinations
   // need some evidence of a specific connection to each other. One
@@ -130,12 +137,13 @@ export function assessNameContext(
   // Slot preferences are included in the search upper bound. Two separately
   // favored letters must not offset a redundant three-character reading.
   const wholeName = Math.max(repetition, language.boundary);
-  const slotBonus = wholeName > 0 ? surnameFit(surname, first.char, last.char).bonus : 0;
-  const overlap = slotBonus * Math.min(1, wholeName / 4);
+  const conflict = Math.max(wholeName, emphasis);
+  const slotBonus = conflict > 0 ? surnameFit(surname, first.char, last.char).bonus : 0;
+  const overlap = slotBonus * Math.min(1, conflict / 4);
   const structure = relation === 'conflicting' ? 3
     : relation === 'fragment' && !recorded ? 2 : 0;
   return {
-    affinity, relation, redundancy, wholeName, harmony, language, substitutes, support, routine,
+    affinity, relation, redundancy, emphasis, wholeName, harmony, language, substitutes, support, routine,
     // All costs are nonnegative, so the lazy selector can still stop at
     // the current upper bound. Context can influence, never exclude, a name.
     penalty: (1 - affinity) * 2.25 + (1 - harmony) * 0.75 + wholeName + overlap + structure

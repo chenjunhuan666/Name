@@ -1,14 +1,17 @@
 import type { GeneratedName } from '../../types';
-import { generateNamesV2, type GenerateNamesOptions } from '../naming/nameGenerator';
+import { generateNamesV2 } from '../naming/nameGenerator';
 import { normalizePinyin } from '../naming/phonetic';
+import { remainingWeightCost, withScoreWeights } from '../scoreWeights';
+import { usesContemporaryStyle } from './everydayStyle';
 import { createStyleWindow } from './nameSimilarity';
-import type { CandidatePair, PairPool } from './pairPool';
+import type { CandidatePair, PairPool, PairRequest } from './pairPool';
 
 const READING_GAP = 10;
 const MAX_READING_USES = 3;
 
 interface Proposal {
   pair: CandidatePair;
+  verifiedName?: GeneratedName;
   reading: string;
   freeSounds: string[];
   priority: number;
@@ -22,16 +25,17 @@ interface SelectionPolicy {
 
 export function selectNames(
   { candidates, evaluate }: PairPool,
-  request: GenerateNamesOptions,
+  request: PairRequest,
   limit: number,
   policy?: SelectionPolicy,
 ): GeneratedName[] {
   const required = new Set(request.preference?.includeCharacters);
   // The window only makes sense when selection order is preserved.
   const styles = policy?.sortAfterSelection || required.size >= 2
-    ? undefined : createStyleWindow(required, READING_GAP - 1);
+    ? undefined : createStyleWindow(required, READING_GAP - 1, usesContemporaryStyle(request.preference));
   const usage = new Map<string, { position: number; count: number }>();
   const usedReadings = new Set<string>();
+  const usedStarts = new Set<string>();
   // Reuse the scored proposals. Spacing can only reduce a priority, so once
   // a whole score band is below the current winner there is no need to scan it.
   const pending = new Map<number, Set<Proposal>>();
@@ -39,12 +43,20 @@ export function selectNames(
   let verified = 0;
   let cursor = 0;
 
+  function enqueue(proposal: Proposal) {
+    const key = Math.floor(proposal.priority);
+    const band = pending.get(key) ?? new Set<Proposal>();
+    band.add(proposal);
+    pending.set(key, band);
+    return band;
+  }
+
   function nextProposal(): Proposal | undefined {
     let best: Proposal | undefined;
     let bestPriority = -Infinity;
     function consider(proposal: Proposal, band: Set<Proposal>) {
       const { pair, reading, freeSounds } = proposal;
-      if (usedReadings.has(reading)) {
+      if (usedStarts.has(pair.first.char) || usedReadings.has(reading)) {
         band.delete(proposal);
         return;
       }
@@ -78,6 +90,7 @@ export function selectNames(
     }
     while (cursor < candidates.length && candidates[cursor].upperBound >= bestPriority) {
       const pair = candidates[cursor++];
+      if (usedStarts.has(pair.first.char)) continue;
       const priority = evaluate(pair);
       if (priority === undefined) continue;
       const characters = [pair.first, pair.last];
@@ -85,11 +98,7 @@ export function selectNames(
       const reading = [...sounds].sort().join('-');
       const freeSounds = sounds.filter((_, i) => !required.has(characters[i].char));
       const proposal = { pair, priority, reading, freeSounds };
-      const key = Math.floor(priority);
-      const band = pending.get(key) ?? new Set<Proposal>();
-      band.add(proposal);
-      pending.set(key, band);
-      consider(proposal, band);
+      consider(proposal, enqueue(proposal));
     }
     return best;
   }
@@ -101,12 +110,23 @@ export function selectNames(
     pending.get(Math.floor(proposal.priority))!.delete(proposal);
     const { first, last } = pair;
     // Only a verified pair in the requested order can consume a display slot.
-    const name = generateNamesV2({ ...request, characters: [first, last], limit: 2 })
+    let name = proposal.verifiedName ?? generateNamesV2({ ...request, characters: [first, last], limit: 2 })
       .find(({ givenName }) => givenName === first.char + last.char);
     if (!name) continue;
+    // Only a provisional winner needs a full score. Reconsider it at its
+    // adjusted priority before it can reserve a character or a sound.
+    if (request.scoreWeights && !proposal.verifiedName) {
+      const cost = remainingWeightCost(name.scoreBreakdown, request.scoreWeights);
+      name = withScoreWeights(name, request.scoreWeights);
+      if (cost > 0) {
+        enqueue({ ...proposal, priority: proposal.priority - cost, verifiedName: name });
+        continue;
+      }
+    }
     verified++;
     if (policy && !policy.accept(names, name)) continue;
     styles?.accept(name);
+    if (!required.has(first.char)) usedStarts.add(first.char);
     usedReadings.add(reading);
     for (const sound of new Set(freeSounds)) {
       usage.set(sound, { position: names.length, count: (usage.get(sound)?.count ?? 0) + 1 });

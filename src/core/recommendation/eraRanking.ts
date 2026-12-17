@@ -13,11 +13,24 @@ function partnerCost(value = 0) {
   return Math.min(0.5, 2.5 * Math.max(0, -value - 0.0625, value - 0.375));
 }
 
+// The catalogue counts distinct surnames across all periods. Broad coverage
+// supports a spelling, but cannot by itself establish contemporary usage.
+// Only attenuate the positive, directly observed part of the ranking.
+function coverageDiscount(strength: number, endings?: number, beginnings?: number) {
+  if (strength <= 0 || endings === undefined || beginnings === undefined) return 0;
+  // The weaker side limits the evidence. At opposite signs neither term
+  // can be positive. Use the same eighths as the position profile.
+  const earlier = -8 * Math.max(endings, beginnings);
+  const recent = 4 * (Math.min(endings, beginnings) - 0.375);
+  const agreement = Math.min(1, Math.max(0, earlier, recent));
+  return Math.max(0, strength - 2) / 4 + strength * 0.375 * agreement;
+}
+
 export function createEraPenalty(
   { partnerMean }: Pick<ReturnType<typeof createPairContext>, 'partnerMean'>,
   starts: ReadonlyMap<string, number>, ends: ReadonlyMap<string, number>,
 ) {
-  return (first: string, last: string, required: readonly string[]) => {
+  return (first: string, last: string, required: readonly string[], strength = 0) => {
     if (required.length === 2) return 0;
     const a = starts.get(first) ?? 0;
     const b = ends.get(last) ?? 0;
@@ -31,6 +44,7 @@ export function createEraPenalty(
     const beginnings = partnerMean(last, 'last', first, starts, 6);
     const gap = endings === undefined || beginnings === undefined
       ? 0 : Math.min(0.5, 2 * (endings - beginnings) ** 2);
-    return base + partnerCost(endings) + partnerCost(beginnings) + gap;
+    return base + partnerCost(endings) + partnerCost(beginnings) + gap
+      + coverageDiscount(strength, endings, beginnings);
   };
 }

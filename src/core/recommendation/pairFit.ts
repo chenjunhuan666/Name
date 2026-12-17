@@ -1,7 +1,9 @@
 import type { NamingPreference } from '../../types';
+import { eraPenalty } from './eraContext';
 import { minimumPairSamples, pairContext } from './pairCatalog';
 
 type Expression = NamingPreference['genderExpression'];
+type Evidence = NonNullable<ReturnType<typeof pairContext.evidence>>;
 const OPPOSITE_PENALTY = 10;
 
 // Estimate the fit of the two positions without letting a pair validate
@@ -13,14 +15,9 @@ function positionFit(first: string, last: string, preferred: Expression) {
   return { conflict, agreement: Math.max(left, right), score: left + right - 3 * conflict };
 }
 
-export function pairFit(
-  first: string, last: string, preferred: Expression, requiredCount: number, knownStrength?: number,
+function genderFit(
+  first: string, last: string, preferred: Expression, requiredCount: number, pair: Evidence, strength: number,
 ): number | undefined {
-  const pair = pairContext.evidence(first, last);
-  if (!pair) return positionFit(first, last, preferred).score;
-
-  // Free combinations leave more room for previously unseen partners.
-  const strength = knownStrength ?? (pair.strength ?? 0) * 0.4;
   if (preferred === 'neutral') return strength + 2;
   if (pair.gender !== preferred && pair.gender !== 'neutral') {
     // When completing one character, don't fill a short list with names
@@ -42,4 +39,23 @@ export function pairFit(
   }
   const uncertainty = 2 - pair.surnames / minimumPairSamples;
   return observed - uncertainty * estimate.conflict * Math.max(0, observed - estimate.score);
+}
+
+// The catalogue provides a direct strength only for everyday retrieval.
+// Free combinations already attenuate that signal and need no second discount.
+export function createPairFit(preferred: Expression, required: readonly string[], useEra: boolean) {
+  return (first: string, last: string, knownStrength?: number) => {
+    const pair = pairContext.evidence(first, last);
+    const fit = pair
+      ? genderFit(first, last, preferred, required.length, pair, knownStrength ?? (pair.strength ?? 0) * 0.4)
+      : positionFit(first, last, preferred).score;
+    if (fit === undefined || !useEra) return fit;
+    const era = eraPenalty(first, last, required, knownStrength);
+    if (!pair || required.length || knownStrength === undefined || knownStrength <= 0) return fit - era;
+
+    // Five surnames earn half the positive bonus, ten earn it in full.
+    // Never soften negative evidence or discount the gender match itself.
+    const uncertainty = Math.max(0, 2 - pair.surnames / minimumPairSamples);
+    return fit - era - knownStrength * uncertainty / 2;
+  };
 }

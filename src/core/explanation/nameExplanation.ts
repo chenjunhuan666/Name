@@ -1,4 +1,5 @@
 import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
+import { weightsFor } from '../scoreWeights';
 import type {
   ExplanationBundle,
   ExplanationItem,
@@ -13,6 +14,7 @@ export function createNameExplanationBundle(
   name: GeneratedName,
 ): ExplanationBundle {
   const semantic = name.semanticAssessment;
+  const weights = weightsFor(name);
   const ordinary: ExplanationItem[] = [
     {
       id: 'name-element-fit',
@@ -76,7 +78,7 @@ export function createNameExplanationBundle(
     return {
       id: `name-score-${dimension.key}`,
       title: dimension.label,
-      summary: `${score} 分，占综合分权重 ${dimension.weight}%。`,
+      summary: `${score} 分，占综合分权重 ${weights[dimension.key]}%。`,
       detail: name.scoreExplanations[dimension.key] ??
         '旧版收藏记录未包含该维度，展示兼容性中性说明。',
       ...(dimension.key === 'classic' && name.classic

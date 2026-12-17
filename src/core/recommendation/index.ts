@@ -1,6 +1,7 @@
 import { FEATURES } from '../../config/featureFlags';
 import { GENERATOR_LIMITS } from '../../config/namingScore';
 import { attachNameExplanations } from '../explanation';
+import { isDefaultWeights, normalizeWeights } from '../scoreWeights';
 import type { GenerateNamesOptions } from '../naming/nameGenerator';
 import type { ClassicSource, ClassicWork, GeneratedName, NamingPreference } from '../../types';
 import { combinedNames } from './combinedNames';
@@ -52,7 +53,9 @@ export function recommendNames(
   const classicWorks = selectWorks(options);
   const pronunciations = options.pronunciations?.filter(({ char }) => surname.includes(char));
   const surnameChar = options.surnameChar ?? options.characters.find(({ char }) => char === surname);
-  const request = { ...options, surname, surnameChar, pronunciations, classicWorks };
+  const weights = options.scoreWeights && normalizeWeights(options.scoreWeights);
+  const scoreWeights = weights && !isDefaultWeights(weights) ? weights : undefined;
+  const request = { ...options, surname, surnameChar, pronunciations, classicWorks, scoreWeights };
   if (mode === 'everyday') {
     const names = selectNames(prepareEverydayPairs(request, favoritePreference), request, limit);
     if (names.length) {

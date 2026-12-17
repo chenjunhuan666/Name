@@ -23,7 +23,7 @@ type SortKey = NameFilters['sortBy'];
 export function NamesPage() {
   const { state, dispatch } = useNaming();
   const location = useLocation();
-  const { mode, classicPreference, sortBy, visibleLimit, favoritePreference, preferDistinct } = state.nameFilters;
+  const { mode, classicPreference, sortBy, visibleLimit, favoritePreference, preferDistinct, scoreWeights } = state.nameFilters;
   const {
     isLoading, loadError, classicLoadWarning,
     characterCount, filteredCharacters, visibleCharacters,
@@ -76,7 +76,7 @@ export function NamesPage() {
                 ? '正在组合候选名…'
                 : loadError
                   ? '姓名生成暂不可用'
-                  : `共 ${generatedNames.length} 个候选名`}
+                  : `共 ${generatedNames.length} 个候选名${scoreWeights ? ' · 自定义权重' : ''}`}
             </p>
           </div>
           <label className="nameSortControl">
@@ -318,14 +318,14 @@ export function NamesPage() {
           <p className="eyebrow">评分说明</p>
           <h2>综合分不是吉凶分</h2>
           <p>
-            推荐时会参考不同年代的用字搭配，也会对照书面语和日常对话，留意连姓后是否容易听成普通词语。日常搭配会适当错开意象相近的名字。年代倾向和相似程度不计入综合分。指定两个字后，符合其他条件的搭配仍可查看。
+            每批推荐中，名的第一个字只出现一次，指定的包含字除外。推荐时会参考年代、搭配习惯和日常用语，这些判断独立于综合分。可在上方「评分权重」调整八项占比。
           </p>
           <ul>
             {NAMING_SCORE_DIMENSIONS.map((dimension) => (
               <li key={dimension.key}>
                 <span>{dimension.label}</span>
                 <strong>
-                  {dimension.weight}%
+                  {scoreWeights?.[dimension.key] ?? dimension.weight}%
                 </strong>
               </li>
             ))}

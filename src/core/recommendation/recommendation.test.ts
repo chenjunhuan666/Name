@@ -8,11 +8,13 @@ import { analyzeBazi } from '../bazi/strengthAnalysis';
 import { filterCharacters, loadCharacterLibrary } from '../characters/characterRepository';
 import { generateNames } from '../naming/nameGenerator';
 import { normalizePinyin } from '../naming/phonetic';
+import { defaultWeights, weightsFor, type ScoreWeights } from '../scoreWeights';
 import { createFavoriteNameRecord } from '../storage/namingPersistence';
 import { prepareEverydayPairs } from './everydayPairs';
 import { eraPenalty } from './eraContext';
 import { hasRecordedPair, pairContext, pairUsage } from './pairCatalog';
 import { surnameFit, surnamePreference } from './surnameUsage';
+import { createPairFit } from './pairFit';
 import type { PairPool } from './pairPool';
 import { assessNameContext, sharedImage } from './nameContext';
 import { createStyleWindow, stylePenalty } from './nameSimilarity';
@@ -70,6 +72,21 @@ function scoreAll(pool: PairPool) {
 }
 
 describe('日常搭配', () => {
+  it('日常搭配在五至十个姓氏间逐步增加正向加分，不重复调整自由组合或负向证据', () => {
+    const automatic = createPairFit('neutral', [], true);
+    const classic = createPairFit('neutral', [], false);
+    const examples = [...pairContext.entries()];
+    for (const [count, weight] of [[5, 0.5], [8, 0.8], [10, 1]]) {
+      const [[a, b]] = examples.find(([[first, last], n]) =>
+        n === count && pairContext.evidence(first, last)?.strength === 1)!;
+      expect(automatic(a, b, 1)).toBeCloseTo(2 + weight - eraPenalty(a, b, [], 1));
+      expect(automatic(a, b, -1)).toBeCloseTo(1 - eraPenalty(a, b, []));
+      expect(automatic(a, b)).toBeCloseTo(2.4 - eraPenalty(a, b, []));
+      expect(classic(a, b, 1)).toBe(3);
+      expect(createPairFit('neutral', [a], true)(a, b, 1)).toBeCloseTo(3 - eraPenalty(a, b, [a]));
+    }
+  });
+
   it('年代只微调自动选名，不影响古典风格、指定典籍和两个字的预览', () => {
     const base = request();
     const options = {
@@ -84,7 +101,8 @@ describe('日常搭配', () => {
     const original = priority({ styles: ['古典'] });
     expect(priority({ classicPreference: 'shijing' })).toBeCloseTo(original);
     expect(priority({ includeCharacters: ['清', '扬'] })).toBeCloseTo(original);
-    expect(priority({})).toBeCloseTo(original - eraPenalty('清', '扬', []));
+    const strength = pairContext.evidence('清', '扬')!.strength;
+    expect(priority({})).toBeCloseTo(original - eraPenalty('清', '扬', [], strength));
     expect(priority({ includeCharacters: ['清'] })).toBeCloseTo(original - eraPenalty('清', '扬', ['清']));
   });
 
@@ -142,10 +160,23 @@ describe('日常搭配', () => {
       .not.toEqual(names.slice(0, 10).map((name) => name.givenName));
   });
 
-  it('优先搭配暂时重音时延后参与，排满十个位置后可以回到列表', () => {
+  it('日常搭配和自由组合均按名首字整批去重，复姓、重排和指定字都遵循同一规则', () => {
+    const base = request();
+    for (const mode of ['everyday', 'combined'] as const) {
+      for (const surname of ['陈', '欧阳']) {
+        const { names } = recommendNames({ ...base, surname }, mode);
+        expect(names).toHaveLength(60);
+        expect(new Set(names.map(({ characters: [first] }) => first.char)).size).toBe(60);
+      }
+      const fixed = recommendNames({ ...base, preference: { ...preference, includeCharacters: ['冠'] } }, mode);
+      expect(fixed.names.filter(({ givenName }) => givenName.startsWith('冠')).length).toBeGreaterThan(1);
+    }
+  });
+
+  it('已入选的名首字整批只用一次，名尾字仍可在相隔十个位置后复用', () => {
     const options = request();
     const chars = new Map(options.characters.map((item) => [item.char, item]));
-    const pairs = '书恒 书明 安宁 景然 知远 晓航 焕新 雨轩 尚清 翰林 天悦'.split(' ');
+    const pairs = '书恒 书明 永恒 安宁 景然 知远 晓航 焕新 雨轩 尚清 翰林 天悦'.split(' ');
     const ranked: PairPool = {
       candidates: pairs.map(([first, last], i) => ({
         first: chars.get(first)!, last: chars.get(last)!, upperBound: 100 - i, order: i,
@@ -153,7 +184,7 @@ describe('日常搭配', () => {
       evaluate: (pair) => pair.upperBound,
     };
     const selected = selectNames(ranked, options, 11).map(({ givenName }) => givenName);
-    expect(selected).toEqual(['书恒', ...pairs.slice(2), '书明']);
+    expect(selected).toEqual(['书恒', ...pairs.slice(3), '永恒']);
     expect(selectNames(ranked, options, 5).map(({ givenName }) => givenName)).toEqual(selected.slice(0, 5));
     const filtered = selectNames(ranked, options, 1, {
       maxVerified: 2, accept: (_, name) => name.givenName !== '书恒',
@@ -195,6 +226,36 @@ describe('日常搭配', () => {
     window.accept(names[1]);
     window.accept(names[1]);
     expect(window.penalty(candidate)).toBe(0);
+  });
+
+  it('按不同的已选名字统计完整释义，跨字位计数，滚出窗口后恢复', () => {
+    const options = request('female');
+    const chars = new Map(options.characters.map((item) => [item.char, item]));
+    const [a, b, c] = ['思瑶', '奕璇', '晓晴'].map(([first, last]) =>
+      generateNames({ ...options, characters: [chars.get(first)!, chars.get(last)!] })
+        .find(({ givenName }) => givenName === first + last)!);
+    const candidate = {
+      first: { ...chars.get('琳')!, meaning: '美玉、首饰、美玉' }, last: chars.get('雅')!, order: 0, upperBound: 10,
+    };
+    const window = createStyleWindow(new Set(), 2);
+    expect(window.penalty(candidate)).toBe(0);
+    window.accept(a);
+    expect(window.penalty(candidate)).toBe(1);
+    window.accept(b);
+    expect(window.penalty(candidate)).toBe(2);
+    window.accept(c);
+    expect(window.penalty(candidate)).toBe(1);
+    window.accept(c);
+    expect(window.penalty(candidate)).toBeLessThan(1);
+
+    const fixed = createStyleWindow(new Set(['琳']), 2);
+    fixed.accept(a);
+    fixed.accept(b);
+    expect(fixed.penalty(candidate)).toBeLessThanOrEqual(0.5);
+    const classic = createStyleWindow(new Set(), 2, false);
+    classic.accept(a);
+    classic.accept(b);
+    expect(classic.penalty(candidate)).toBeLessThanOrEqual(1);
   });
 
   it('整名比较区分惯用搭配与标签巧合，指定的字不参与比较', () => {
@@ -264,6 +325,40 @@ describe('日常搭配', () => {
     expect(after[8].scoreBreakdown.classic).toBe(100);
     expect(after[8].score).toBeGreaterThan(before[8].score);
     expect(after[8].explanations?.ordinary.some(({ id }) => id === 'name-classic')).toBe(true);
+  });
+
+  it('自定义权重在入选之前生效，恢复默认后保留原排序、分数和解释', () => {
+    const options = { ...request(), limit: 5 };
+    const before = recommendNames(options).names;
+    const given = before[1].givenName;
+    const cited = { ...options, classicWorks: [{ ...classical, lines: [given] }], limit: 1 };
+    const scoreWeights = { ...defaultWeights, classic: 65, element: 0, meaning: 0, rarity: 0, shape: 0 };
+    const [winner] = recommendNames({ ...cited, scoreWeights }).names;
+    expect(winner.givenName).toBe(given);
+    expect(winner.scoreBreakdown.classic).toBe(100);
+    expect(weightsFor(winner)).toEqual(scoreWeights);
+    expect(winner.explanations?.professional.find(({ id }) => id === 'name-score-classic')?.summary).toContain('65%');
+    expect(recommendNames({ ...options, scoreWeights: defaultWeights }).names).toEqual(before);
+    expect(recommendNames(cited).names[0].id).toBe(before[0].id);
+  });
+
+  it('音律设为 100% 时两种模式、双字预览和自动回退用同一口径，仍执行硬性过滤', () => {
+    const scoreWeights = Object.fromEntries(Object.keys(defaultWeights)
+      .map((key) => [key, key === 'phonetic' ? 100 : 0])) as ScoreWeights;
+    const base = { ...request(), scoreWeights };
+    for (const mode of ['everyday', 'combined'] as const) {
+      for (const includeCharacters of [[], ['大', '火']]) {
+        const { names, source } = recommendNames({ ...base, preference: { ...preference, includeCharacters } }, mode);
+        expect(names.length).toBeGreaterThan(0);
+        if (includeCharacters.length) expect(source).toBe('combined');
+        expect(names.every((name) => name.score === name.scoreBreakdown.phonetic)).toBe(true);
+        expect(names.every((name) => weightsFor(name).phonetic === 100)).toBe(true);
+        if (source === 'combined') expect(names.every((name, i) => !i || names[i - 1].score >= name.score)).toBe(true);
+      }
+      const blocked = recommendNames({ ...base, surname: '史',
+        characters: characters.filter(({ char }) => '珍香'.includes(char)) }, mode);
+      expect(blocked.names.map((name) => name.fullName)).not.toContain('史珍香');
+    }
   });
 
   it('指定用字可反复出现，服从排除、复姓读音和显式典籍限制', () => {
@@ -425,6 +520,52 @@ describe('整名语义筛选', () => {
       const { names } = recommendNames(options, mode);
       expect(names.some(({ fullName }) => ['杜杜鹃', '杜鹃花'].includes(fullName))).toBe(false);
     }
+  });
+
+  it('简短释义用词不同时也能识别刻意叠加强调，单字或共同风格不单独降权', () => {
+    const chars = new Map(characters.map((item) => [item.char, item]));
+    function context([a, b]: string, enabled = true) {
+      return assessNameContext('陈', chars.get(a)!, chars.get(b)!, chars.get('陈'), undefined, enabled);
+    }
+    for (const given of ['冠雄', '冠杰', '冠豪', '伟超', '瑞福']) {
+      expect(context(given).emphasis, given).toBeGreaterThan(0);
+      expect(context(given).penalty, given).toBeGreaterThanOrEqual(context(given, false).penalty);
+    }
+    const extra = context('冠雄').penalty - context('冠雄', false).penalty;
+    expect(extra).toBeGreaterThan(surnameFit('陈', '冠', '雄').bonus);
+    for (const given of ['冠宇', '冠华', '冠霖', '启雄', '俊杰', '思远', '景初', '书恒', '思言', '安宁', '晨曦', '婉清']) {
+      expect(context(given), given).toEqual(context(given, false));
+    }
+    const otherStyle: NamingCharacter = { ...chars.get('雄')!, styleTags: ['书卷'] };
+    expect(assessNameContext('陈', chars.get('冠')!, otherStyle).emphasis).toBe(0);
+  });
+
+  it('陈姓自动推荐降低刻意搭配的顺序，指定两个字时两种模式都可预览', () => {
+    const base = request();
+    const auto = recommendNames({ ...base, limit: 10 });
+    expect(auto.names).toHaveLength(10);
+    expect(auto.names.map((name) => name.fullName)).not.toContain('陈冠雄');
+    const fixed = { ...base, preference: { ...base.preference, includeCharacters: ['冠', '雄'] } };
+    for (const mode of ['everyday', 'combined'] as const) {
+      expect(recommendNames(fixed, mode).names.map((name) => name.fullName)).toContain('陈冠雄');
+    }
+  });
+
+  it('只调整自动推荐和单字补全，候选少时仍能选到原搭配', () => {
+    const base = request();
+    const options = { ...base, characters: base.characters.filter(({ char }) => '冠雄'.includes(char)) };
+    expect(recommendNames(options).names.map((name) => name.fullName)).toContain('陈冠雄');
+    // Compare costs after the upper bound so era and style preferences cancel out.
+    function cost(extra: Partial<NamingPreference>) {
+      const pool = prepareEverydayPairs({ ...options, preference: { ...base.preference, ...extra } });
+      const pair = pool.candidates.find(({ first }) => first.char === '冠')!;
+      return pair.upperBound - pool.evaluate(pair)!;
+    }
+    const automatic = cost({});
+    const preview = cost({ includeCharacters: ['冠', '雄'] });
+    expect(automatic).toBeGreaterThan(preview);
+    expect(cost({ includeCharacters: ['冠'] })).toBeCloseTo(automatic);
+    expect(cost({ styles: ['古典'] })).toBeCloseTo(preview);
   });
 
   it('词表外也能从释义发现重复，风格相近不代表同义', () => {

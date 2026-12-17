@@ -4,6 +4,7 @@ import type { GeneratedName } from '../../types';
 import { attachNameExplanations } from '../explanation';
 import { rerankForDiversity } from '../naming/diversity';
 import { generateNames } from '../naming/nameGenerator';
+import { withScoreWeights } from '../scoreWeights';
 import { createPairPool, type PairRequest } from './pairPool';
 import { selectNames } from './selectNames';
 
@@ -52,10 +53,16 @@ export function combinedNames(request: PairRequest, limit: number): GeneratedNam
   const required = new Set(request.preference?.includeCharacters);
   if (required.size > 2) return [];
   // Keep both requested orders available, subject to every generator filter.
-  if (required.size === 2) return generateNames(request);
+  if (required.size === 2) {
+    const { scoreWeights } = request;
+    if (!scoreWeights) return generateNames(request);
+    const names = generateNames({ ...request, limit: 2 })
+      .map((name) => withScoreWeights(name, scoreWeights)).sort(compareScores).slice(0, limit);
+    return attachNameExplanations(names, FEATURES.advancedExplanation);
+  }
 
   // Reserve extra partners before applying the original per-position,
-  // element and source caps. Display scores remain the original V2 scores.
+  // element and source caps.
   const pool = prepareCombinations(request);
   const target = required.size
     ? Math.min(limit, DIVERSITY_LIMITS.firstCharacter + DIVERSITY_LIMITS.secondCharacter)

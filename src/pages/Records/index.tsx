@@ -83,6 +83,7 @@ export function RecordsPage() {
                   <Link
                     className="textLink"
                     to={`/names/${favorite.name.id}`}
+                    state={{ record: 'favorite' }}
                   >
                     查看详情 →
                   </Link>
@@ -180,7 +181,7 @@ export function RecordsPage() {
         {state.recentViews.length ? (
           <div className="recentViewList">
             {state.recentViews.map((record) => (
-              <Link key={record.name.id} to={`/names/${record.name.id}`}>
+              <Link key={record.name.id} to={`/names/${record.name.id}`} state={{ record: 'recent' }}>
                 <span>
                   <strong>{record.name.fullName}</strong>
                   <small>{record.name.pinyin}</small>
