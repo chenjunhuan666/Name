@@ -751,7 +751,7 @@ class DaoistAudioEngine {
     if (!ctx || !this.sfxBus) return;
     const freq = RITUAL_SEAL_NOTES[pillarIndex % RITUAL_SEAL_NOTES.length];
     const play = () => {
-      this.playBronzeQing(freq, 0.15, 1.5, this.sfxBus);
+      this.playBronzeQing(freq, 0.16, 2.0, this.sfxBus);
     };
     if (ctx.state === 'suspended') {
       void ctx.resume().then(play);
@@ -826,27 +826,27 @@ class DaoistAudioEngine {
 
         const filter = ctx.createBiquadFilter();
         filter.type = 'bandpass';
-        filter.Q.value = 2.4;
-        filter.frequency.setValueAtTime(360, now);
-        filter.frequency.exponentialRampToValueAtTime(1180, now + 0.18);
-        filter.frequency.exponentialRampToValueAtTime(480, now + 0.48);
+        filter.Q.value = 2.2;
+        filter.frequency.setValueAtTime(320, now);
+        filter.frequency.exponentialRampToValueAtTime(1060, now + 0.28);
+        filter.frequency.exponentialRampToValueAtTime(420, now + 0.88);
 
         const g = ctx.createGain();
         g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.07, now + 0.12);
-        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+        g.gain.linearRampToValueAtTime(0.075, now + 0.2);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.88);
 
         noise.connect(filter);
         filter.connect(g);
         g.connect(this.sfxBus);
         noise.start(now);
-        noise.stop(now + 0.5);
+        noise.stop(now + 0.92);
       }
 
-      this.playBronzeQing(659.25, 0.08, 0.85, this.sfxBus);
+      this.playBronzeQing(659.25, 0.085, 1.35, this.sfxBus);
       window.setTimeout(() => {
-        this.playBronzeQing(880.0, 0.07, 0.9, this.sfxBus);
-      }, 85);
+        this.playBronzeQing(880.0, 0.075, 1.45, this.sfxBus);
+      }, 160);
     }
   }
 }

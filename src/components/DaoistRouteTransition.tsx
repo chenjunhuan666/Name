@@ -49,7 +49,7 @@ export function DaoistRouteTransition({ children }: { children: ReactNode }) {
       setVeilState((prev) => ({ active: true, label, key: prev.key + 1 }));
       hideTimer = window.setTimeout(() => {
         setVeilState((prev) => ({ ...prev, active: false }));
-      }, 620);
+      }, 1280);
     }, 0);
 
     return () => {

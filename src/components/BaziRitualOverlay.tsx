@@ -41,7 +41,7 @@ export function BaziRitualOverlay({
     }
 
     const timers: number[] = [];
-    const stampDelays = [140, 350, 560, 770];
+    const stampDelays = [420, 920, 1420, 1920];
 
     stampDelays.forEach((delay, idx) => {
       timers.push(
@@ -55,13 +55,13 @@ export function BaziRitualOverlay({
     timers.push(
       window.setTimeout(() => {
         setClosing(true);
-      }, 1160),
+      }, 2780),
     );
 
     timers.push(
       window.setTimeout(() => {
         finishOnce();
-      }, 1440),
+      }, 3320),
     );
 
     return () => {
@@ -119,7 +119,13 @@ export function BaziRitualOverlay({
           })}
         </div>
 
-        <p className="ritualOverlay__summary">
+        <p
+          className={
+            revealedCount >= 4
+              ? 'ritualOverlay__summary isVisible'
+              : 'ritualOverlay__summary'
+          }
+        >
           日主 {analysis.dayMaster.stem}
           {analysis.dayMaster.element} · 月令 {analysis.monthCommand}
         </p>
