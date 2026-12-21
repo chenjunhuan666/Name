@@ -1,0 +1,19 @@
+{
+  "snapshot": "d0b3ce977e96a47177b59de1a957cc952de4d9468aca1a61048e8ec52645c38c",
+  "queue": "3710ff0137449c55cabc564d09ebd0052231120ecbfc6dd99bfc3f75bb25d327",
+  "labels": [
+    "ABAAABABAB",
+    "AAABA=AAAB",
+    "BAAABBBAAA",
+    "BABAA=ABAA",
+    "AABAAABBAA",
+    "BBABABBBBA",
+    "BAABBBBAAB",
+    "ABBABAABBA",
+    "BABABBBAAB",
+    "BABABBAABA",
+    "BABAABA=BA",
+    "BABABBAABB",
+    "A=ABBAABA"
+  ]
+}

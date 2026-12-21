@@ -105,7 +105,7 @@ async function reserved() {
   return held;
 }
 
-async function capture(runtime, load, full = false) {
+async function capture(runtime, load, full = false, replayFine = false) {
   const { createRecommendationEngine, inspectRecommendations } = await load('recommendation/index');
   const { evaluateRecommendations } = await load('recommendation/quality');
   const { pairContext } = await load('recommendation/pairCatalog');
@@ -128,8 +128,8 @@ async function capture(runtime, load, full = false) {
       for (const style of protocol.styles) {
         const filters = { ...runtime.initialNameFilters, gender, style };
         const request = runtime.prepareRecommendation(runtime.library, surname, undefined, filters);
-        const live = inspectRecommendations({ ...request, surname: '' }).diagnostics.config;
-        if (digest(live) !== digest({ ...v15, styleGeneration: 'supported' })) throw new Error('默认配置漂移');
+        const { fineOrder, ...live } = inspectRecommendations({ ...request, surname: '' }).diagnostics.config;
+        if (!fineOrder || digest(live) !== digest({ ...v15, styleGeneration: 'supported' })) throw new Error('默认配置漂移');
         const run = (config) => {
           const result = createRecommendationEngine({ ...config, candidateSubset }).inspect(request);
           const { violations } = evaluateRecommendations(request, result, filters);
@@ -143,7 +143,9 @@ async function capture(runtime, load, full = false) {
             opposing: order.filter((g) => pairContext.expression(g[0], g[1]) === opposite).length,
             modern: result.names.slice(0, protocol.depth).map((n) => n.scoreBreakdown.modern) };
         };
-        rows.push({ surname, gender, style, prior: run(second && !full ? firstTrial : v15), next: run(second ? live : firstTrial) });
+        const prior = replayFine ? live : second && !full ? firstTrial : v15;
+        const next = replayFine ? { ...live, fineOrder } : second ? live : firstTrial;
+        rows.push({ surname, gender, style, prior: run(prior), next: run(next) });
       }
     }
   }
@@ -241,6 +243,32 @@ function comparePreferences(pairs, votes, arm, shared = false) {
     withTies: fraction(correct + tied / 2, decisive + tied) };
 }
 
+// Development only. Keep the previously reviewed comparisons even if a
+// movement between positions 8 and 9 would change which names get paired.
+function replayPreferences(frozen, replay, pairs, votes) {
+  const ranks = new Map();
+  for (const [i, row] of replay.rows.entries()) {
+    const original = frozen.rows[i];
+    const head = (arm) => arm.order.slice(0, 10).sort();
+    if (key(row, '') !== key(original, '') || digest(row.prior) !== digest(original.next) ||
+        digest(head(row.prior)) !== digest(head(row.next))) throw new Error('开发集候选漂移');
+    row.next.order.slice(0, 10).forEach((g, rank) => ranks.set(key(row, g), rank));
+  }
+  const matched = [];
+  for (const [id, { next: prior }] of pairs) {
+    if (!prior) continue;
+    const [left, right] = id.split('/');
+    const a = ranks.get(left), b = ranks.get(left.slice(0, -right.length) + right);
+    if (a === undefined || b === undefined || a === b) throw new Error('开发集成对样本缺失');
+    matched.push([id, { prior, next: a < b ? 'A' : 'B' }]);
+  }
+  const groups = protocol.genders.flatMap((gender) => protocol.styles.map((style) => key({ gender, style, surname: '' }, '')));
+  for (const prefix of ['', ...groups]) {
+    const rows = matched.filter(([id]) => id.startsWith(prefix));
+    console.log(prefix || '开发集', comparePreferences(rows, votes, 'prior'), comparePreferences(rows, votes, 'next'));
+  }
+}
+
 function evaluate(snapshot, grades, pairs, votes) {
   function summary(rows, arm) {
     const all = rows.flatMap((row) => row[arm].order);
@@ -297,13 +325,18 @@ try {
   } else if (mode === '--queue') {
     const frozen = await read('frozen');
     printQueue(queueOf(frozen), frozen);
-  } else if (['--pairs', '--evaluate', '--check', '--gate'].includes(mode)) {
+  } else if (['--pairs', '--evaluate', '--check', '--gate', '--replay-fine'].includes(mode)) {
     const frozen = await read('frozen');
     const review = await read('review');
     const grades = labelsFor(queueOf(frozen), review, frozen, '012');
     const pairs = comparisons(frozen, grades);
     const queue = [...pairs.keys()].sort(byHash);
     if (mode === '--pairs') printQueue(queue, review);
+    else if (mode === '--replay-fine') {
+      if (!second) throw new Error('细排开发集复算需要 --fresh');
+      const votes = labelsFor(queue, await read('preferences'), review, 'AB=');
+      replayPreferences(frozen, await capture(runtime, load, false, true), pairs, votes);
+    }
     else {
       const votes = labelsFor(queue, await read('preferences'), review, 'AB=');
       const report = evaluate(frozen, grades, pairs, votes);
@@ -322,7 +355,7 @@ try {
       if (!report.generationPassed || (mode !== '--check' && !report.preferencePassed)) process.exitCode = 1;
     }
   } else {
-    throw new Error('Expected --split, --freeze, --queue, --pairs, --evaluate, --gate, --check or --full[-check] --fresh');
+    throw new Error('Expected --split, --freeze, --queue, --pairs, --evaluate, --gate, --check, --replay-fine --fresh or --full[-check] --fresh');
   }
 } finally {
   await server.close();

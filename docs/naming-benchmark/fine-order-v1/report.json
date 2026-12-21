@@ -1,0 +1,160 @@
+{
+  "baseline": "7e42f5cfca884e9e19b9c0765311bddb469c57a3d1c1cc5c6a19138ca81615ac",
+  "trial": "cece108d8fb3c2a82afc1362e12486fd8d8ff3fe8a5704fa28bfc3aec4832240",
+  "decisions": "799fe0fa6228050e8a8878008a8534912de45ac1f7441316a93b37c40438f1f1",
+  "review": "single-ai",
+  "labels": 711,
+  "comparisons": 129,
+  "catalog": {
+    "lists": 64,
+    "decisive": 102,
+    "ties": 4,
+    "unique": 74,
+    "before": {
+      "filled": 320,
+      "excellent": 182,
+      "poor": 5,
+      "wins": 55,
+      "agreement": 0.5392
+    },
+    "after": {
+      "filled": 320,
+      "excellent": 187,
+      "poor": 5,
+      "wins": 62,
+      "agreement": 0.6078
+    },
+    "fixed": 11,
+    "lost": 4,
+    "protectedHead": true,
+    "improved": true,
+    "passed": true
+  },
+  "groups": {
+    "male温润": {
+      "lists": 16,
+      "decisive": 10,
+      "ties": 2,
+      "unique": 3,
+      "before": {
+        "filled": 80,
+        "excellent": 30,
+        "poor": 1,
+        "wins": 4,
+        "agreement": 0.4
+      },
+      "after": {
+        "filled": 80,
+        "excellent": 30,
+        "poor": 1,
+        "wins": 8,
+        "agreement": 0.8
+      },
+      "fixed": 4,
+      "lost": 0,
+      "protectedHead": true,
+      "improved": true,
+      "passed": false
+    },
+    "male儒雅": {
+      "lists": 16,
+      "decisive": 31,
+      "ties": 2,
+      "unique": 25,
+      "before": {
+        "filled": 80,
+        "excellent": 48,
+        "poor": 0,
+        "wins": 16,
+        "agreement": 0.5161
+      },
+      "after": {
+        "filled": 80,
+        "excellent": 53,
+        "poor": 0,
+        "wins": 19,
+        "agreement": 0.6129
+      },
+      "fixed": 7,
+      "lost": 4,
+      "protectedHead": true,
+      "improved": true,
+      "passed": true
+    },
+    "female温润": {
+      "lists": 16,
+      "decisive": 45,
+      "ties": 0,
+      "unique": 38,
+      "before": {
+        "filled": 80,
+        "excellent": 60,
+        "poor": 0,
+        "wins": 26,
+        "agreement": 0.5778
+      },
+      "after": {
+        "filled": 80,
+        "excellent": 60,
+        "poor": 0,
+        "wins": 26,
+        "agreement": 0.5778
+      },
+      "fixed": 0,
+      "lost": 0,
+      "protectedHead": true,
+      "improved": false,
+      "passed": false
+    },
+    "female儒雅": {
+      "lists": 16,
+      "decisive": 16,
+      "ties": 0,
+      "unique": 8,
+      "before": {
+        "filled": 80,
+        "excellent": 44,
+        "poor": 4,
+        "wins": 9,
+        "agreement": 0.5625
+      },
+      "after": {
+        "filled": 80,
+        "excellent": 44,
+        "poor": 4,
+        "wins": 9,
+        "agreement": 0.5625
+      },
+      "fixed": 0,
+      "lost": 0,
+      "protectedHead": true,
+      "improved": false,
+      "passed": false
+    }
+  },
+  "probe": {
+    "lists": 16,
+    "decisive": 23,
+    "ties": 0,
+    "unique": 19,
+    "before": {
+      "filled": 80,
+      "excellent": 37,
+      "poor": 0,
+      "wins": 17,
+      "agreement": 0.7391
+    },
+    "after": {
+      "filled": 80,
+      "excellent": 38,
+      "poor": 0,
+      "wins": 11,
+      "agreement": 0.4783
+    },
+    "fixed": 0,
+    "lost": 6,
+    "protectedHead": true,
+    "improved": false,
+    "passed": false
+  }
+}

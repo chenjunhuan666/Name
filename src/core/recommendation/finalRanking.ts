@@ -9,6 +9,7 @@ import { refinementPriority } from './partnerEvidence';
 import { headCost, preferenceMargin, REFILL_MARGIN } from './masculineQuality';
 import { READING_GAP } from './selectNames';
 import type { GentleContext } from './gentleStyle';
+import { fineOrderEnabled, fineProfile, planFineOrder } from './fineOrder';
 
 export interface FinalRank {
   rank: number;
@@ -16,6 +17,8 @@ export interface FinalRank {
   preferenceCost: number;
   familiarityCost: number;
   daily?: ReturnType<typeof dailyPriority> & { from: number };
+  fine?: ReturnType<typeof fineProfile> & { from: number };
+  spacingFrom?: number;
   priority: number;
   promoted?: { from: number; gain: number; fewer: Repetitions };
   comparison?: NonNullable<ReturnType<typeof compareCandidates>> & { from: number; against: string };
@@ -281,6 +284,7 @@ function rankDaily(list: Entry[], distinct: boolean, policy: DailyOrder, gender?
 }
 
 interface RankingOptions {
+  fineOrder?: boolean;
   dailyOrder?: DailyOrder;
   gentle?: GentleContext;
   masculineSupply?: boolean;
@@ -294,7 +298,8 @@ interface RankingOptions {
 // A short request is truncated by the engine only after this entire pass.
 export function rankEveryday(
   names: readonly GeneratedName[], preference?: NamingPreference, trace?: Map<string, FinalRank>,
-  { preferDistinct = false, pairedRanking = false, refineOrder = false, protectHead = false, masculineSupply = false, gentle, dailyOrder }: RankingOptions = {},
+  { preferDistinct = false, pairedRanking = false, refineOrder = false, protectHead = false, masculineSupply = false,
+    gentle, dailyOrder, fineOrder }: RankingOptions = {},
 ) {
   const list = names.map((name, index) => describe(name, index, preference?.genderExpression ?? 'neutral', preferDistinct, gentle));
   for (let start = 0; start < list.length; start += READING_GAP) {
@@ -317,5 +322,17 @@ export function rankEveryday(
   if (masculineSupply) refillSecondBand(list);
   if (refineOrder && protectHead) protectFirstBand(list);
   if (dailyOrder) rankDaily(list, preferDistinct, dailyOrder, preference?.genderExpression);
+  if (gentle && preference && dailyOrder === 'supported' && fineOrderEnabled(preference, fineOrder)) {
+    const before = list.slice();
+    const profiles = before.slice(0, READING_GAP).map(({ name, final }, index) => {
+      final.fine = { ...fineProfile(name, final.orderCost, final.daily!, gentle, preference.genderExpression), from: index + 1 };
+      return final.fine;
+    });
+    planFineOrder(before.map((row) => row.name), profiles).forEach((original, index) => {
+      list[index] = before[original];
+      if (original >= READING_GAP && index !== original) list[index].final.spacingFrom = original + 1;
+      list[index].final.rank = index + 1;
+    });
+  }
   return list.map(({ name }) => name);
 }

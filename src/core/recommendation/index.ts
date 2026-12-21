@@ -55,6 +55,7 @@ export interface EngineConfig extends MasculineOptions, StyleOptions {
   // Experimental ranking is isolated from the public read-aloud examples.
   conversationScoring?: boolean;
   dailyOrder?: DailyOrder;
+  fineOrder?: boolean;
   pairedRanking?: boolean;
   masculineAdmission?: boolean;
   masculineSupply?: boolean;
@@ -180,6 +181,7 @@ function run(
       protectHead: masculine && config.protectHead,
       masculineSupply: masculine && config.masculineSupply,
       dailyOrder: config.dailyOrder,
+      fineOrder: regular && Boolean(expand?.gender) && config.fineOrder,
       gentle,
     }) : names;
     const selected = ranked.slice(0, limit);
@@ -240,6 +242,7 @@ const defaults: EngineConfig = {
   styleTail: 'guarded',
   dailyOrder: 'supported',
   styleGeneration: 'supported',
+  fineOrder: true,
 };
 const production = createRecommendationEngine(defaults);
 const warmPreview = createRecommendationEngine({ ...defaults, gentleStyle: true, warmInference: true });

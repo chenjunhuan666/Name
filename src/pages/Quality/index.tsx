@@ -104,6 +104,13 @@ export function QualityPage() {
                             性别偏离 {trace.final.daily.mismatch.toFixed(2)}，较生僻字的生僻度 {trace.final.daily.rare.toFixed(2)}。
                           </>}</p>
                       )}
+                      {trace.final?.spacingFrom && <p>为保留同音间隔，在同组内从第 {trace.final.spacingFrom} 位调整到这里。</p>}
+                      {trace.final?.fine && (
+                        <p>首屏细排前第 {trace.final.fine.from} 位，比较优先级 {trace.final.fine.order.toFixed(2)}。
+                          同位置搭配支持 {trace.final.fine.direction.toFixed(2)}，两字关联 {trace.final.fine.association.toFixed(2)}，
+                          性别协调 {trace.final.fine.genderFit.toFixed(2)}，口语风险 {trace.final.fine.voice.toFixed(2)}，
+                          听写风险 {trace.final.fine.writing.toFixed(2)}。只在前十名内比较，保留原综合分。</p>
+                      )}
                       {trace.final?.refinement && (
                         <p>组内细排前第 {trace.final.refinement.from} 位，细排优先级 {trace.final.refinement.order.toFixed(2)}。
                           {trace.final.refinement.protection !== undefined && <>首屏保护扣减 {trace.final.refinement.protection.toFixed(2)}。</>}

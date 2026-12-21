@@ -1,0 +1,85 @@
+{
+  "baseline": "fad6e24d37731ed09dc443eecfbbbc1898d3903955b0feced285a31ee00ed1a5",
+  "trial": "13896878caa1093f66fd42878e848ca799be62bbd51a6e79c35f14c113e121a2",
+  "decisions": "7d5e6a17accb29abcb77a10e8413b64b01633244c659eb62423aa08f71f8b11a",
+  "review": "single-ai",
+  "labels": 210,
+  "comparisons": 19,
+  "catalog": {
+    "lists": 32,
+    "decisive": 18,
+    "ties": 1,
+    "unique": 4,
+    "before": {
+      "filled": 160,
+      "excellent": 56,
+      "poor": 2,
+      "wins": 9,
+      "agreement": 0.5
+    },
+    "after": {
+      "filled": 160,
+      "excellent": 56,
+      "poor": 2,
+      "wins": 11,
+      "agreement": 0.6111
+    },
+    "fixed": 6,
+    "lost": 4,
+    "protectedHead": true,
+    "improved": true,
+    "passed": true
+  },
+  "groups": {
+    "male温润": {
+      "lists": 32,
+      "decisive": 18,
+      "ties": 1,
+      "unique": 4,
+      "before": {
+        "filled": 160,
+        "excellent": 56,
+        "poor": 2,
+        "wins": 9,
+        "agreement": 0.5
+      },
+      "after": {
+        "filled": 160,
+        "excellent": 56,
+        "poor": 2,
+        "wins": 11,
+        "agreement": 0.6111
+      },
+      "fixed": 6,
+      "lost": 4,
+      "protectedHead": true,
+      "improved": true,
+      "passed": true
+    }
+  },
+  "probe": {
+    "lists": 0,
+    "decisive": 0,
+    "ties": 0,
+    "unique": 0,
+    "before": {
+      "filled": 0,
+      "excellent": 0,
+      "poor": 0,
+      "wins": 0,
+      "agreement": null
+    },
+    "after": {
+      "filled": 0,
+      "excellent": 0,
+      "poor": 0,
+      "wins": 0,
+      "agreement": null
+    },
+    "fixed": 0,
+    "lost": 0,
+    "protectedHead": true,
+    "improved": false,
+    "passed": false
+  }
+}

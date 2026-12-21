@@ -10,11 +10,11 @@ const reports = new URL('../docs/naming-benchmark/reports/', import.meta.url);
 const option = process.argv[2];
 const conversation = option === '--check-conversation';
 const paired = option === '--check-paired' || option === '--write-paired';
-const version = Number(/^--check-v(6|9|1[0-5])$/u.exec(option)?.[1]);
+const version = Number(/^--check-v(6|9|1[0-6])$/u.exec(option)?.[1]);
 const historical = conversation || paired || Number.isInteger(version);
 const flag = option === '--write-paired' ? '--write' : historical ? '--check' : option;
 if (process.argv.length > 3 || (flag && !['--check', '--shadow', '--write', '--unreviewed'].includes(flag))) {
-  throw new Error('Use --check, --check-v6, --check-v9, --check-v10, --check-v11, --check-v12, --check-v13, --check-v14, --check-v15, --check-conversation, --check-paired, --write-paired, --shadow, --write, --unreviewed or no arguments.');
+  throw new Error('Use --check, --check-v6, --check-v9, --check-v10, --check-v11, --check-v12, --check-v13, --check-v14, --check-v15, --check-v16, --check-conversation, --check-paired, --write-paired, --shadow, --write, --unreviewed or no arguments.');
 }
 
 const server = await createServer({
@@ -34,12 +34,13 @@ try {
       ...(version >= 11 && { gentleStyle: ['清雅', '书卷', '儒雅'] }),
       ...(version >= 12 && { styleContrast: true, styleSupply: true }),
       ...(version >= 13 && { styleTail: 'guarded' }),
-      ...(version >= 14 && { dailyOrder: version === 15 ? 'supported' : true }) })
+      ...(version >= 14 && { dailyOrder: version >= 15 ? 'supported' : true }),
+      ...(version >= 16 && { styleGeneration: 'supported' }) })
     : { inspect: production.inspectRecommendations, recommend: production.recommendNames, replay: production.replayRecommendations };
   const { evaluateRecommendations, evaluateJudgments } = await load('quality');
   const { splitPinyin } = await server.ssrLoadModule('/src/core/naming/phonetic.ts');
   const previous = JSON.parse(await readFile(new URL('recommendation-quality-v2.json', reports), 'utf8'));
-  const review = await loadRecommendationReview(server, scenarios, evaluateJudgments, conversation, !historical);
+  const review = await loadRecommendationReview(server, scenarios, evaluateJudgments, conversation, !historical || version >= 16);
   const refillSample = JSON.parse(await readFile(new URL('../recommendation-refill-sample-v1.json', reports), 'utf8'));
   const baseline = JSON.parse(await readFile(new URL('recommendation-quality-v5.json', reports), 'utf8'));
   const failures = [];
@@ -191,7 +192,7 @@ try {
   }
 
   const release = measure(engine, true);
-  const schema = conversation ? 7 : release.config.styleGeneration ? 16
+  const schema = conversation ? 7 : release.config.fineOrder ? 17 : release.config.styleGeneration ? 16
     : release.config.dailyOrder === 'supported' ? 15 : release.config.dailyOrder ? 14
     : release.config.styleTail ? 13 : release.config.styleContrast || release.config.warmInference ? 12
     : release.config.gentleStyle ? 11 : release.config.masculineFit ? 10

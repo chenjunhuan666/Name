@@ -29,6 +29,8 @@
 
 初选和最终排序都考虑整名风格。风格偏离之外，性别证据不足、日常用语、年代感和两字搭配取最重一项，避免重复扣分。日常用语检查复用字义、口语和书面语统计，整条释义比同音同调的近似写法权重更高。开发环境的质量页可查看分项。风格影响推荐顺序，不改八项综合分。
 
+默认日常搭配中，男宝温润和男女儒雅会再做一次[首屏细排](src/core/recommendation/fineOrder.ts)。在原前十名中，结合整名自然度、连姓称呼、同音写法、两字在相同位置的其他人名搭配和性别倾向比较。轻微的发音特点允许保留，明显的称呼歧义、听写负担和性别冲突会限制前移。后续名字仅为保持相同音节至少间隔 10 位而在各自十名内调整，最多移动 4 位。无法满足间隔时缩小调整范围，必要时保留原序。各组成员和分数不变。女宝温润、少见搭配、同姓收藏参考、指定用字、手动调权和放宽温润用字沿用原排序。
+
 第十版在自动生成男宝日常搭配时先检查[整名性别协调](src/core/recommendation/masculineQuality.ts)。即使选了风格、少见搭配或收藏参考，这一步也在首字和读音被其他候选占用之前生效。单字都标为中性的搭配仍须核对完整字序。明确偏女性的组合不用于自动补齐，筛选较窄时可能少于 60 条。指定用字、自由组合、手动调整权重和女宝推荐保留原有行为。
 
 对性别证据不明确的组合，分别看首字搭配过的其他尾字和尾字搭配过的其他首字。每种有方向的搭配只计一次，排除当前组合及没有明确方向的记录。两个位置各有至少五种有效搭配、女名搭配数都更高，且两端的 `(女名数 - 男名数) / √(有效搭配数 + 6)` 之和达到 2，才放进备选。常规候选为空时才使用这批备选。这个经验值只反映语料里的搭配倾向。它不推断个人性别，也不改变姓名综合分。
@@ -172,14 +174,17 @@
 | `pnpm run benchmark:recommendation` | 输出 22 组页面场景和 9 组固定用例的结果。检查全部候选，按实际展示顺序统计前十名的语感信号。 |
 | `pnpm run benchmark:recommendation:sample <新文件路径>` | 用本地场景记录页面实际展示的全名、顺序和分数，拒绝覆盖已有文件。终端按摘要打乱输出去重全名，供隐藏名次和分数后评阅。 |
 | `pnpm run benchmark:recommendation:unreviewed` | 列出当前场景展示名单和「整名自然度」前 20 名中还未评阅的全名，供单独补评。 |
-| `pnpm run benchmark:recommendation:check` | 检查诊断与普通调用一致，核对[当前报告](docs/naming-benchmark/reports/recommendation-quality-v16.json)。约束违规或报告变化时失败。 |
-| `pnpm run benchmark:recommendation:v15:check` | 单独回放上一版日常排序，保留原评阅范围。 |
-| `pnpm run benchmark:recommendation:daily:check` | 复现两轮日常使用排序的冻结名单与盲评。保留第一轮未通过的结果，并检查第二轮与当前默认引擎是否一致。 |
+| `pnpm run benchmark:recommendation:check` | 检查诊断与普通调用一致，核对[当前报告](docs/naming-benchmark/reports/recommendation-quality-v17.json)。约束违规或报告变化时失败。 |
+| `pnpm run benchmark:recommendation:fine:check` | 复算首屏细排的独立评阅和换姓复验。检查分区、候选、分数、排序及偏好报告，已纳入 `benchmark:recommendation:acceptance:check`。 |
+| `pnpm run benchmark:recommendation:fine:gate` | 要求独立集整体和温润男名两组都达标。首次温润男名只有 10 对分出高下，命令返回失败。 |
+| `pnpm run benchmark:recommendation:v16:check` | 复算[首屏细排前的报告](docs/naming-benchmark/reports/recommendation-quality-v16.json)。 |
+| `pnpm run benchmark:recommendation:v15:check` | 单独回放第十五版日常排序，保留原评阅范围。 |
+| `pnpm run benchmark:recommendation:daily:check` | 按当时配置复现两轮日常使用排序的冻结名单与盲评，保留第一轮未通过的结果。 |
 | `pnpm run benchmark:recommendation:v14:check` | 复算[第一轮试验配置](docs/naming-benchmark/reports/recommendation-quality-v14.json)的开发集结果。 |
 | `pnpm run benchmark:recommendation:v13:check` | 复算[日常使用比较前的对照报告](docs/naming-benchmark/reports/recommendation-quality-v13.json)。 |
 | `pnpm run benchmark:recommendation:v12:check` | 用原配置复算[第十二版报告](docs/naming-benchmark/reports/recommendation-quality-v12.json)。 |
 | `pnpm run benchmark:recommendation:v11:check` | 用原配置复算[第十一版报告](docs/naming-benchmark/reports/recommendation-quality-v11.json)。 |
-| `pnpm run benchmark:recommendation:styles:check` | 复算四轮风格评阅及候选，核对当前默认与手动试用配置。已纳入 `benchmark:recommendation:acceptance:check`。 |
+| `pnpm run benchmark:recommendation:styles:check` | 复算四轮风格评阅及候选，核对当时的默认与手动试用配置。已纳入 `benchmark:recommendation:acceptance:check`。 |
 | `pnpm run benchmark:recommendation:v10:check` | 用原配置复算[第十版报告](docs/naming-benchmark/reports/recommendation-quality-v10.json)。 |
 | `pnpm run benchmark:recommendation:gentle:check` | 重新生成第十一版两轮风格验收的对照和试验结果，核对分区、评阅、报告以及当时启用的风格。已纳入 `benchmark:recommendation:acceptance:check`。 |
 | `pnpm run benchmark:recommendation:v9:check` | 用原配置复算[第九版报告](docs/naming-benchmark/reports/recommendation-quality-v9.json)。 |
@@ -216,6 +221,25 @@
 
 ### 独立验收
 
+#### 优秀名字的首屏细排
+
+[验收脚本](scripts/check-fine-order.mjs)选取 16 个未参与调优的姓氏，排除历次调优、展示和评阅使用过的双字名，保留 25,877 种搭配。两版共用原有语料统计，按默认权重、不填生辰，交叉测试男、女和温润、儒雅。先固定两版全榜，核对每十名的成员、每个名字的分数及读音间隔。由单个 AI 在隐藏版本、分数和名次后评阅前十名。只配对同榜均为优秀、用字不重叠且整名自然度相差至多 3 分的名字。按摘要确定配对，每个名字在同榜至多使用一次。两版使用完全相同的题目，平局单列。没有真人听测。
+
+| [首次独立验收](docs/naming-benchmark/fine-order-v1/report.json) | 旧排序一致数 | 新排序一致数 | 平局 | 不计姓氏的不同胜负配对 | 前五优秀位置 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 全部 64 榜 | 55/102 | 62/102 | 4 | 74 | 182 → 187 |
+| 男宝温润 | 4/10 | 8/10 | 2 | 3 | 30 → 30 |
+| 男宝儒雅 | 16/31 | 19/31 | 2 | 25 | 48 → 53 |
+| 女宝温润 | 26/45 | 26/45 | 0 | 38 | 60 → 60 |
+| 女宝儒雅 | 9/16 | 9/16 | 0 | 8 | 44 → 44 |
+
+判定要求至少 16 对分出高下，一致率提高且达到 60%，前五优秀位置不减少、最低档位置不增加。整体从 53.9% 提高到 60.8%，纠正 11 对、退步 4 对，320 个前五位置中最低档仍为 5 个。温润男名样本不足，未通过专项验收。
+
+- 固定参数后，[另取 32 姓复验温润男名](docs/naming-benchmark/fine-order-v1/transfer/report.json)，一致数从 9/18 提高到 11/18，另有 1 对平局。沿用同一双字名池，分出高下的配对去掉姓氏后仅 4 种。单独报告，不合并计算。
+- 另用 1,730 个按字位习惯构造的温润男名做离线测试，一致数从 17/23 降到 11/23。此类搭配缺少直接人名记录，未加入推荐库或计入真实推荐验收。
+- `node scripts/check-style-generation.mjs --replay-fine --fresh` 回放上一轮用于调优的 100 对，整体从 53 对提高到 66 对，温润男名从 9/25 提高到 16/25。该批仅作开发对照。
+- `node scripts/check-fine-order.mjs --queue` 和 `--pairs` 可分别复原分级与偏好题序，加 `--transfer` 查看换姓复验。`--full-check` 核对[完整字库诊断](docs/naming-benchmark/fine-order-v1/full.json)。后续独立验收须排除本次各组已使用的姓氏和展示过的双字名。
+
 #### 温润和儒雅的候选生成与优秀名字成对偏好
 
 [验收脚本](scripts/check-style-generation.mjs)每轮取 12 个新姓，按男、女和两种风格生成 48 组，使用默认权重、不填生辰。整组用字在生成前限定，禁止回退到未保留的自由组合。排除开发集、前序返回结果、历史评阅和本轮常规回归已展示的双字名。第二轮还排除第一轮两版所有返回结果。新增低频样本按字序摘要另划四分之一用于开发，保留部分再排除历史样本。隔离范围是调优、展示和评阅。两版都能使用固定语料汇总统计，单字和读音可以重复。两个保留池都已经使用。
@@ -229,10 +253,10 @@
 
 第一轮两版都没有温润男名入选，儒雅男名优秀位置由 3 降至 0。第二轮四组各 60 个位置，男宝温润 41 个优秀，儒雅 44 个，女宝温润 57 个，儒雅 45 个。增量包含对照组无法召回的新搭配，不能解释为排序收益。两轮都没有新旧两版共同抽中的优秀名字对。两轮候选生成通过预设条件，优秀名字的细排均未达到至少 16 对分出高下且一致率达到 60% 的要求。平局另报，不进入一致率分母。
 
-[完整字库诊断](docs/naming-benchmark/style-generation-v2/full.json)另以陈姓和第二轮 12 个姓复算旧版与当前默认版。男宝温润 192 → 758 个，女宝儒雅明确反向搭配 571 → 0 个。每组最多 60 个，仍有 10 组温润男名和 1 组儒雅女名不足 60 个。此处只核对生成数量及统计信号，不使用保留池评级。
+[完整字库诊断](docs/naming-benchmark/style-generation-v2/full.json)另以陈姓和第二轮 12 个姓复算第十五版与第十六版。男宝温润 192 → 758 个，女宝儒雅明确反向搭配 571 → 0 个。每组最多 60 个，仍有 10 组温润男名和 1 组儒雅女名不足 60 个。此处只核对生成数量及统计信号，不使用保留池评级。
 
 - `pnpm run benchmark:recommendation:generation:check` 校验两轮冻结结果、样本隔离、标签和候选生成门槛。成对评测未达标的历史结果也须完整复现。
-- `pnpm run benchmark:recommendation:preference:gate` 单独执行偏好门槛，当前应返回非零。不能用候选数量抵消偏好差距。
+- `pnpm run benchmark:recommendation:preference:gate` 单独执行第十六版的偏好门槛，预期返回非零。不能用候选数量抵消偏好差距。
 - `node scripts/check-style-generation.mjs --queue` 和 `--pairs` 可重现评阅队列，追加 `--fresh` 查看第二轮。`--full-check --fresh` 核对完整字库诊断。
 
 #### 日常推荐的最终排序

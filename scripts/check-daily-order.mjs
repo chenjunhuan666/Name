@@ -125,11 +125,11 @@ async function capture(runtime, load, split) {
         const request = runtime.prepareRecommendation(runtime.library, surname, tendencies, filters);
         // Resolve the live settings without admitting any unreserved candidate.
         const release = inspectRecommendations({ ...request, surname: '' }).diagnostics.config;
-        const { styleGeneration, ...historical } = release;
+        const { styleGeneration, fineOrder, ...historical } = release;
         const live = second ? historical : { ...historical, dailyOrder: true };
         const { dailyOrder, ...prior } = live;
         const baseline = request.styleSource?.preview ? { ...v13, gentleStyle: true, warmInference: true } : v13;
-        if (!styleGeneration || dailyOrder !== (second ? 'supported' : true) || digest(prior) !== digest(baseline)) {
+        if (!fineOrder || !styleGeneration || dailyOrder !== (second ? 'supported' : true) || digest(prior) !== digest(baseline)) {
           throw new Error('发布配置与对照不匹配');
         }
         configs.set(digest(live), live);

@@ -1,0 +1,794 @@
+{
+  "config": {
+    "dynamicRetrieval": false,
+    "rankingModel": "v2",
+    "pairedRanking": true,
+    "refineOrder": true,
+    "masculineFit": true,
+    "gentleStyle": [
+      "清雅",
+      "书卷",
+      "儒雅"
+    ],
+    "styleContrast": true,
+    "styleSupply": true,
+    "styleTail": "guarded",
+    "dailyOrder": "supported",
+    "styleGeneration": "supported"
+  },
+  "split": "170511a9c62764068161ec8d0aea02526c8b4315b709858e232d5a2f1397c2f2",
+  "rows": [
+    {
+      "surname": "京",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "宜泽",
+        "仁霖",
+        "家焕",
+        "思甫",
+        "善乐",
+        "心正",
+        "友石"
+      ],
+      "modern": [
+        87,
+        86,
+        89,
+        88,
+        81,
+        83,
+        73
+      ],
+      "scores": "816923ec8ee12c043af6ab815bf9c96bbd763a48f5de373068cbf1450b03a6d9"
+    },
+    {
+      "surname": "戈",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "明霖",
+        "宜泽",
+        "家甫",
+        "思信",
+        "善乐",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        90,
+        86,
+        81,
+        73
+      ],
+      "scores": "8f5c73f452e9477ec812cde086fad0b61cb15ad401a47942de587516bccccdec"
+    },
+    {
+      "surname": "宦",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "明霖",
+        "宜泽",
+        "家甫",
+        "思堂",
+        "善乐",
+        "心水",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        90,
+        84,
+        81,
+        82,
+        73
+      ],
+      "scores": "9c44a3505724980fe074647edccf86ffe4e8fd660b5d51f292a133139f215dc6"
+    },
+    {
+      "surname": "利",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "仁霖",
+        "宜泽",
+        "家焕",
+        "思信",
+        "善乐",
+        "友石"
+      ],
+      "modern": [
+        86,
+        87,
+        89,
+        86,
+        81,
+        73
+      ],
+      "scores": "c26b7daf2a86755c716ee28766bff41ec0aaebc8a50cceeca4bec265ad8ce92f"
+    },
+    {
+      "surname": "晁",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "家甫",
+        "宜泽",
+        "思信",
+        "善乐",
+        "科霖",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        88,
+        81,
+        80,
+        73
+      ],
+      "scores": "6ca082ee2fa4fc2ced89bdfb22869690a84bd084efdb399ec0c341066270115c"
+    },
+    {
+      "surname": "麻",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "家甫",
+        "宜泽",
+        "善乐",
+        "思堂",
+        "纪霖",
+        "心正",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        81,
+        84,
+        80,
+        83,
+        73
+      ],
+      "scores": "56a30f7f8ebd8f591c5b01f3194a8e2d4e4f8353186b22891fc4bb159b6ac3ef"
+    },
+    {
+      "surname": "弓",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "仁霖",
+        "宜泽",
+        "家甫",
+        "善乐",
+        "思堂",
+        "心正",
+        "友石"
+      ],
+      "modern": [
+        86,
+        87,
+        90,
+        81,
+        84,
+        83,
+        73
+      ],
+      "scores": "60a63a3a2960ea27c607fc11a846a445b48861729737f26e9dec9317947da736"
+    },
+    {
+      "surname": "羊",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "家甫",
+        "宜泽",
+        "思信",
+        "善乐",
+        "纪霖",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        86,
+        81,
+        80,
+        73
+      ],
+      "scores": "d30209d84203a3c390ec3895735e2cb52992eaacb9a812ed586a56f3ff89b396"
+    },
+    {
+      "surname": "党",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "明霖",
+        "宜泽",
+        "家甫",
+        "思康",
+        "善乐",
+        "心正",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        90,
+        87,
+        81,
+        83,
+        73
+      ],
+      "scores": "941153f9f97a67b8df478f990684a5ed36973f2df258d1490401d27a52d9e902"
+    },
+    {
+      "surname": "公",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "明霖",
+        "宜泽",
+        "家甫",
+        "善乐",
+        "思信",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        90,
+        81,
+        86,
+        73
+      ],
+      "scores": "8f5c73f452e9477ec812cde086fad0b61cb15ad401a47942de587516bccccdec"
+    },
+    {
+      "surname": "韶",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "家甫",
+        "宜泽",
+        "思信",
+        "善乐",
+        "纪霖",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        86,
+        81,
+        80,
+        73
+      ],
+      "scores": "4281fcf629d536ad033c208e732449f168d338f839c65c63f93003ad8718401a"
+    },
+    {
+      "surname": "奉",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "明霖",
+        "宜泽",
+        "家焕",
+        "思堂",
+        "善乐",
+        "心学",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        89,
+        84,
+        81,
+        82,
+        73
+      ],
+      "scores": "702344ff276cde887da3ce45a744db22945403f56975743a7cc8baf1bb7debdf"
+    },
+    {
+      "surname": "凤",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "宜泽",
+        "仁霖",
+        "家乾",
+        "思堂",
+        "善乐",
+        "心学",
+        "友石"
+      ],
+      "modern": [
+        87,
+        86,
+        92,
+        84,
+        81,
+        82,
+        73
+      ],
+      "scores": "74cfe77eb62758eced2e5e82e1e877df78dd3784cee09cc1aa7415074861a78d"
+    },
+    {
+      "surname": "扶",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "宜泽",
+        "家焕",
+        "思信",
+        "善乐",
+        "纪霖",
+        "友石"
+      ],
+      "modern": [
+        87,
+        89,
+        86,
+        81,
+        80,
+        73
+      ],
+      "scores": "37d11c3e3708e4e237e9cf369e1f8787948c727815ee445ce114cbc53a01857a"
+    },
+    {
+      "surname": "官",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "明霖",
+        "宜泽",
+        "家甫",
+        "善乐",
+        "思信",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        90,
+        81,
+        86,
+        73
+      ],
+      "scores": "3f3e7cb71418c9ad19898f7422a848dc74a5d6def427a9aa4132d73bee03f652"
+    },
+    {
+      "surname": "修",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "明霖",
+        "宜泽",
+        "家甫",
+        "善乐",
+        "思堂",
+        "心正",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        90,
+        81,
+        84,
+        83,
+        73
+      ],
+      "scores": "9d2b938e4a104d4d4a5f8a279e9c3817ff7c786348fc618c9efb372b8a733cfc"
+    },
+    {
+      "surname": "言",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "家甫",
+        "宜泽",
+        "善乐",
+        "思堂",
+        "心水",
+        "纪霖",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        83,
+        84,
+        82,
+        80,
+        73
+      ],
+      "scores": "e783bfd51c70831a9b1615d6ad582a5623c4b6cd13e9da29cfcae4030625bbbc"
+    },
+    {
+      "surname": "越",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "明霖",
+        "宜泽",
+        "家甫",
+        "思堂",
+        "善乐",
+        "心水",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        90,
+        84,
+        83,
+        82,
+        73
+      ],
+      "scores": "5747e82b45644c5084fa35bad12d742c77bd58767b0afbf01924dd9979d9be22"
+    },
+    {
+      "surname": "植",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "宜泽",
+        "家焕",
+        "善乐",
+        "思信",
+        "久霖",
+        "友石"
+      ],
+      "modern": [
+        87,
+        89,
+        81,
+        86,
+        82,
+        73
+      ],
+      "scores": "249511017a6d7f794a7abdb804654459030e92d70f6dd2ff5de3c5430338fa39"
+    },
+    {
+      "surname": "索",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "明霖",
+        "宜泽",
+        "家焕",
+        "思信",
+        "善乐",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        89,
+        86,
+        81,
+        73
+      ],
+      "scores": "6ee92aa153170360791055f4228bb029ba628ef8624e7a2bdd20321e0114daf6"
+    },
+    {
+      "surname": "鹿",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "明霖",
+        "宜泽",
+        "家甫",
+        "思堂",
+        "善乐",
+        "心正",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        90,
+        84,
+        81,
+        83,
+        73
+      ],
+      "scores": "0c6dd000a03158dfcc3a4cc6fcaa23ee2258e4693ac659167c5d8d553f957a7c"
+    },
+    {
+      "surname": "步",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "明霖",
+        "宜泽",
+        "家甫",
+        "思堂",
+        "善乐",
+        "心正",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        90,
+        84,
+        81,
+        83,
+        73
+      ],
+      "scores": "c194c26c799b16662a22322128da8bce3b05c6a7c54f5bb017d2a97ef48c1964"
+    },
+    {
+      "surname": "智",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "明霖",
+        "宜泽",
+        "家甫",
+        "思堂",
+        "善乐",
+        "心水",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        90,
+        84,
+        81,
+        82,
+        73
+      ],
+      "scores": "f90dd4b3113825990b3cd02de8584f9c198e3ae87ca06307de8108665bc9d331"
+    },
+    {
+      "surname": "国",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "宜泽",
+        "思信",
+        "善乐",
+        "纪霖",
+        "家焕",
+        "友石"
+      ],
+      "modern": [
+        87,
+        86,
+        81,
+        80,
+        79,
+        73
+      ],
+      "scores": "6136b1ee1358b3a0400223eb469a5878cb7358d7409b73e762aa1547a3c05c40"
+    },
+    {
+      "surname": "茹",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "宜泽",
+        "家焕",
+        "思信",
+        "善乐",
+        "纪霖",
+        "友石"
+      ],
+      "modern": [
+        87,
+        89,
+        86,
+        81,
+        80,
+        73
+      ],
+      "scores": "37d11c3e3708e4e237e9cf369e1f8787948c727815ee445ce114cbc53a01857a"
+    },
+    {
+      "surname": "展",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "明霖",
+        "宜泽",
+        "家渊",
+        "思堂",
+        "善乐",
+        "心正",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        88,
+        84,
+        81,
+        83,
+        73
+      ],
+      "scores": "e77e536545be17a30d8e65671cda53f977f28b5da4f3b79dafa4e29df1ab5445"
+    },
+    {
+      "surname": "尧",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "宜泽",
+        "家焕",
+        "思甫",
+        "善乐",
+        "纪霖",
+        "心正",
+        "友石"
+      ],
+      "modern": [
+        87,
+        89,
+        88,
+        81,
+        80,
+        83,
+        73
+      ],
+      "scores": "6a362030df9dae0dc657a8118b289722dcb63ead90bb3480e803aac8b72b4cd1"
+    },
+    {
+      "surname": "普",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "宜泽",
+        "仁霖",
+        "家焕",
+        "善乐",
+        "思堂",
+        "心正",
+        "友石"
+      ],
+      "modern": [
+        87,
+        86,
+        89,
+        81,
+        84,
+        83,
+        73
+      ],
+      "scores": "46a79d88544f8062aba5f881350366d010fd314e11085f7eff96bc63d59e1f9b"
+    },
+    {
+      "surname": "惠",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "明霖",
+        "宜泽",
+        "家甫",
+        "思堂",
+        "善乐",
+        "心正",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        90,
+        84,
+        81,
+        83,
+        73
+      ],
+      "scores": "ee4c91fdb9f5ac486dafeb5d85524e33b90484d5f159449e6b40c9be19edf7db"
+    },
+    {
+      "surname": "阳",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "宜泽",
+        "家焕",
+        "思信",
+        "善乐",
+        "纪霖",
+        "友石"
+      ],
+      "modern": [
+        87,
+        89,
+        86,
+        81,
+        80,
+        73
+      ],
+      "scores": "ea510eef8a35367ea15e6cf58e391c5f90136dcca2b79e82b040391632682a59"
+    },
+    {
+      "surname": "幸",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "宜泽",
+        "仁霖",
+        "家甫",
+        "思堂",
+        "善乐",
+        "心水",
+        "友石"
+      ],
+      "modern": [
+        87,
+        86,
+        90,
+        84,
+        81,
+        82,
+        73
+      ],
+      "scores": "eceec8e6429a2e68db5b95d0d392ffd612d1e8993b7ac59ffd8f4f61759db176"
+    },
+    {
+      "surname": "容",
+      "gender": "male",
+      "style": "温润",
+      "source": "catalog",
+      "order": [
+        "家甫",
+        "宜泽",
+        "思信",
+        "善乐",
+        "纪霖",
+        "友石"
+      ],
+      "modern": [
+        90,
+        87,
+        86,
+        81,
+        80,
+        73
+      ],
+      "scores": "7d303af360e4e4887fc900d8014d11fec3506c603ac5d4c497bf814e6ca8c9d6"
+    }
+  ]
+}

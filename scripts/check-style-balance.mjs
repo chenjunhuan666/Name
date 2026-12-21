@@ -146,9 +146,9 @@ async function capture(stage, split, pass) {
       const warm = { ...expected, gentleStyle: true, warmInference: true, ...(pass.warm && { warmModel: 'support' }) };
       // Replay the exact historical ranking. The subsequent ordering layer
       // has its own isolated, live release comparison in check-daily-order.
-      const { dailyOrder, styleGeneration, ...prior } = release;
-      const { dailyOrder: warmOrder, styleGeneration: warmGeneration, ...priorWarm } = actual;
-      if (!dailyOrder || !warmOrder || !styleGeneration || !warmGeneration ||
+      const { dailyOrder, styleGeneration, fineOrder, ...prior } = release;
+      const { dailyOrder: warmOrder, styleGeneration: warmGeneration, fineOrder: warmFine, ...priorWarm } = actual;
+      if (!dailyOrder || !warmOrder || !styleGeneration || !warmGeneration || !fineOrder || !warmFine ||
           digest(priorWarm) !== digest(warm) || digest(prior) !== digest(expected)) {
         throw new Error('默认或试用配置与验收不一致');
       }

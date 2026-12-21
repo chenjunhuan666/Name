@@ -3,13 +3,15 @@ import {
   NAMING_BENCHMARK_LIMITS,
   NAMING_BENCHMARK_RELEVANT_CLASSES,
 } from '../../config/namingBenchmark';
-import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
+import { GENERATOR_LIMITS, NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
 import type { GeneratedName, NameBenchmarkClass, NameBenchmarkJudgement } from '../../types';
 import { normalizePinyin } from '../naming/phonetic';
 import { MAX_READING_USES, READING_GAP, STYLE_TAIL_START } from './selectNames';
 import { defaultWeights, isDefaultWeights, normalizeWeights, weightedScore, weightsFor } from '../scoreWeights';
 import { usesContemporaryStyle } from './everydayStyle';
 import { dailyPriority, wordReading } from './dailyOrder';
+import { fineOrderEnabled, fineProfile, MAX_SPACING_SHIFT, planFineOrder } from './fineOrder';
+import type { FinalRank } from './finalRanking';
 import { eraPenalty } from './eraContext';
 import type { NameFilters } from './filters';
 import type { inspectRecommendations, RecommendationRequest } from './index';
@@ -49,6 +51,10 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
     request.pronunciations?.find((c) => c.char === ending), scope.gender);
   const allowed = new Set((scope ? scope.eligible : request.characters).map(({ char }) => char));
   const violations: string[] = [];
+  const fine = gentle && scope?.gender && config.dailyOrder === 'supported' && !request.preferDistinct &&
+    request.favoritePreference?.surname !== request.surname.trim() && fineOrderEnabled(request.preference, config.fineOrder);
+  const fineRows = new Map<number, NonNullable<FinalRank['fine']>>();
+  const fineOrigins = new Set<number>();
   if (traces.size !== names.length || diagnostics.rows.length !== names.length) violations.push('轨迹数量不符');
 
   for (const [index, name] of names.entries()) {
@@ -119,6 +125,21 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
     if (expectDaily && !row.final) fail('缺少日常使用比较记录');
     if (row.final) {
       const final = row.final;
+      if (fine && gentle && scope?.gender && final.daily && index < READING_GAP) {
+        const profile = fineProfile(name, final.orderCost, final.daily, gentle, scope.gender);
+        const record = final.fine;
+        if (!record || !Number.isInteger(record.from) || record.from < 1 || record.from > READING_GAP || fineRows.has(record.from) ||
+            Object.entries(profile).some(([key, value]) => value !== record[key as keyof typeof profile])) {
+          fail('首屏细排依据无法复算');
+        } else fineRows.set(record.from, record);
+      } else if (final.fine) fail('超出首屏细排范围');
+      const from = final.fine?.from ?? final.spacingFrom ?? index + 1;
+      if (fineOrigins.has(from) || (final.spacingFrom !== undefined && (!fine || index < READING_GAP ||
+          !Number.isInteger(from) || Math.abs(from - index - 1) > MAX_SPACING_SHIFT || from === index + 1 ||
+          Math.floor((from - 1) / READING_GAP) !== Math.floor(index / READING_GAP)))) {
+        fail('首屏细排读音间隔调整异常');
+      }
+      fineOrigins.add(from);
       const daily = expectDaily ? dailyPriority(name, final, Boolean(request.preferDistinct),
         diagnostics.config.dailyOrder, request.preference?.genderExpression) : undefined;
       const initialRank = final.daily?.from ?? final.rank;
@@ -165,6 +186,17 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
     }
   }
 
+  // A truncated view cannot reconstruct unseen syllables in the suffix.
+  if (fine && fineRows.size === Math.min(READING_GAP, names.length) && fineOrigins.size === names.length &&
+      (request.limit === undefined || names.length < request.limit || request.limit >= GENERATOR_LIMITS.defaultResultLimit)) {
+    const profiles = [...fineRows.values()].sort((a, b) => a.from - b.from);
+    const order = [...fineOrigins].map((position) => position - 1);
+    const original = order.map((_, i) => names[order.indexOf(i)]);
+    if (original.some((name) => !name) ||
+        planFineOrder(original, profiles).some((from, i) => order[i] !== from)) {
+      violations.push('首屏成对偏好顺序无法复算');
+    }
+  }
   const visible = visibleRecommendations(names, display);
   const rows = visible.map((name, index) => {
     const [first, last] = name.characters.map(({ char }) => char);

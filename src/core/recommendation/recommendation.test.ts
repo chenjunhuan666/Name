@@ -1360,6 +1360,36 @@ describe('男宝整名风格', () => {
     }
   });
 
+  it('温润男宝首屏只比较同组候选，保留每个名字的分数及读音间隔', () => {
+    const request = input();
+    const result = inspectRecommendations(request);
+    const old = createRecommendationEngine({ ...result.diagnostics.config, fineOrder: false }).inspect(request);
+    expect(result.names.length).toBe(old.names.length);
+    expect(result.names.slice(0, 10)).not.toEqual(old.names.slice(0, 10));
+    for (let i = 0; i < old.names.length; i += 10) {
+      const group = (names: typeof result.names) => names.slice(i, i + 10)
+        .map((n) => [n.givenName, n.score, n.scoreBreakdown]).sort();
+      expect(group(result.names)).toEqual(group(old.names));
+    }
+    expect(evaluateRecommendations(request, result, filters).violations).toEqual([]);
+    const short = inspectRecommendations({ ...request, limit: 3 });
+    expect(short.names).toEqual(result.names.slice(0, 3));
+    expect(evaluateRecommendations({ ...request, limit: 3 }, short, filters).violations).toEqual([]);
+    const first = result.diagnostics.rows.find((r) => r.final?.rank === 1)!;
+    first.final!.fine!.genderFit++;
+    expect(evaluateRecommendations(request, result, filters).violations.join()).toContain('首屏细排依据无法复算');
+  });
+
+  it('偏好细排不覆盖用户指定的方向和旧版放宽条件', () => {
+    for (const options of [{ preferDistinct: true }, { warmPreview: true }, { gender: 'female' as const },
+      { style: '书卷' as const }, { includeCharacters: '安' }, { scoreWeights: { ...defaultWeights, meaning: 50 } }]) {
+      const request = input(options);
+      const result = inspectRecommendations(request);
+      expect(result.diagnostics.rows.every((r) => !r.final?.fine && !r.final?.spacingFrom)).toBe(true);
+      expect(createRecommendationEngine({ ...result.diagnostics.config, fineOrder: false }).recommend(request).names).toEqual(result.names);
+    }
+  });
+
   it('温润实验按当前复姓尾音独立复算，不能把上次姓氏或实验参数带回试用结果', () => {
     const request = { ...input({ warmPreview: true }), surname: '欧阳', surnameChar: undefined };
     const original = inspectRecommendations(request).diagnostics.config;
