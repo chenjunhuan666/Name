@@ -28,6 +28,28 @@ const name = {
 } as GeneratedName;
 
 describe('Phase 9 命名状态', () => {
+  it('温润试用按本次选择生效，切换条件后恢复默认', () => {
+    const preview = namingReducer(initialNamingState, { type: 'UPDATE_NAME_FILTERS',
+      payload: { style: '温润', warmPreview: true } });
+    expect(preview.nameFilters.warmPreview).toBe(true);
+    for (const payload of [{ style: '书卷' }, { gender: 'female' }, { mode: 'combined' }, { includeCharacters: '宁' }] as const) {
+      const next = namingReducer(preview, { type: 'UPDATE_NAME_FILTERS', payload });
+      expect(next.nameFilters.warmPreview).toBeUndefined();
+    }
+  });
+  it('风格参考跨取名方式保留，关闭少见偏好或更换起名对象时清空', () => {
+    const styleExamples = ['思远', '书恒'];
+    const active = namingReducer({ ...initialNamingState, surname: '陈' }, {
+      type: 'UPDATE_NAME_FILTERS', payload: { preferDistinct: true, styleExamples },
+    });
+    expect(namingReducer(active, { type: 'UPDATE_NAME_FILTERS', payload: { mode: 'combined' } })
+      .nameFilters.styleExamples).toEqual(styleExamples);
+    for (const payload of [{ preferDistinct: false }, { gender: 'female' }] as const) {
+      expect(namingReducer(active, { type: 'UPDATE_NAME_FILTERS', payload }).nameFilters.styleExamples).toBeUndefined();
+    }
+    expect(namingReducer(active, { type: 'SET_SURNAME', payload: '林' }).nameFilters.styleExamples).toBeUndefined();
+  });
+
   it('参考名单仅在主动应用时更新，更改性别、模式或录入信息后结束本轮参考', () => {
     const item = createFavoriteNameRecord({
       ...name,

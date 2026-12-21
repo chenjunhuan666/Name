@@ -69,6 +69,14 @@ export function readLanguage(surname: string, given: string) {
 
 export type LanguageReading = ReturnType<typeof readLanguage>;
 
+// Only transfer strong, freestanding readings to a different spelling.
+// Adjacent fragments tied to a longer phrase do not qualify.
+export function* independentExpressions() {
+  for (const [word, row] of adjacent) {
+    if (!row.left && !row.right && row.link >= 4 && row.usage <= 2) yield word;
+  }
+}
+
 // A fragment may recur in both speech and prose. Use complete dictionary
 // examples as the starting point before transferring a reading to a homophone.
 export function* everydayPhrases() {

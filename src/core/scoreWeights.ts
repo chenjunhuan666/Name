@@ -43,12 +43,16 @@ export function weightsFor({ scoreWeights }: ScoredName): ScoreWeights {
     ? scoreWeights : defaultWeights;
 }
 
-export function withScoreWeights(name: GeneratedName, weights: ScoreWeights): ScoredName {
-  const total = NAMING_SCORE_DIMENSIONS.reduce(
-    (sum, { key }) => sum + (name.scoreBreakdown[key] ?? 0) * weights[key], 0,
-  );
-  const score = Math.round(total * SCORE_ROUNDING_FACTOR / 100) / SCORE_ROUNDING_FACTOR;
-  return { ...name, score, scoreWeights: weights };
+// Sum percentage points before dividing. A 2.5% share is exact in this
+// representation, so a half-tenth cannot slip below the rounding boundary.
+export function weightedScore(scores: NameScoreBreakdown, weights: ScoreWeights = defaultWeights) {
+  const total = NAMING_SCORE_DIMENSIONS.reduce((sum, { key }) => sum + (scores[key] ?? 0) * weights[key], 0);
+  return Math.round(total * SCORE_ROUNDING_FACTOR / 100) / SCORE_ROUNDING_FACTOR;
+}
+
+export function withScoreWeights(name: GeneratedName, weights?: ScoreWeights): ScoredName {
+  const score = weightedScore(name.scoreBreakdown, weights);
+  return weights ? { ...name, score, scoreWeights: weights } : { ...name, score };
 }
 
 // Only increased weights steer the natural shortlist. A lower weight should

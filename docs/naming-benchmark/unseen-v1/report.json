@@ -1,0 +1,263 @@
+{
+  "protocol": {
+    "version": "unseen-v1",
+    "reviewer": "single-ai",
+    "count": 60,
+    "top": 20,
+    "group": 10,
+    "head": 5,
+    "lists": [
+      {
+        "surname": "钱",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "surname": "孟",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "surname": "康",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "surname": "卢",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "surname": "石",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "surname": "陶",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "surname": "齐",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "surname": "侯",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "surname": "温",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "surname": "柳",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "surname": "皇甫",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "surname": "长孙",
+        "gender": "male",
+        "chart": 2
+      }
+    ],
+    "grades": [
+      "日常词或明显生硬",
+      "可用但有明显局限",
+      "自然可用",
+      "自然、耐听且有辨识度"
+    ],
+    "split": "Exclude development and prior reviews. Reserve SHA256 JSON [version,given] starting 0-7.",
+    "admission": [
+      "sameInputs",
+      "safe",
+      "changedAtLeast20",
+      "goodNondecreasing",
+      "meanImproved",
+      "excellentNondecreasing"
+    ],
+    "ordering": [
+      "sameMembersAndScores",
+      "sameBands",
+      "safe",
+      "changedStrongPairsAtLeast12",
+      "moreExcellentBeforeGood",
+      "topFiveExcellentNondecreasing",
+      "topFiveGoodNondecreasing"
+    ]
+  },
+  "split": "e635569eb68d10b6baae3e8504b0144c788cb3743fdb0837ee3c9d94e109aca2",
+  "baseline": "6b3277cd819c6262f72e570805b9ef3465d9f89aeca0d5cab63b2201ae49aa2c",
+  "frozen": "03728061a3e6eebf65d3be18980f8e5ea6b068cfb14963edf21388c57015c971",
+  "review": "f79287ef71b03ffe68678fa2ebf32b71da1ffb02f68a7d68008389e76cc3832f",
+  "unique": 263,
+  "given": 148,
+  "base": {
+    "top20": {
+      "count": 240,
+      "good": 177,
+      "excellent": 48,
+      "total": 460,
+      "poor": 5
+    },
+    "top10": {
+      "count": 120,
+      "good": 90,
+      "excellent": 28,
+      "total": 235,
+      "poor": 3
+    },
+    "next10": {
+      "count": 120,
+      "good": 87,
+      "excellent": 20,
+      "total": 225,
+      "poor": 2
+    },
+    "top5": {
+      "count": 60,
+      "good": 50,
+      "excellent": 16,
+      "total": 125,
+      "poor": 1
+    }
+  },
+  "generated": {
+    "top20": {
+      "count": 240,
+      "good": 177,
+      "excellent": 47,
+      "total": 460,
+      "poor": 4
+    },
+    "top10": {
+      "count": 120,
+      "good": 91,
+      "excellent": 27,
+      "total": 235,
+      "poor": 3
+    },
+    "next10": {
+      "count": 120,
+      "good": 86,
+      "excellent": 20,
+      "total": 225,
+      "poor": 1
+    },
+    "top5": {
+      "count": 60,
+      "good": 50,
+      "excellent": 16,
+      "total": 125,
+      "poor": 1
+    }
+  },
+  "ranked": {
+    "top20": {
+      "count": 240,
+      "good": 177,
+      "excellent": 47,
+      "total": 460,
+      "poor": 4
+    },
+    "top10": {
+      "count": 120,
+      "good": 91,
+      "excellent": 27,
+      "total": 235,
+      "poor": 3
+    },
+    "next10": {
+      "count": 120,
+      "good": 86,
+      "excellent": 20,
+      "total": 225,
+      "poor": 1
+    },
+    "top5": {
+      "count": 60,
+      "good": 51,
+      "excellent": 18,
+      "total": 127,
+      "poor": 2
+    }
+  },
+  "orderOnly": {
+    "top20": {
+      "count": 240,
+      "good": 177,
+      "excellent": 48,
+      "total": 460,
+      "poor": 5
+    },
+    "top10": {
+      "count": 120,
+      "good": 90,
+      "excellent": 28,
+      "total": 235,
+      "poor": 3
+    },
+    "next10": {
+      "count": 120,
+      "good": 87,
+      "excellent": 20,
+      "total": 225,
+      "poor": 2
+    },
+    "top5": {
+      "count": 60,
+      "good": 51,
+      "excellent": 18,
+      "total": 127,
+      "poor": 2
+    }
+  },
+  "outgoing": {
+    "count": 23,
+    "good": 15,
+    "excellent": 3,
+    "total": 40,
+    "poor": 1
+  },
+  "incoming": {
+    "count": 23,
+    "good": 15,
+    "excellent": 2,
+    "total": 40,
+    "poor": 0
+  },
+  "orderingSource": "baseline",
+  "pairs": {
+    "count": 229,
+    "before": 107,
+    "after": 134,
+    "wins": 40,
+    "losses": 13
+  },
+  "admission": {
+    "sameInputs": true,
+    "safe": true,
+    "changedAtLeast20": true,
+    "goodNondecreasing": true,
+    "meanImproved": false,
+    "excellentNondecreasing": false
+  },
+  "ordering": {
+    "sameMembersAndScores": true,
+    "sameBands": true,
+    "safe": true,
+    "changedStrongPairsAtLeast12": true,
+    "moreExcellentBeforeGood": true,
+    "topFiveExcellentNondecreasing": true,
+    "topFiveGoodNondecreasing": true
+  },
+  "admissionPassed": false,
+  "orderingPassed": true
+}

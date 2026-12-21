@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
+import { defaultSort } from '../../core/recommendation/filters';
 import { defaultWeights, isDefaultWeights, normalizeWeights, weightTotal, type ScoreWeights } from '../../core/scoreWeights';
 import { useNaming } from '../../store/useNaming';
 import './ScoreWeightPanel.css';
@@ -14,13 +15,13 @@ export function ScoreWeightPanel() {
   const changed = NAMING_SCORE_DIMENSIONS.some(({ key }) => applied[key] !== draft[key]);
 
   function apply(weights: ScoreWeights) {
-    const reset = isDefaultWeights(weights);
+    const scoreWeights = isDefaultWeights(weights) ? undefined : weights;
     setDraft(weights);
     dispatch({
       type: 'UPDATE_NAME_FILTERS',
       payload: {
-        scoreWeights: reset ? undefined : weights,
-        sortBy: reset && nameFilters.mode === 'everyday' ? 'recommended' : 'score',
+        scoreWeights,
+        sortBy: defaultSort(nameFilters.mode, scoreWeights),
       },
     });
   }
@@ -35,7 +36,7 @@ export function ScoreWeightPanel() {
         event.preventDefault();
         if (normalized) apply(normalized);
       }}>
-        <p>提高某项权重，会优先考虑该项表现好的名字。应用后按综合分排序，负面谐音等筛选仍然生效。</p>
+        <p>「现代审美」会连姓评估自然度，考虑姓名搭配、日常用语和年代倾向。应用权重后按综合分排序，负面谐音等筛选仍然生效。</p>
         <div className="scoreWeightGrid">
           {NAMING_SCORE_DIMENSIONS.map(({ key, label }) => {
             const value = draft[key];

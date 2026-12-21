@@ -1,5 +1,7 @@
 // Small direction check, not a population-level measure of name quality.
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
 import { loadEraReports } from './lib/name-era-reports.mjs';
 import { inferEra } from './build-name-era-profile.mjs';
 
@@ -34,3 +36,25 @@ for (const [oldName, gender] of historical) {
   }
 }
 console.log({ historical: historical.size, contemporary: contemporary.size, wins, ties, losses });
+
+// These two reports contributed single characters, never their example
+// pairs. Separate sounds also observed in other reports from new sounds.
+const server = await createServer({
+  root: fileURLToPath(new URL('../', import.meta.url)), appType: 'custom', logLevel: 'error',
+  server: { middlewareMode: true, watch: null, hmr: false },
+});
+try {
+  const { pairUsage, soundKey } = await server.ssrLoadModule('/src/core/recommendation/pairCatalog.ts');
+  const usage = pairUsage();
+  const eligiblePairs = [...contemporary.keys()].filter((given) => !/\p{Script=Han}/u.test(soundKey(given)));
+  for (const preferDistinct of [false, true]) {
+    const rows = eligiblePairs.map((given) => usage.popularity(given, preferDistinct));
+    const unseen = rows.filter((row) => !row.recorded);
+    console.log({
+      preferDistinct, examples: contemporary.size, resolved: rows.length, screened: rows.filter((row) => row.reason).length,
+      unseenReadings: unseen.length, screenedUnseen: unseen.filter((row) => row.reason).length,
+    });
+  }
+} finally {
+  await server.close();
+}

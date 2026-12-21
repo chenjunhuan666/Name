@@ -1,0 +1,195 @@
+{
+  "protocol": {
+    "version": "everyday-v1",
+    "lists": [
+      {
+        "id": "周-male",
+        "surname": "周",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "周-female",
+        "surname": "周",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "吴-male",
+        "surname": "吴",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "吴-female",
+        "surname": "吴",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "徐-male",
+        "surname": "徐",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "徐-female",
+        "surname": "徐",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "许-male",
+        "surname": "许",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "许-female",
+        "surname": "许",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "何-male",
+        "surname": "何",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "何-female",
+        "surname": "何",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "沈-male",
+        "surname": "沈",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "沈-female",
+        "surname": "沈",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "苏-male",
+        "surname": "苏",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "苏-female",
+        "surname": "苏",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "梁-male",
+        "surname": "梁",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "梁-female",
+        "surname": "梁",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "司马-male",
+        "surname": "司马",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "司马-female",
+        "surname": "司马",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "南宫-male",
+        "surname": "南宫",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "南宫-female",
+        "surname": "南宫",
+        "gender": "female",
+        "chart": 2
+      }
+    ],
+    "top": 10,
+    "reviewer": "single-ai",
+    "grades": [
+      "poor",
+      "acceptable",
+      "good",
+      "excellent"
+    ],
+    "criteria": [
+      "sameCandidates",
+      "noViolations",
+      "goodCountNondecreasing",
+      "meanGradeNondecreasing",
+      "fewerTonePairs",
+      "fewerRhymePairs",
+      "meaningPairsNonincreasing",
+      "reusedLettersNonincreasing"
+    ]
+  },
+  "unique": 269,
+  "baseline": "2982ae3ac0ad3aa107682dea2e6a1b6ea7885d3fa4c35c755f78b69e7f5070f2",
+  "frozen": "4aab8a8b6f2dccaf6135f86ff1ffba3b21de6a55f580064db2ca900689142e55",
+  "review": "3409f7e6fd095dbdb1637ac172a1d46979298ddbd9df918dae532423d4f3ff13",
+  "development": "e8135da1a77f0943a114d9e2b59bbe89ae7cd3ee88565b8f3531060d5c0f88f2",
+  "base": {
+    "count": 200,
+    "good": 167,
+    "mean": 2.31,
+    "unseenGiven": {
+      "count": 102,
+      "good": 85,
+      "mean": 2.2745098039215685
+    },
+    "variety": {
+      "tonePairs10": 177,
+      "rhymePairs10": 61,
+      "meaningPairs10": 8,
+      "reusedLetters20": 24,
+      "repeatedEnds20": 23
+    }
+  },
+  "current": {
+    "count": 200,
+    "good": 166,
+    "mean": 2.295,
+    "unseenGiven": {
+      "count": 109,
+      "good": 86,
+      "mean": 2.1926605504587156
+    },
+    "variety": {
+      "tonePairs10": 95,
+      "rhymePairs10": 23,
+      "meaningPairs10": 0,
+      "reusedLetters20": 10,
+      "repeatedEnds20": 8
+    }
+  },
+  "criteria": {
+    "sameCandidates": true,
+    "noViolations": true,
+    "goodCountNondecreasing": false,
+    "meanGradeNondecreasing": false,
+    "fewerTonePairs": true,
+    "fewerRhymePairs": true,
+    "meaningPairsNonincreasing": true,
+    "reusedLettersNonincreasing": true
+  },
+  "passed": false
+}

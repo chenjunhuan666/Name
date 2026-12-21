@@ -10,6 +10,10 @@ export const router = createHashRouter([
     hydrateFallbackElement: <RouteHydrateFallback />,
     children: [
       { index: true, element: <HomePage /> },
+      ...(import.meta.env.DEV ? [{
+        path: 'dev/quality',
+        lazy: async () => ({ Component: (await import('./pages/Quality')).QualityPage }),
+      }] : []),
       {
         path: 'analysis',
         lazy: async () => ({

@@ -27,8 +27,7 @@ export function RecordsPage() {
       <PageIntro
         eyebrow="本地记录"
         title="收藏与起名过程，都留在当前浏览器"
-        description="收藏姓名、最近起名会话和最近浏览均使用版本化 localStorage 保存；不需要账号，也不会上传出生信息。"
-        aside={<span className="phaseTag">Phase 9 本地闭环</span>}
+        description="在这里查看收藏的姓名、最近浏览和起名记录。所有记录只保存在当前浏览器。"
       />
 
       <section className="localRecordSummary" aria-label="本地记录统计">
@@ -200,9 +199,9 @@ export function RecordsPage() {
       </section>
 
       <PhaseNotice
-        eyebrow="V1 本地数据"
-        title="数据只属于当前浏览器"
-        description="清理浏览器站点数据、使用无痕窗口或更换设备会导致记录不可用；V1 不提供账号、云同步或跨设备恢复。"
+        eyebrow="保存提醒"
+        title="记录不会跨设备同步"
+        description="清理站点数据或关闭无痕窗口后，记录可能丢失。喜欢的名字可以在详情页保存为名帖。"
       />
 
       <div className="pageActions">

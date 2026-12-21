@@ -1,4 +1,5 @@
 import index from './name-pairs.json';
+import popularityProfile from './popularity-profile.json';
 import { createPairContext } from './pairContext';
 import { createPairUsage } from './pairUsage';
 
@@ -16,12 +17,15 @@ for (const [key, row] of Object.entries(index.soundClasses)) {
 }
 
 export function soundKey(given: string) {
+  if (given.length === 2 && given.codePointAt(0)! <= 0xffff) {
+    return (syllables.get(given[0]) ?? given[0]) + ' ' + (syllables.get(given[1]) ?? given[1]);
+  }
   return Array.from(given, (char) => syllables.get(char) ?? char).join(' ');
 }
 
 let usage: ReturnType<typeof createPairUsage> | undefined;
 export function pairUsage() {
-  usage ??= createPairUsage(pairContext.entries(), soundKey);
+  usage ??= createPairUsage(pairContext.entries(), soundKey, pairContext.affinity, popularityProfile);
   return usage;
 }
 

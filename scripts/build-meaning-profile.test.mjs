@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildMeaningGroups } from './build-meaning-profile.mjs';
+import { buildMeaningGroups, pairedExamples } from './build-meaning-profile.mjs';
 import { SOURCES } from './audit-third-source-character-expansion.mjs';
 
 describe('取名义项分组', () => {
@@ -36,7 +36,14 @@ describe('取名义项分组', () => {
     );
   });
 
-  it('不收录过于宽泛或成员过少的概念，生成文件只包含去重的字组和来源摘要', () => {
+  it('完整例词需两个字头各自举例，单侧重复、孤例或截取片段均不计', () => {
+    const left = { 甲: '示例：甲乙。甲丙。；另一义：甲乙。甲丁。' };
+    expect(pairedExamples(left, meanings)).toBe('');
+    expect(pairedExamples({ ...left, 乙: '示例：甲乙。', 丙: '示例：甲丙丁。丙丁。' }, meanings)).toBe('');
+    expect(pairedExamples({ ...left, 乙: '示例：乙丙。甲乙。' }, meanings)).toBe('甲乙');
+  });
+
+  it('不收录过于宽泛或成员过少的概念，生成文件保留去重的字组和来源摘要', () => {
     const entries = [...'甲乙丙丁戊己庚辛壬癸子丑寅'].map((char) => [char, '相似']);
     expect(buildMeaningGroups({}, new Map(entries))).toEqual([]);
     expect(buildMeaningGroups({}, new Map(entries.slice(0, 3)))).toEqual([]);

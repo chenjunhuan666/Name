@@ -1,0 +1,525 @@
+{
+  "protocol": {
+    "surnames": [
+      "颜",
+      "骆",
+      "郁",
+      "祁",
+      "冉",
+      "麦",
+      "巩",
+      "迟",
+      "巫",
+      "芦",
+      "轩辕",
+      "公良"
+    ],
+    "styles": [
+      "清雅",
+      "书卷",
+      "儒雅",
+      "温润"
+    ],
+    "head": 5,
+    "count": 60,
+    "reviewer": "single-ai",
+    "grades": [
+      "生硬或常用表达",
+      "可用但局限明显",
+      "自然可用",
+      "自然耐听且有辨识度"
+    ],
+    "mismatch": "只标明显偏女性的称呼，中性不计",
+    "literary": "前三种合看。首五满额，良好数和均分不降，最低档和明显性别冲突不增，去重良好数增加，同姓跨风格重复位置减少，前十重复率不升。",
+    "warm": "对照同时记录原版和上一篇温润实验。首五满额，良好至少三分之二，均分至少二，无最低档和明显性别冲突。良好数及均分不低于有结果的对照。",
+    "extra": "新分区额外引入三至四姓的小样本男名，控制组仍使用原索引。评阅标准不变。"
+  },
+  "frozen": "68da6f7d2f671b1d70776deeb24079f2d1e2a63e7af859d177e67f45a4a1f697",
+  "review": "ec313c4750143ce2c176976b0309f195d84f81c86f16d4ccc69a4f1a88b84ac8",
+  "unique": 428,
+  "prior": {
+    "literary": {
+      "positions": 180,
+      "repeated": 27,
+      "uniqueFull": 153,
+      "uniqueGiven": 82,
+      "top10": {
+        "positions": 360,
+        "repeated": 61,
+        "uniqueFull": 299,
+        "uniqueGiven": 172
+      },
+      "top60": {
+        "positions": 2160,
+        "repeated": 421,
+        "uniqueFull": 1739,
+        "uniqueGiven": 706
+      },
+      "good": 120,
+      "excellent": 12,
+      "uniqueGood": 99,
+      "uniqueExcellent": 12,
+      "poor": 3,
+      "mismatch": 0,
+      "total": 309
+    },
+    "all": {
+      "positions": 180,
+      "repeated": 27,
+      "uniqueFull": 153,
+      "uniqueGiven": 82,
+      "top10": {
+        "positions": 360,
+        "repeated": 61,
+        "uniqueFull": 299,
+        "uniqueGiven": 172
+      },
+      "top60": {
+        "positions": 2160,
+        "repeated": 421,
+        "uniqueFull": 1739,
+        "uniqueGiven": 706
+      },
+      "good": 120,
+      "excellent": 12,
+      "uniqueGood": 99,
+      "uniqueExcellent": 12,
+      "poor": 3,
+      "mismatch": 0,
+      "total": 309
+    },
+    "清雅": {
+      "positions": 60,
+      "repeated": 0,
+      "uniqueFull": 60,
+      "uniqueGiven": 32,
+      "top10": {
+        "positions": 120,
+        "repeated": 0,
+        "uniqueFull": 120,
+        "uniqueGiven": 68
+      },
+      "top60": {
+        "positions": 720,
+        "repeated": 0,
+        "uniqueFull": 720,
+        "uniqueGiven": 285
+      },
+      "good": 47,
+      "excellent": 8,
+      "uniqueGood": 47,
+      "uniqueExcellent": 8,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 115
+    },
+    "书卷": {
+      "positions": 60,
+      "repeated": 0,
+      "uniqueFull": 60,
+      "uniqueGiven": 35,
+      "top10": {
+        "positions": 120,
+        "repeated": 0,
+        "uniqueFull": 120,
+        "uniqueGiven": 70
+      },
+      "top60": {
+        "positions": 720,
+        "repeated": 0,
+        "uniqueFull": 720,
+        "uniqueGiven": 312
+      },
+      "good": 45,
+      "excellent": 4,
+      "uniqueGood": 45,
+      "uniqueExcellent": 4,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 109
+    },
+    "儒雅": {
+      "positions": 60,
+      "repeated": 0,
+      "uniqueFull": 60,
+      "uniqueGiven": 36,
+      "top10": {
+        "positions": 120,
+        "repeated": 0,
+        "uniqueFull": 120,
+        "uniqueGiven": 77
+      },
+      "top60": {
+        "positions": 720,
+        "repeated": 0,
+        "uniqueFull": 720,
+        "uniqueGiven": 362
+      },
+      "good": 28,
+      "excellent": 0,
+      "uniqueGood": 28,
+      "uniqueExcellent": 0,
+      "poor": 3,
+      "mismatch": 0,
+      "total": 85
+    },
+    "温润": {
+      "positions": 0,
+      "repeated": 0,
+      "uniqueFull": 0,
+      "uniqueGiven": 0,
+      "top10": {
+        "positions": 0,
+        "repeated": 0,
+        "uniqueFull": 0,
+        "uniqueGiven": 0
+      },
+      "top60": {
+        "positions": 0,
+        "repeated": 0,
+        "uniqueFull": 0,
+        "uniqueGiven": 0
+      },
+      "good": 0,
+      "excellent": 0,
+      "uniqueGood": 0,
+      "uniqueExcellent": 0,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 0
+    }
+  },
+  "shadow": {
+    "positions": 60,
+    "repeated": 0,
+    "uniqueFull": 60,
+    "uniqueGiven": 26,
+    "top10": {
+      "positions": 120,
+      "repeated": 0,
+      "uniqueFull": 120,
+      "uniqueGiven": 44
+    },
+    "top60": {
+      "positions": 209,
+      "repeated": 0,
+      "uniqueFull": 209,
+      "uniqueGiven": 59
+    },
+    "good": 16,
+    "excellent": 0,
+    "uniqueGood": 16,
+    "uniqueExcellent": 0,
+    "poor": 0,
+    "mismatch": 0,
+    "total": 76
+  },
+  "next": {
+    "literary": {
+      "positions": 180,
+      "repeated": 6,
+      "uniqueFull": 174,
+      "uniqueGiven": 70,
+      "top10": {
+        "positions": 360,
+        "repeated": 47,
+        "uniqueFull": 313,
+        "uniqueGiven": 109
+      },
+      "top60": {
+        "positions": 2160,
+        "repeated": 539,
+        "uniqueFull": 1621,
+        "uniqueGiven": 337
+      },
+      "good": 171,
+      "excellent": 65,
+      "uniqueGood": 165,
+      "uniqueExcellent": 60,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 416
+    },
+    "all": {
+      "positions": 240,
+      "repeated": 25,
+      "uniqueFull": 215,
+      "uniqueGiven": 78,
+      "top10": {
+        "positions": 480,
+        "repeated": 103,
+        "uniqueFull": 377,
+        "uniqueGiven": 119
+      },
+      "top60": {
+        "positions": 2880,
+        "repeated": 820,
+        "uniqueFull": 2060,
+        "uniqueGiven": 429
+      },
+      "good": 219,
+      "excellent": 74,
+      "uniqueGood": 197,
+      "uniqueExcellent": 63,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 533
+    },
+    "清雅": {
+      "positions": 60,
+      "repeated": 0,
+      "uniqueFull": 60,
+      "uniqueGiven": 25,
+      "top10": {
+        "positions": 120,
+        "repeated": 0,
+        "uniqueFull": 120,
+        "uniqueGiven": 48
+      },
+      "top60": {
+        "positions": 720,
+        "repeated": 0,
+        "uniqueFull": 720,
+        "uniqueGiven": 158
+      },
+      "good": 59,
+      "excellent": 33,
+      "uniqueGood": 59,
+      "uniqueExcellent": 33,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 152
+    },
+    "书卷": {
+      "positions": 60,
+      "repeated": 0,
+      "uniqueFull": 60,
+      "uniqueGiven": 26,
+      "top10": {
+        "positions": 120,
+        "repeated": 0,
+        "uniqueFull": 120,
+        "uniqueGiven": 42
+      },
+      "top60": {
+        "positions": 720,
+        "repeated": 0,
+        "uniqueFull": 720,
+        "uniqueGiven": 172
+      },
+      "good": 59,
+      "excellent": 14,
+      "uniqueGood": 59,
+      "uniqueExcellent": 14,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 133
+    },
+    "儒雅": {
+      "positions": 60,
+      "repeated": 0,
+      "uniqueFull": 60,
+      "uniqueGiven": 26,
+      "top10": {
+        "positions": 120,
+        "repeated": 0,
+        "uniqueFull": 120,
+        "uniqueGiven": 49
+      },
+      "top60": {
+        "positions": 720,
+        "repeated": 0,
+        "uniqueFull": 720,
+        "uniqueGiven": 177
+      },
+      "good": 53,
+      "excellent": 18,
+      "uniqueGood": 53,
+      "uniqueExcellent": 18,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 131
+    },
+    "温润": {
+      "positions": 60,
+      "repeated": 0,
+      "uniqueFull": 60,
+      "uniqueGiven": 16,
+      "top10": {
+        "positions": 120,
+        "repeated": 0,
+        "uniqueFull": 120,
+        "uniqueGiven": 28
+      },
+      "top60": {
+        "positions": 720,
+        "repeated": 0,
+        "uniqueFull": 720,
+        "uniqueGiven": 157
+      },
+      "good": 48,
+      "excellent": 9,
+      "uniqueGood": 48,
+      "uniqueExcellent": 9,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 117
+    }
+  },
+  "pass": {
+    "literary": true,
+    "warm": false
+  },
+  "selected": {
+    "literary": {
+      "positions": 180,
+      "repeated": 6,
+      "uniqueFull": 174,
+      "uniqueGiven": 70,
+      "top10": {
+        "positions": 360,
+        "repeated": 47,
+        "uniqueFull": 313,
+        "uniqueGiven": 109
+      },
+      "top60": {
+        "positions": 2160,
+        "repeated": 539,
+        "uniqueFull": 1621,
+        "uniqueGiven": 337
+      },
+      "good": 171,
+      "excellent": 65,
+      "uniqueGood": 165,
+      "uniqueExcellent": 60,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 416
+    },
+    "all": {
+      "positions": 180,
+      "repeated": 6,
+      "uniqueFull": 174,
+      "uniqueGiven": 70,
+      "top10": {
+        "positions": 360,
+        "repeated": 47,
+        "uniqueFull": 313,
+        "uniqueGiven": 109
+      },
+      "top60": {
+        "positions": 2160,
+        "repeated": 539,
+        "uniqueFull": 1621,
+        "uniqueGiven": 337
+      },
+      "good": 171,
+      "excellent": 65,
+      "uniqueGood": 165,
+      "uniqueExcellent": 60,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 416
+    },
+    "清雅": {
+      "positions": 60,
+      "repeated": 0,
+      "uniqueFull": 60,
+      "uniqueGiven": 25,
+      "top10": {
+        "positions": 120,
+        "repeated": 0,
+        "uniqueFull": 120,
+        "uniqueGiven": 48
+      },
+      "top60": {
+        "positions": 720,
+        "repeated": 0,
+        "uniqueFull": 720,
+        "uniqueGiven": 158
+      },
+      "good": 59,
+      "excellent": 33,
+      "uniqueGood": 59,
+      "uniqueExcellent": 33,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 152
+    },
+    "书卷": {
+      "positions": 60,
+      "repeated": 0,
+      "uniqueFull": 60,
+      "uniqueGiven": 26,
+      "top10": {
+        "positions": 120,
+        "repeated": 0,
+        "uniqueFull": 120,
+        "uniqueGiven": 42
+      },
+      "top60": {
+        "positions": 720,
+        "repeated": 0,
+        "uniqueFull": 720,
+        "uniqueGiven": 172
+      },
+      "good": 59,
+      "excellent": 14,
+      "uniqueGood": 59,
+      "uniqueExcellent": 14,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 133
+    },
+    "儒雅": {
+      "positions": 60,
+      "repeated": 0,
+      "uniqueFull": 60,
+      "uniqueGiven": 26,
+      "top10": {
+        "positions": 120,
+        "repeated": 0,
+        "uniqueFull": 120,
+        "uniqueGiven": 49
+      },
+      "top60": {
+        "positions": 720,
+        "repeated": 0,
+        "uniqueFull": 720,
+        "uniqueGiven": 177
+      },
+      "good": 53,
+      "excellent": 18,
+      "uniqueGood": 53,
+      "uniqueExcellent": 18,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 131
+    },
+    "温润": {
+      "positions": 0,
+      "repeated": 0,
+      "uniqueFull": 0,
+      "uniqueGiven": 0,
+      "top10": {
+        "positions": 0,
+        "repeated": 0,
+        "uniqueFull": 0,
+        "uniqueGiven": 0
+      },
+      "top60": {
+        "positions": 0,
+        "repeated": 0,
+        "uniqueFull": 0,
+        "uniqueGiven": 0
+      },
+      "good": 0,
+      "excellent": 0,
+      "uniqueGood": 0,
+      "uniqueExcellent": 0,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 0
+    }
+  }
+}

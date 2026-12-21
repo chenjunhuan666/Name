@@ -2,6 +2,8 @@ import { assessSemanticRoleRelation, inferSemanticRoles } from '../../data/seman
 import type { NamingCharacter } from '../../types';
 import { languageCosts, readLanguage } from './languageContext';
 import { emphasisCost } from './meaningContext';
+import { assessConversation } from './conversation';
+import { callingContext, echoesSurname } from './callingContext';
 import { pairContext, partnerSpread } from './pairCatalog';
 import { surnameFit, surnamePreference } from './surnameUsage';
 
@@ -99,15 +101,26 @@ function surnameMeaning(
   return { repetition: 0, harmony: Number(harmony) };
 }
 
+interface ContextOptions {
+  reading?: ReturnType<typeof readLanguage>;
+  checkEmphasis?: boolean;
+  ending?: string;
+  conversationScoring?: boolean;
+}
+
 export function assessNameContext(
   surname: string, first: NamingCharacter, last: NamingCharacter, surnameChar?: NamingCharacter,
-  reading = readLanguage(surname, first.char + last.char),
-  checkEmphasis = true,
+  options: ContextOptions = {},
 ) {
+  const { checkEmphasis = true, ending = surnameChar?.pinyin, conversationScoring } = options;
   const a = sensesOf(first);
   const b = sensesOf(last);
   const given = first.char + last.char;
+  const reading = options.reading ?? readLanguage(surname, given);
   const affinity = pairContext.affinity(first.char, last.char);
+  const conversation = conversationScoring ? assessConversation(surname, first, last, ending, affinity) : undefined;
+  const calling = conversation ? conversation.cues.family : callingContext(surname, first, last, affinity);
+  const echo = !conversation && echoesSurname(ending, last);
   const relation = assessSemanticRoleRelation(a.roles, b.roles);
   const sameTerm = a.terms.some((term) => b.terms.includes(term));
   const definitions = Number(first.meaning.includes(given)) + Number(last.meaning.includes(given));
@@ -143,7 +156,7 @@ export function assessNameContext(
   const structure = relation === 'conflicting' ? 3
     : relation === 'fragment' && !recorded ? 2 : 0;
   return {
-    affinity, relation, redundancy, emphasis, wholeName, harmony, language, substitutes, support, routine,
+    affinity, relation, redundancy, emphasis, wholeName, harmony, language, calling, echo, conversation, substitutes, support, routine,
     // All costs are nonnegative, so the lazy selector can still stop at
     // the current upper bound. Context can influence, never exclude, a name.
     penalty: (1 - affinity) * 2.25 + (1 - harmony) * 0.75 + wholeName + overlap + structure

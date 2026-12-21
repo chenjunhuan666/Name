@@ -1,11 +1,43 @@
 import { describe, expect, it } from 'vitest';
 import { createPairContext } from './pairContext';
+import { fitCost } from './masculineQuality';
 
 describe('有序搭配的邻近关系', () => {
   const rows: [string, string][] = [
     ['甲', '辰巳'], ['乙', '辰巳午'], ['丙', '未申酉'], ['丁', '未申酉'],
   ];
   const build = (input = rows) => createPairContext([{ rows: input, gender: 'feminine' }]);
+
+  it('两端各按不同搭档计票，排除当前搭配、重复关系和未知标签', () => {
+    const graph = createPairContext([
+      { gender: 'masculine', rows: [['甲', '辰巳巳'], ['乙', '辰']], coverage: '100,5,5,10' },
+      { gender: 'feminine', rows: [['甲', '申'], ['丙', '辰']] },
+      { gender: 'neutral', rows: [['甲', '午'], ['丁', '辰']] },
+    ]);
+    expect(graph.genderHistory('甲', '辰')).toEqual({
+      direct: 'masculine', start: { male: 1, female: 1 }, end: { male: 1, female: 1 },
+    });
+    expect(graph.genderHistory('甲', '午').start).toEqual({ male: 2, female: 1 });
+    expect(graph.genderHistory('戊', '申').start).toEqual({ male: 0, female: 0 });
+  });
+
+  it('性别协调需要两端一致，单端、稀疏、相反或已有明确男名证据均不推断', () => {
+    const start = { male: 19, female: 24 }, end = { male: 28, female: 43 };
+    const history = { direct: 'neutral', start, end };
+    expect(fitCost(history)).toBeGreaterThan(0);
+    expect(fitCost({ ...history, direct: 'masculine' })).toBe(0);
+    expect(fitCost({ ...history, direct: undefined })).toBe(0);
+    expect(fitCost({ ...history, start: { male: 0, female: 4 } })).toBe(0);
+    expect(fitCost({ ...history, start: { male: 10, female: 9 } })).toBe(0);
+    expect(fitCost({ ...history, end: start })).toBe(0);
+  });
+
+  it('位置分布排除当前组合，小样本向中间收缩，两边缺少旁证时不推断', () => {
+    const a = build(), b = build([...rows, ['甲', '午']]);
+    expect(a.slotHistory('甲', '午')).toEqual(b.slotHistory('甲', '午'));
+    expect(b.slotHistory('甲', '午')).toEqual({ left: 2, right: 1, start: 5 / 8, end: 4 / 7 });
+    expect(build([['甲', '辰']]).slotHistory('甲', '辰')).toBeUndefined();
+  });
 
   it('能用其他搭配推断未收录的字序，计算时不让当前搭配给自身加分', () => {
     const unseen = build();

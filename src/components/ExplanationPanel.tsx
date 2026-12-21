@@ -68,12 +68,17 @@ export function ExplanationPanel({
 }: ExplanationPanelProps) {
   const [mode, setMode] = useState<ExplanationMode>('ordinary');
   const items = bundle[mode];
+  const overview = items.filter((item) => item.section === 'wholeName');
+  const rest = items.filter((item) => item.section !== 'wholeName');
+  const card = (item: ExplanationItem) => (
+    <ExplanationCard item={item} key={item.id} showMetadata={mode === 'professional'} />
+  );
 
   return (
     <section className="contentCard explanationPanel">
       <header className="explanationHeader">
         <div>
-          <p className="eyebrow">分层解释</p>
+          <p className="eyebrow">{overview.length ? '整名解读' : '分析依据'}</p>
           <h2>{title}</h2>
           <p>{description}</p>
         </div>
@@ -90,15 +95,15 @@ export function ExplanationPanel({
           ))}
         </div>
       </header>
-      <div className="explanationList" aria-live="polite">
-        {items.map((item) => (
-          <ExplanationCard
-            item={item}
-            key={item.id}
-            showMetadata={mode === 'professional'}
-          />
-        ))}
-      </div>
+      {overview.length ? (
+        <>
+          <div className="explanationList wholeNameOverview" aria-live="polite">{overview.map(card)}</div>
+          <details key={mode} className="explanationMore" open={mode === 'professional'}>
+            <summary>{mode === 'professional' ? '八项评分与组合语义' : '字义、音律、五行与典籍出处'}</summary>
+            <div className="explanationList">{rest.map(card)}</div>
+          </details>
+        </>
+      ) : <div className="explanationList" aria-live="polite">{items.map(card)}</div>}
     </section>
   );
 }

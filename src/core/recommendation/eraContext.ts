@@ -7,4 +7,16 @@ function levels(rows: typeof profile.first) {
   return new Map([...indexProfile(rows, 1)].map(([char, row]) => [char, row.level / 8]));
 }
 
-export const eraPenalty = createEraPenalty(pairContext, levels(profile.first), levels(profile.last));
+const beginnings = levels(profile.first);
+const endings = levels(profile.last);
+
+export function contemporarySupport(first: string, last: string) {
+  const start = beginnings.get(first) ?? 0;
+  const end = endings.get(last) ?? 0;
+  return {
+    ending: Math.max(0, Math.min(1, 2 * end)),
+    either: Math.min(1, Math.max(0, start, end) / 0.375),
+  };
+}
+
+export const eraPenalty = createEraPenalty(pairContext, beginnings, endings);

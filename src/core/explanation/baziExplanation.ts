@@ -95,7 +95,7 @@ export function createBaziExplanationBundle(
     {
       id: 'bazi-explanation-boundary',
       title: '解释边界',
-      summary: '这些内容只解释四柱结构和项目采用的工程规则，不输出性格、人生事件或现实命运判断。',
+      summary: '这份分析仅用于理解四柱结构和起名方向，不预测性格、人生事件或命运。',
       detail: '五行方向用于候选筛选，不等同于唯一喜用神，也不会把五行缺失直接判为必须补入姓名。',
       level: 'warning',
     },
@@ -106,7 +106,7 @@ export function createBaziExplanationBundle(
       id: 'bazi-day-master',
       title: '日主',
       summary: `${analysis.dayMaster.stem}${analysis.dayMaster.element}（${analysis.dayMaster.yinYang}）。`,
-      detail: '日主是本项目描述五行关系、十神和旺衰证据时使用的结构基准。',
+      detail: '判断五行关系、十神和旺衰时，以日主为基准。',
       level: 'info',
     },
     withRuleContext({

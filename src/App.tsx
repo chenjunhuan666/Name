@@ -52,7 +52,6 @@ export function App() {
 
           <div className="headerActions">
             <DaoistAudioControls />
-            <span className="versionBadge">V2 · 可追溯本地计算</span>
           </div>
         </div>
       </header>

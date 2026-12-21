@@ -1,0 +1,944 @@
+{
+  "schema": 3,
+  "sample": {
+    "protocol": "single-ai-v1",
+    "sha256": "632b083f556a9b0d76a73b16855e75401accda370b33885ea9140b7b0c39f997",
+    "unique": 452,
+    "fixed": {
+      "pairs": 5104,
+      "before": {
+        "correct": 750,
+        "tied": 3625,
+        "agreement": 0.5021
+      },
+      "after": {
+        "correct": 3341,
+        "tied": 491,
+        "agreement": 0.7027
+      }
+    },
+    "before": {
+      "scenarios": 19,
+      "returned": 340,
+      "judged": 340,
+      "good": 252,
+      "pairs": 1997,
+      "correct": 1227,
+      "coverage": 1,
+      "precision": 0.7412,
+      "agreement": 0.6144,
+      "meanNdcg": 0.8874
+    },
+    "supplemental": 248,
+    "supplementSha256": "5a77457c3ce725c62a5716e8e12a0c7d0d78280f4882f0ce752362cdf211539b",
+    "rankingSha256": "a250a540250f815f499ddac548664ee81a57d427a8a6492f2d0ca9be5a3c345a"
+  },
+  "validation": "benchmark-v1.validation / ai-only-v1",
+  "config": {
+    "dynamicRetrieval": false,
+    "rankingModel": "v2"
+  },
+  "totals": {
+    "generated": 960,
+    "visible": 532,
+    "fallback": 1,
+    "violations": 0,
+    "labels": 60,
+    "inPool": 3,
+    "judged": 0,
+    "replayed": 47,
+    "correct": 58,
+    "pairs": 106,
+    "replayMeanNdcg": 0.8384
+  },
+  "examples": [
+    {
+      "surname": "陈",
+      "candidates": [
+        "清洁",
+        "洁清",
+        "清宁"
+      ],
+      "selected": [
+        "清宁"
+      ],
+      "pass": true
+    },
+    {
+      "surname": "陈",
+      "candidates": [
+        "冠雄",
+        "冠宇",
+        "冠华"
+      ],
+      "selected": [
+        "冠宇"
+      ],
+      "pass": true
+    },
+    {
+      "surname": "金",
+      "candidates": [
+        "银花"
+      ],
+      "selected": [],
+      "pass": true
+    },
+    {
+      "surname": "陈",
+      "candidates": [
+        "银花"
+      ],
+      "selected": [
+        "银花"
+      ],
+      "pass": true
+    },
+    {
+      "surname": "杜",
+      "candidates": [
+        "鹃花"
+      ],
+      "selected": [],
+      "pass": true
+    },
+    {
+      "surname": "陈",
+      "candidates": [
+        "鹃花"
+      ],
+      "selected": [
+        "鹃花"
+      ],
+      "pass": true
+    },
+    {
+      "surname": "史",
+      "candidates": [
+        "珍香"
+      ],
+      "selected": [],
+      "pass": true
+    }
+  ],
+  "cases": {
+    "陈-male": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "3f389ead51d46d66c8b407c78123c5db1395ab9c362460a6c1586e9026d46c83",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 1.06
+      },
+      "matchesPrevious": true,
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 17,
+        "pairs": 93,
+        "correct": 61,
+        "coverage": 1,
+        "precision": 0.85,
+        "agreement": 0.6559,
+        "meanNdcg": 0.9646
+      }
+    },
+    "陈-female": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "cbbdadb4fc2846c149b1bf17352428a6b5882b7ae152554d49f89a504543880f",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 1.062
+      },
+      "matchesPrevious": true,
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 16,
+        "pairs": 112,
+        "correct": 87,
+        "coverage": 1,
+        "precision": 0.8,
+        "agreement": 0.7768,
+        "meanNdcg": 0.9713
+      }
+    },
+    "王-male": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "4f9aabeef66b47b04c9eb2e09535658cc53733b550aea9732d1afa67efb0fd2d",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 1.055
+      },
+      "matchesPrevious": true,
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 15,
+        "pairs": 119,
+        "correct": 83,
+        "coverage": 1,
+        "precision": 0.75,
+        "agreement": 0.6975,
+        "meanNdcg": 0.9404
+      }
+    },
+    "王-female": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "c26109fa400ae1659bc2aa26ce3823e606e526ee4f59ef94908b7fd194665764",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 0.98
+      },
+      "matchesPrevious": true,
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 15,
+        "pairs": 125,
+        "correct": 70,
+        "coverage": 1,
+        "precision": 0.75,
+        "agreement": 0.56,
+        "meanNdcg": 0.9324
+      }
+    },
+    "李-male": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "c863f6ceefc29160f6b9fe405095145c847a67860d60ac4ad4e7ff7759da5723",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 1.067
+      },
+      "matchesPrevious": true,
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 17,
+        "pairs": 123,
+        "correct": 102,
+        "coverage": 1,
+        "precision": 0.85,
+        "agreement": 0.8293,
+        "meanNdcg": 0.9564
+      }
+    },
+    "李-female": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "5ad35c4ea704e692aed601052f3d92c3a5d0357552a8dd5d12c8a33ad865886a",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 0.972
+      },
+      "matchesPrevious": true,
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 18,
+        "pairs": 117,
+        "correct": 80,
+        "coverage": 1,
+        "precision": 0.9,
+        "agreement": 0.6838,
+        "meanNdcg": 0.9642
+      }
+    },
+    "欧阳-male": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "cd8cb22575d1e77970a43292704913eaff8d87327a2e358f6a36a9a447ed21f5",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 0.986
+      },
+      "matchesPrevious": true,
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 16,
+        "pairs": 127,
+        "correct": 81,
+        "coverage": 1,
+        "precision": 0.8,
+        "agreement": 0.6378,
+        "meanNdcg": 0.888
+      }
+    },
+    "欧阳-female": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "3464ee1036acd41d4286f8bfa2c5a9f4741b29a2664cdfdcc8c75bdf3be7aa75",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 1.442
+      },
+      "matchesPrevious": true,
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 19,
+        "pairs": 103,
+        "correct": 85,
+        "coverage": 1,
+        "precision": 0.95,
+        "agreement": 0.8252,
+        "meanNdcg": 0.9841
+      }
+    },
+    "combined": {
+      "source": "combined",
+      "count": 60,
+      "visible": 30,
+      "sha256": "e713bf924165ca999664abbf8e595a1a395ea98ccaf1bab57f4d13d4720ae778",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 1.323
+      },
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 11,
+        "pairs": 129,
+        "correct": 40,
+        "coverage": 1,
+        "precision": 0.55,
+        "agreement": 0.3101,
+        "meanNdcg": 0.7116
+      }
+    },
+    "weighted": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 60,
+      "sha256": "dbc3d6f5a41f40d44752b6e8dc7833972beae5c65a6c5537198a72b44bb49669",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 1.33
+      },
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 15,
+        "pairs": 131,
+        "correct": 43,
+        "coverage": 1,
+        "precision": 0.75,
+        "agreement": 0.3282,
+        "meanNdcg": 0.8396
+      }
+    },
+    "combined-weighted": {
+      "source": "combined",
+      "count": 60,
+      "visible": 30,
+      "sha256": "301c387c5570ad121a24f32644d7de183104841d10bd53d7463f480ad6c73d83",
+      "top10": {
+        "count": 10,
+        "recorded": 9,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 1.175
+      },
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 16,
+        "pairs": 128,
+        "correct": 64,
+        "coverage": 1,
+        "precision": 0.8,
+        "agreement": 0.5,
+        "meanNdcg": 0.913
+      }
+    },
+    "rare": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "230dd695ac46e9348af3a01cc1c07b60d4fc9f4d2f6a78e2493f84678b8d9a1f",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 1.535
+      },
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 14,
+        "pairs": 134,
+        "correct": 53,
+        "coverage": 1,
+        "precision": 0.7,
+        "agreement": 0.3955,
+        "meanNdcg": 0.752
+      }
+    },
+    "single": {
+      "source": "everyday",
+      "count": 38,
+      "visible": 30,
+      "sha256": "94e29e864c69e38ba4f9de06a8eb3bfe4361507bb839b46834d39c08220b7692",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 0.225
+      },
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 13,
+        "pairs": 121,
+        "correct": 87,
+        "coverage": 1,
+        "precision": 0.65,
+        "agreement": 0.719,
+        "meanNdcg": 0.9404
+      }
+    },
+    "preview": {
+      "source": "everyday",
+      "count": 1,
+      "visible": 1,
+      "sha256": "3246a3d8172b641cff816dba95045e565e36e0dfae20befe80bc96a4f60a7e20",
+      "top10": {
+        "count": 1,
+        "recorded": 1,
+        "warnings": 0,
+        "emphasis": 1,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 0
+      }
+    },
+    "phrase-preview": {
+      "source": "everyday",
+      "count": 1,
+      "visible": 1,
+      "sha256": "1e48452e0621839829a0d4916efbaba62e13298d2012a0a05dea6e7737e04da0",
+      "top10": {
+        "count": 1,
+        "recorded": 1,
+        "warnings": 1,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 1,
+        "meanEraCost": 0
+      }
+    },
+    "classic": {
+      "source": "combined",
+      "count": 6,
+      "visible": 6,
+      "sha256": "8bc6ec184025f14264576b7722101079e11a5fbeb6a8bf0d63044af2cd8859fa",
+      "top10": {
+        "count": 6,
+        "recorded": 6,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 0
+      },
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 6,
+        "judged": 6,
+        "good": 3,
+        "pairs": 11,
+        "correct": 6,
+        "coverage": 1,
+        "precision": 0.5,
+        "agreement": 0.5455,
+        "meanNdcg": 0.7686
+      }
+    },
+    "conflict": {
+      "source": "combined",
+      "count": 0,
+      "visible": 0,
+      "sha256": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726",
+      "top10": {
+        "count": 0,
+        "recorded": 0,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": null
+      }
+    },
+    "balanced-chen": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "e9ec68c96c44ca2d416f19c632f77ec505efee48e478ff9c47e19fae9ba1de35",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 1.002
+      },
+      "matchesPrevious": true,
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 16,
+        "pairs": 124,
+        "correct": 88,
+        "coverage": 1,
+        "precision": 0.8,
+        "agreement": 0.7097,
+        "meanNdcg": 0.9409
+      },
+      "validation": {
+        "inPool": 3,
+        "live": {
+          "labels": 12,
+          "returned": 20,
+          "judged": 0,
+          "hits": 0,
+          "positives": 3,
+          "unsafe": 0,
+          "judgedPrecision": null,
+          "judgedNdcg": null,
+          "recall": 0,
+          "pairs": 0,
+          "correct": 0,
+          "agreement": null
+        },
+        "controlled": {
+          "labels": 12,
+          "returned": 9,
+          "judged": 9,
+          "hits": 2,
+          "positives": 3,
+          "unsafe": 0,
+          "judgedPrecision": 0.2222222222222222,
+          "judgedNdcg": 0.7445721458068798,
+          "recall": 0.6666666666666666,
+          "pairs": 26,
+          "correct": 13,
+          "agreement": 0.5
+        }
+      }
+    },
+    "scholarly-li": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "c002daaa49fb3dc997aaac1e353872f94afa19c5875d402559b0d5bdd6271de1",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 1.108
+      },
+      "matchesPrevious": true,
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 15,
+        "pairs": 125,
+        "correct": 104,
+        "coverage": 1,
+        "precision": 0.75,
+        "agreement": 0.832,
+        "meanNdcg": 0.9825
+      },
+      "validation": {
+        "inPool": 0,
+        "live": {
+          "labels": 12,
+          "returned": 20,
+          "judged": 0,
+          "hits": 0,
+          "positives": 1,
+          "unsafe": 0,
+          "judgedPrecision": null,
+          "judgedNdcg": null,
+          "recall": 0,
+          "pairs": 0,
+          "correct": 0,
+          "agreement": null
+        },
+        "controlled": {
+          "labels": 12,
+          "returned": 3,
+          "judged": 3,
+          "hits": 1,
+          "positives": 1,
+          "unsafe": 0,
+          "judgedPrecision": 0.3333333333333333,
+          "judgedNdcg": 1,
+          "recall": 1,
+          "pairs": 2,
+          "correct": 2,
+          "agreement": 1
+        }
+      }
+    },
+    "warm-wang": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "8a87553185f4904e40bd08d260dcd916d4cd787b36e49fa96751d6d90222322b",
+      "top10": {
+        "count": 10,
+        "recorded": 10,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 1.063
+      },
+      "matchesPrevious": true,
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 20,
+        "judged": 20,
+        "good": 17,
+        "pairs": 121,
+        "correct": 78,
+        "coverage": 1,
+        "precision": 0.85,
+        "agreement": 0.6446,
+        "meanNdcg": 0.9009
+      },
+      "validation": {
+        "inPool": 0,
+        "live": {
+          "labels": 12,
+          "returned": 20,
+          "judged": 0,
+          "hits": 0,
+          "positives": 2,
+          "unsafe": 0,
+          "judgedPrecision": null,
+          "judgedNdcg": null,
+          "recall": 0,
+          "pairs": 0,
+          "correct": 0,
+          "agreement": null
+        },
+        "controlled": {
+          "labels": 12,
+          "returned": 12,
+          "judged": 12,
+          "hits": 2,
+          "positives": 2,
+          "unsafe": 0,
+          "judgedPrecision": 0.16666666666666666,
+          "judgedNdcg": 0.8426801217772374,
+          "recall": 1,
+          "pairs": 41,
+          "correct": 18,
+          "agreement": 0.43902439024390244
+        }
+      }
+    },
+    "classic-zhang": {
+      "source": "everyday",
+      "count": 9,
+      "visible": 9,
+      "sha256": "26f602d8e7f26048bd6bc28074170aa590f7018b6dbe12a6d22fcb18e386a134",
+      "top10": {
+        "count": 9,
+        "recorded": 9,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 1,
+        "meanEraCost": 0
+      },
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 9,
+        "judged": 9,
+        "good": 3,
+        "pairs": 23,
+        "correct": 8,
+        "coverage": 1,
+        "precision": 0.3333,
+        "agreement": 0.3478,
+        "meanNdcg": 0.7528
+      },
+      "validation": {
+        "inPool": 0,
+        "live": {
+          "labels": 12,
+          "returned": 9,
+          "judged": 0,
+          "hits": 0,
+          "positives": 2,
+          "unsafe": 0,
+          "judgedPrecision": null,
+          "judgedNdcg": null,
+          "recall": 0,
+          "pairs": 0,
+          "correct": 0,
+          "agreement": null
+        },
+        "controlled": {
+          "labels": 12,
+          "returned": 11,
+          "judged": 11,
+          "hits": 1,
+          "positives": 2,
+          "unsafe": 0,
+          "judgedPrecision": 0.09090909090909091,
+          "judgedNdcg": 0.7652429926070943,
+          "recall": 0.5,
+          "pairs": 26,
+          "correct": 17,
+          "agreement": 0.6538461538461539
+        }
+      }
+    },
+    "minimal-lin": {
+      "source": "everyday",
+      "count": 5,
+      "visible": 5,
+      "sha256": "a70026644873252475e7ca21e6b138b66dd63fc18f9f7446a8d3167a764d887d",
+      "top10": {
+        "count": 5,
+        "recorded": 5,
+        "warnings": 0,
+        "emphasis": 0,
+        "wholeName": 0,
+        "expression": 0,
+        "meanEraCost": 3.576
+      },
+      "matchesPrevious": true,
+      "pageReview": {
+        "scenarios": 1,
+        "returned": 5,
+        "judged": 5,
+        "good": 1,
+        "pairs": 4,
+        "correct": 4,
+        "coverage": 1,
+        "precision": 0.2,
+        "agreement": 1,
+        "meanNdcg": 1
+      },
+      "validation": {
+        "inPool": 0,
+        "live": {
+          "labels": 12,
+          "returned": 5,
+          "judged": 0,
+          "hits": 0,
+          "positives": 0,
+          "unsafe": 0,
+          "judgedPrecision": null,
+          "judgedNdcg": null,
+          "recall": null,
+          "pairs": 0,
+          "correct": 0,
+          "agreement": null
+        },
+        "controlled": {
+          "labels": 12,
+          "returned": 12,
+          "judged": 12,
+          "hits": 0,
+          "positives": 0,
+          "unsafe": 0,
+          "judgedPrecision": 0,
+          "judgedNdcg": 0.8394630546853185,
+          "recall": null,
+          "pairs": 11,
+          "correct": 8,
+          "agreement": 0.7272727272727273
+        }
+      }
+    }
+  },
+  "ranking": {
+    "admission": {
+      "top10": {
+        "scenarios": 12,
+        "returned": 115,
+        "judged": 115,
+        "good": 96,
+        "pairs": 263,
+        "correct": 174,
+        "coverage": 1,
+        "precision": 0.8348,
+        "agreement": 0.6616,
+        "meanNdcg": 0.9431
+      },
+      "top20": {
+        "scenarios": 12,
+        "returned": 225,
+        "judged": 225,
+        "good": 179,
+        "pairs": 1315,
+        "correct": 902,
+        "coverage": 1,
+        "precision": 0.7956,
+        "agreement": 0.6859,
+        "meanNdcg": 0.934
+      },
+      "variety": {
+        "tonePairs10": 87,
+        "rhymePairs10": 31,
+        "meaningPairs10": 2,
+        "reusedLetters20": 12,
+        "repeatedEnds20": 11
+      }
+    },
+    "recommended": {
+      "top10": {
+        "scenarios": 12,
+        "returned": 115,
+        "judged": 115,
+        "good": 97,
+        "pairs": 256,
+        "correct": 170,
+        "coverage": 1,
+        "precision": 0.8435,
+        "agreement": 0.6641,
+        "meanNdcg": 0.9584
+      },
+      "top20": {
+        "scenarios": 12,
+        "returned": 225,
+        "judged": 225,
+        "good": 182,
+        "pairs": 1293,
+        "correct": 923,
+        "coverage": 1,
+        "precision": 0.8089,
+        "agreement": 0.7138,
+        "meanNdcg": 0.9521
+      },
+      "variety": {
+        "tonePairs10": 79,
+        "rhymePairs10": 30,
+        "meaningPairs10": 2,
+        "reusedLetters20": 11,
+        "repeatedEnds20": 10
+      }
+    }
+  },
+  "unreviewed": 0,
+  "top20": {
+    "scenarios": 19,
+    "returned": 340,
+    "judged": 340,
+    "good": 257,
+    "pairs": 1970,
+    "correct": 1224,
+    "coverage": 1,
+    "precision": 0.7559,
+    "agreement": 0.6213,
+    "meanNdcg": 0.9002
+  },
+  "naturalTop20": {
+    "scenarios": 19,
+    "returned": 340,
+    "judged": 340,
+    "good": 273,
+    "pairs": 1730,
+    "correct": 1064,
+    "coverage": 1,
+    "precision": 0.8029,
+    "agreement": 0.615,
+    "meanNdcg": 0.9459
+  }
+}

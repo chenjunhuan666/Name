@@ -1,19 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { RARITY_LIMITS } from '../../config/namingScore';
 import {
-  filterCharacters,
   loadCharacterLibrary,
   loadPronunciationLibrary,
 } from '../../core/characters/characterRepository';
 import { loadClassicLibraryWithDiagnostics } from '../../core/classics/classicRepository';
 import { recommendNames } from '../../core/recommendation';
-import type { NameFilters } from '../../store/nameFilters';
+import { prepareRecommendation, visibleRecommendations } from '../../core/recommendation/presentation';
 import { useNaming } from '../../store/useNaming';
-import type { CharacterPronunciation, ClassicWork, GeneratedName, NamingCharacter } from '../../types';
-
-function parseCharacterInput(value: string): string[] {
-  return [...new Set(Array.from(value).filter((char) => /\p{Script=Han}/u.test(char)))];
-}
+import type { CharacterPronunciation, ClassicWork, NamingCharacter } from '../../types';
 
 let coreLibrariesPromise:
   | Promise<[NamingCharacter[], CharacterPronunciation[]]>
@@ -43,22 +37,6 @@ function loadClassicLibrary() {
   );
 
   return classicLibraryPromise;
-}
-
-function sortNames(names: GeneratedName[], sortBy: NameFilters['sortBy']): GeneratedName[] {
-  if (sortBy === 'recommended') return names;
-  return [...names].sort((left, right) => {
-    const scoreDifference =
-      sortBy === 'score'
-        ? right.score - left.score
-        : right.scoreBreakdown[sortBy] - left.scoreBreakdown[sortBy];
-
-    return (
-      scoreDifference ||
-      right.score - left.score ||
-      left.givenName.localeCompare(right.givenName, 'zh-CN')
-    );
-  });
 }
 
 interface LibrarySnapshot {
@@ -95,18 +73,17 @@ async function loadLibraries(): Promise<LibrarySnapshot> {
   };
 }
 
-export function useNameRecommendations() {
-  const { state, dispatch } = useNaming();
+export function useRecommendationInput(exampleSurname = '') {
+  const { state } = useNaming();
+  const surname = state.surname || exampleSurname;
   const [library, setLibrary] = useState<LibrarySnapshot>();
   const { characters, pronunciations, classicWorks, loadError, classicLoadWarning } = library ?? emptyLibrary;
   const isLoading = !library;
   const {
-    mode, element, gender = state.gender, style, excludedStyles, query,
+    mode, element, gender = state.gender, style, excludedStyles, query, warmPreview,
     rarityPreference, classicPreference, includeCharacters, excludeCharacters,
-    sortBy, visibleLimit, favoritePreference, preferDistinct, scoreWeights,
+    sortBy, visibleLimit, favoritePreference, preferDistinct, styleExamples, scoreWeights,
   } = state.nameFilters;
-  const maxRarity = RARITY_LIMITS[rarityPreference];
-  const required = useMemo(() => parseCharacterInput(includeCharacters), [includeCharacters]);
 
   useEffect(() => {
     let active = true;
@@ -117,68 +94,29 @@ export function useNameRecommendations() {
     return () => { active = false; };
   }, []);
 
-  const filteredCharacters = useMemo(
-    () =>
-      filterCharacters(characters, {
-        elements: element === 'all' ? undefined : [element],
-        gender: gender === 'all' ? undefined : gender,
-        styleTags: style === '全部' ? undefined : [style],
-        excludedStyleTags: excludedStyles,
-        maxRarity,
-        query,
-      }),
-    [characters, element, excludedStyles, gender, maxRarity, query, style],
-  );
+  const request = useMemo(() => prepareRecommendation(
+    { characters, pronunciations, classicWorks }, surname, state.analysis?.namingTendencies,
+    { element, gender, style, excludedStyles, query, rarityPreference, classicPreference, warmPreview,
+      includeCharacters, excludeCharacters, favoritePreference, preferDistinct, styleExamples, scoreWeights },
+  ), [
+    characters, pronunciations, classicWorks, surname, state.analysis?.namingTendencies,
+    element, gender, style, excludedStyles, query, rarityPreference, classicPreference, warmPreview,
+    includeCharacters, excludeCharacters, favoritePreference, preferDistinct, styleExamples, scoreWeights,
+  ]);
+  return { request, mode, sortBy, visibleLimit, gender, isLoading, loadError, classicLoadWarning,
+    libraryCharacters: characters };
+}
+
+export function useNameRecommendations() {
+  const { dispatch } = useNaming();
+  const { request, mode, sortBy, visibleLimit, gender, isLoading, loadError, classicLoadWarning,
+    libraryCharacters } = useRecommendationInput();
+  const required = request.preference?.includeCharacters ?? [];
+  const filteredCharacters = request.characters;
   const visibleCharacters = filteredCharacters.slice(0, 30);
-  const { names: generatedNames, source } = useMemo(
-    () =>
-      recommendNames({
-        surname: state.surname,
-        surnameChar: characters.find(({ char }) => char === state.surname.trim()),
-        characters: filteredCharacters,
-        favoritePreference,
-        preferDistinct,
-        scoreWeights,
-        tendencies: state.analysis?.namingTendencies,
-        pronunciations,
-        classicWorks,
-        preference: {
-          styles: style === '全部' ? [] : [style],
-          excludeStyles: excludedStyles,
-          includeCharacters: required,
-          excludeCharacters: parseCharacterInput(excludeCharacters),
-          rarityPreference,
-          genderExpression:
-            gender === 'male'
-              ? 'masculine'
-              : gender === 'female'
-                ? 'feminine'
-                : 'neutral',
-          classicPreference,
-        },
-      }, mode),
-    [
-      classicWorks,
-      characters,
-      filteredCharacters,
-      favoritePreference,
-      preferDistinct,
-      scoreWeights,
-      gender,
-      required,
-      mode,
-      pronunciations,
-      rarityPreference,
-      classicPreference,
-      excludeCharacters,
-      excludedStyles,
-      state.analysis?.namingTendencies,
-      state.surname,
-      style,
-    ],
-  );
+  const { names: generatedNames, source, matchedStyle } = useMemo(() => recommendNames(request, mode), [request, mode]);
   const visibleNames = useMemo(
-    () => sortNames(generatedNames, sortBy).slice(0, visibleLimit),
+    () => visibleRecommendations(generatedNames, { sortBy, visibleLimit }),
     [generatedNames, sortBy, visibleLimit],
   );
   const everydayOrder = source === 'everyday' && sortBy === 'recommended';
@@ -189,8 +127,8 @@ export function useNameRecommendations() {
 
   return {
     isLoading, loadError, classicLoadWarning,
-    characterCount: characters.length, filteredCharacters, visibleCharacters,
-    source, generatedNames, visibleNames, everydayOrder, bothSpecified: required.length === 2,
+    libraryCharacters, filteredCharacters, visibleCharacters,
+    source, matchedStyle, generatedNames, visibleNames, everydayOrder, bothSpecified: required.length === 2,
     showGenderHint: required.length === 1 && (gender === 'male' || gender === 'female')
       && generatedNames.length < visibleLimit,
   };

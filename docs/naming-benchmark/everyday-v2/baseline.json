@@ -1,0 +1,557 @@
+{
+  "protocol": "31f26365011c862d25ebfe6bac693b517272f44e4bcac03059c1ed9ff247720c",
+  "cases": {
+    "赵-male": {
+      "order": [
+        "赵景阳",
+        "赵家诚",
+        "赵书铭",
+        "赵一宁",
+        "赵永谦",
+        "赵天翔",
+        "赵思博",
+        "赵心雨",
+        "赵修远",
+        "赵晨晖"
+      ],
+      "pool": "3c7c2f0e5407c1f9e867acb9eb5cc6b3cffe5d3fd8da9c3ce90cc9db3c18bc21",
+      "variety": {
+        "tonePairs10": 11,
+        "rhymePairs10": 1,
+        "meaningPairs10": 1,
+        "reusedLetters20": 1,
+        "repeatedEnds20": 1
+      },
+      "violations": 0
+    },
+    "赵-female": {
+      "order": [
+        "赵婉莹",
+        "赵思萌",
+        "赵淑娴",
+        "赵心悦",
+        "赵梓瑜",
+        "赵诗涵",
+        "赵依婷",
+        "赵佳韵",
+        "赵晓岚",
+        "赵雅静"
+      ],
+      "pool": "eb8c464f0bddf719eb3943d162444202d1e08ece72669cf28937a19cc7c8b5dc",
+      "variety": {
+        "tonePairs10": 10,
+        "rhymePairs10": 4,
+        "meaningPairs10": 1,
+        "reusedLetters20": 2,
+        "repeatedEnds20": 1
+      },
+      "violations": 0
+    },
+    "孙-male": {
+      "order": [
+        "孙志诚",
+        "孙昊楠",
+        "孙启亮",
+        "孙晓鸣",
+        "孙逸峰",
+        "孙晋宁",
+        "孙士博",
+        "孙守谦",
+        "孙立恒",
+        "孙景瑞"
+      ],
+      "pool": "578e7f12275ac61506c493eabd3c8b5ff0555ce3eebce46ef46343628a889dde",
+      "variety": {
+        "tonePairs10": 11,
+        "rhymePairs10": 4,
+        "meaningPairs10": 0,
+        "reusedLetters20": 0,
+        "repeatedEnds20": 0
+      },
+      "violations": 0
+    },
+    "孙-female": {
+      "order": [
+        "孙晓萌",
+        "孙艺婷",
+        "孙雅倩",
+        "孙婉莹",
+        "孙静娴",
+        "孙若璇",
+        "孙悦涵",
+        "孙芷晴",
+        "孙美媛",
+        "孙维娜"
+      ],
+      "pool": "8d10e7a221c1ef7d0ab67147f6a71ab95d58988caee84dbbb9ac9d1a7012bc3c",
+      "variety": {
+        "tonePairs10": 10,
+        "rhymePairs10": 5,
+        "meaningPairs10": 1,
+        "reusedLetters20": 1,
+        "repeatedEnds20": 1
+      },
+      "violations": 0
+    },
+    "郑-male": {
+      "order": [
+        "郑家铭",
+        "郑思扬",
+        "郑天翔",
+        "郑安宁",
+        "郑楚雄",
+        "郑心雨",
+        "郑永祺",
+        "郑怀恩",
+        "郑锦源",
+        "郑伯川"
+      ],
+      "pool": "2c15552128b11ae9c00f1ce9df231345ec3ae8948e52f6a65d92461c68bb5a1d",
+      "variety": {
+        "tonePairs10": 10,
+        "rhymePairs10": 2,
+        "meaningPairs10": 0,
+        "reusedLetters20": 0,
+        "repeatedEnds20": 0
+      },
+      "violations": 0
+    },
+    "郑-female": {
+      "order": [
+        "郑楚婷",
+        "郑婉君",
+        "郑思涵",
+        "郑诗莹",
+        "郑淑娴",
+        "郑依琳",
+        "郑可心",
+        "郑雅如",
+        "郑晓晴",
+        "郑秋芸"
+      ],
+      "pool": "9425275508925667054685f8b7f777675a2cb42b0142bd3f18774da00a62f114",
+      "variety": {
+        "tonePairs10": 14,
+        "rhymePairs10": 5,
+        "meaningPairs10": 1,
+        "reusedLetters20": 1,
+        "repeatedEnds20": 1
+      },
+      "violations": 0
+    },
+    "刘-male": {
+      "order": [
+        "刘俊卿",
+        "刘家诚",
+        "刘思铭",
+        "刘天琦",
+        "刘心雨",
+        "刘智超",
+        "刘安宁",
+        "刘皓然",
+        "刘书源",
+        "刘昭阳"
+      ],
+      "pool": "a3168f3c7e40f94beb1522fa9b8e0a54bbf99659212c67eeb3ac4407bd36609d",
+      "variety": {
+        "tonePairs10": 16,
+        "rhymePairs10": 3,
+        "meaningPairs10": 1,
+        "reusedLetters20": 1,
+        "repeatedEnds20": 1
+      },
+      "violations": 0
+    },
+    "刘-female": {
+      "order": [
+        "刘思涵",
+        "刘心悦",
+        "刘依婷",
+        "刘雅倩",
+        "刘诗语",
+        "刘晓薇",
+        "刘梦璇",
+        "刘佳宁",
+        "刘舒颖",
+        "刘婉君"
+      ],
+      "pool": "b462a748741a5e8664373d161da9aad82820fc747380be6830f5da297ec47711",
+      "variety": {
+        "tonePairs10": 5,
+        "rhymePairs10": 3,
+        "meaningPairs10": 0,
+        "reusedLetters20": 1,
+        "repeatedEnds20": 1
+      },
+      "violations": 0
+    },
+    "杨-male": {
+      "order": [
+        "杨皓然",
+        "杨思铭",
+        "杨智诚",
+        "杨俊威",
+        "杨安宁",
+        "杨恩亮",
+        "杨家儒",
+        "杨景川",
+        "杨圣楠",
+        "杨晓钟"
+      ],
+      "pool": "1200a8282d16a8aec0f0e09b893f6a03c3405ea6d7c253ab816ba12c8515cc54",
+      "variety": {
+        "tonePairs10": 7,
+        "rhymePairs10": 2,
+        "meaningPairs10": 0,
+        "reusedLetters20": 1,
+        "repeatedEnds20": 1
+      },
+      "violations": 0
+    },
+    "杨-female": {
+      "order": [
+        "杨婉君",
+        "杨思涵",
+        "杨静娴",
+        "杨舒婷",
+        "杨笑然",
+        "杨心蕊",
+        "杨秋雨",
+        "杨芷珊",
+        "杨紫嫣",
+        "杨诗萌"
+      ],
+      "pool": "d32399f98aa8be61b530ab66ed3963a86335bfe95834e61381d3f9e8d53f201c",
+      "variety": {
+        "tonePairs10": 8,
+        "rhymePairs10": 6,
+        "meaningPairs10": 0,
+        "reusedLetters20": 2,
+        "repeatedEnds20": 2
+      },
+      "violations": 0
+    },
+    "黄-male": {
+      "order": [
+        "黄家诚",
+        "黄智源",
+        "黄晓枫",
+        "黄俊卿",
+        "黄思扬",
+        "黄书铭",
+        "黄楚彬",
+        "黄安宁",
+        "黄奕然",
+        "黄锦泉"
+      ],
+      "pool": "714637c0196d9438354f44bb21c43f1056119088d0cc01bf73c56e180fa61196",
+      "variety": {
+        "tonePairs10": 8,
+        "rhymePairs10": 5,
+        "meaningPairs10": 0,
+        "reusedLetters20": 0,
+        "repeatedEnds20": 0
+      },
+      "violations": 0
+    },
+    "黄-female": {
+      "order": [
+        "黄楚莹",
+        "黄绮婷",
+        "黄诗雅",
+        "黄晓芸",
+        "黄思瑜",
+        "黄心悦",
+        "黄淑媛",
+        "黄婉君",
+        "黄芷珊",
+        "黄梦璇"
+      ],
+      "pool": "82a79ee3afadea442807a028091d381ba184bade40bf13f48e32b61c1490b6de",
+      "variety": {
+        "tonePairs10": 5,
+        "rhymePairs10": 3,
+        "meaningPairs10": 1,
+        "reusedLetters20": 3,
+        "repeatedEnds20": 1
+      },
+      "violations": 0
+    },
+    "胡-male": {
+      "order": [
+        "胡家诚",
+        "胡逸轩",
+        "胡景阳",
+        "胡圣哲",
+        "胡永健",
+        "胡修远",
+        "胡晓舟",
+        "胡俊威",
+        "胡心雨",
+        "胡启铭"
+      ],
+      "pool": "a725df248b86587b25f0798753df05229f9fe7c8532afe2f404fd1935ab4bb43",
+      "variety": {
+        "tonePairs10": 3,
+        "rhymePairs10": 1,
+        "meaningPairs10": 0,
+        "reusedLetters20": 2,
+        "repeatedEnds20": 2
+      },
+      "violations": 0
+    },
+    "胡-female": {
+      "order": [
+        "胡婉莹",
+        "胡雅倩",
+        "胡可心",
+        "胡思婷",
+        "胡依琳",
+        "胡诗悦",
+        "胡佳韵",
+        "胡静薇",
+        "胡梦然",
+        "胡晓晴"
+      ],
+      "pool": "e881bc743a71d6817ec3365383789600ed3bb1607bf08ee385768b284084b42d",
+      "variety": {
+        "tonePairs10": 3,
+        "rhymePairs10": 4,
+        "meaningPairs10": 1,
+        "reusedLetters20": 0,
+        "repeatedEnds20": 0
+      },
+      "violations": 0
+    },
+    "谢-male": {
+      "order": [
+        "谢思铭",
+        "谢家麟",
+        "谢承斌",
+        "谢昭阳",
+        "谢宗儒",
+        "谢天琦",
+        "谢锦源",
+        "谢楚雄",
+        "谢德恩",
+        "谢永哲"
+      ],
+      "pool": "a6aa32fa5354470471b43d5d9e5041615d0838f28656c21d7c0ac1c0da8b82af",
+      "variety": {
+        "tonePairs10": 14,
+        "rhymePairs10": 1,
+        "meaningPairs10": 0,
+        "reusedLetters20": 1,
+        "repeatedEnds20": 1
+      },
+      "violations": 0
+    },
+    "谢-female": {
+      "order": [
+        "谢依婷",
+        "谢思涵",
+        "谢婉瑜",
+        "谢楚君",
+        "谢紫莹",
+        "谢舒雅",
+        "谢芷珊",
+        "谢绮玲",
+        "谢秋芸",
+        "谢诗萌"
+      ],
+      "pool": "483512cf8d51c8f54e6dccb4610c8397d33f170cbc589972755b5d9027910ea4",
+      "variety": {
+        "tonePairs10": 10,
+        "rhymePairs10": 5,
+        "meaningPairs10": 0,
+        "reusedLetters20": 2,
+        "repeatedEnds20": 1
+      },
+      "violations": 0
+    },
+    "郭-male": {
+      "order": [
+        "郭昊然",
+        "郭晋阳",
+        "郭俊儒",
+        "郭可意",
+        "郭景瑞",
+        "郭承斌",
+        "郭永谦",
+        "郭士博",
+        "郭振威",
+        "郭宇宁"
+      ],
+      "pool": "6a90dcdf0089bb93beb7bfb5a2749e15059783878ed59708605adf50793a23ec",
+      "variety": {
+        "tonePairs10": 7,
+        "rhymePairs10": 0,
+        "meaningPairs10": 0,
+        "reusedLetters20": 0,
+        "repeatedEnds20": 0
+      },
+      "violations": 0
+    },
+    "郭-female": {
+      "order": [
+        "郭婉莹",
+        "郭雅静",
+        "郭梦然",
+        "郭韵婷",
+        "郭晓瑜",
+        "郭瑞琪",
+        "郭慧娴",
+        "郭怡君",
+        "郭楚涵",
+        "郭紫薇"
+      ],
+      "pool": "c801cf9812106f8b83614dfe618e5a8505fdcc478ed20da0a9e8462279b366e4",
+      "variety": {
+        "tonePairs10": 9,
+        "rhymePairs10": 4,
+        "meaningPairs10": 2,
+        "reusedLetters20": 4,
+        "repeatedEnds20": 3
+      },
+      "violations": 0
+    },
+    "唐-male": {
+      "order": [
+        "唐嘉诚",
+        "唐晓枫",
+        "唐思源",
+        "唐皓然",
+        "唐智博",
+        "唐俊卿",
+        "唐逸轩",
+        "唐守斌",
+        "唐昭阳",
+        "唐修林"
+      ],
+      "pool": "c5d34dbd1fc69fbb8a676ce1d7adde1d4ba41d95433c44dcf23a5ea41cd3ad40",
+      "variety": {
+        "tonePairs10": 9,
+        "rhymePairs10": 3,
+        "meaningPairs10": 0,
+        "reusedLetters20": 0,
+        "repeatedEnds20": 0
+      },
+      "violations": 0
+    },
+    "唐-female": {
+      "order": [
+        "唐诗婷",
+        "唐思涵",
+        "唐晓薇",
+        "唐可心",
+        "唐雅晴",
+        "唐舒琪",
+        "唐艺丹",
+        "唐婉莹",
+        "唐梦然",
+        "唐秋芸"
+      ],
+      "pool": "9ac991bb30ee7a73806c7a4285414b0308b9d57c546c1e055def4350cb88ba42",
+      "variety": {
+        "tonePairs10": 8,
+        "rhymePairs10": 6,
+        "meaningPairs10": 0,
+        "reusedLetters20": 3,
+        "repeatedEnds20": 2
+      },
+      "violations": 0
+    },
+    "上官-male": {
+      "order": [
+        "上官逸峰",
+        "上官楚雄",
+        "上官永泰",
+        "上官圣楠",
+        "上官志诚",
+        "上官皓然",
+        "上官晓钟",
+        "上官正阳",
+        "上官怀远",
+        "上官俊威"
+      ],
+      "pool": "de86219915677d5dda569e7b49a2e397814ab1be89e1021d9d7dba1321b682a0",
+      "variety": {
+        "tonePairs10": 7,
+        "rhymePairs10": 2,
+        "meaningPairs10": 0,
+        "reusedLetters20": 0,
+        "repeatedEnds20": 0
+      },
+      "violations": 0
+    },
+    "上官-female": {
+      "order": [
+        "上官婉琪",
+        "上官静娴",
+        "上官娅婷",
+        "上官逸涵",
+        "上官梦然",
+        "上官晓岚",
+        "上官楚君",
+        "上官倩莹",
+        "上官紫薇",
+        "上官佩瑜"
+      ],
+      "pool": "e0359397e7be4ecb0ba4818fdcd3a02d3dba9d9ba987aab945dc54aa421ec3f8",
+      "variety": {
+        "tonePairs10": 17,
+        "rhymePairs10": 4,
+        "meaningPairs10": 1,
+        "reusedLetters20": 1,
+        "repeatedEnds20": 0
+      },
+      "violations": 0
+    },
+    "夏侯-male": {
+      "order": [
+        "夏侯俊卿",
+        "夏侯家乐",
+        "夏侯智博",
+        "夏侯思源",
+        "夏侯天奇",
+        "夏侯昭阳",
+        "夏侯晓鸣",
+        "夏侯书亮",
+        "夏侯逸伦",
+        "夏侯凯宁"
+      ],
+      "pool": "5ea08f825e67b3494852718ecc1525f8d04b7480172b5c07560544aa3a3c1f88",
+      "variety": {
+        "tonePairs10": 6,
+        "rhymePairs10": 3,
+        "meaningPairs10": 0,
+        "reusedLetters20": 0,
+        "repeatedEnds20": 0
+      },
+      "violations": 0
+    },
+    "夏侯-female": {
+      "order": [
+        "夏侯艺婷",
+        "夏侯雅静",
+        "夏侯思涵",
+        "夏侯芷晴",
+        "夏侯楚莹",
+        "夏侯晓萌",
+        "夏侯佳悦",
+        "夏侯舒琪",
+        "夏侯婉如",
+        "夏侯馨蕊"
+      ],
+      "pool": "2fb7ae41a97cdc7cb288347c807eafc521ac60d19a23b9d635b56f43aa8be041",
+      "variety": {
+        "tonePairs10": 7,
+        "rhymePairs10": 6,
+        "meaningPairs10": 0,
+        "reusedLetters20": 1,
+        "repeatedEnds20": 1
+      },
+      "violations": 0
+    }
+  }
+}

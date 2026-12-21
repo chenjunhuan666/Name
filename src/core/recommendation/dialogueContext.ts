@@ -5,6 +5,12 @@ const positions = indexProfile(profile.dialogue.positions, 1);
 const adjacent = indexProfile(profile.dialogue.adjacent, 2);
 const gap = indexProfile(profile.dialogue.gap, 2);
 
+export function* frequentSpokenPairs() {
+  for (const [pair, row] of adjacent) {
+    if (row.chat >= 4) yield pair;
+  }
+}
+
 export function spokenPosition(char: string, slot: 'first' | 'last') {
   return positions.get(char)?.[slot] ?? 0;
 }

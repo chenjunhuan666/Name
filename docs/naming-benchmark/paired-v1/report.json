@@ -1,0 +1,362 @@
+{
+  "protocol": {
+    "version": "paired-v1",
+    "lists": [
+      {
+        "id": "潘-male",
+        "surname": "潘",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "潘-female",
+        "surname": "潘",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "田-male",
+        "surname": "田",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "田-female",
+        "surname": "田",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "蔡-male",
+        "surname": "蔡",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "蔡-female",
+        "surname": "蔡",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "范-male",
+        "surname": "范",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "范-female",
+        "surname": "范",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "余-male",
+        "surname": "余",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "余-female",
+        "surname": "余",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "龚-male",
+        "surname": "龚",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "龚-female",
+        "surname": "龚",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "廖-male",
+        "surname": "廖",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "廖-female",
+        "surname": "廖",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "丁-male",
+        "surname": "丁",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "丁-female",
+        "surname": "丁",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "钟-male",
+        "surname": "钟",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "钟-female",
+        "surname": "钟",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "毛-male",
+        "surname": "毛",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "毛-female",
+        "surname": "毛",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "熊-male",
+        "surname": "熊",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "熊-female",
+        "surname": "熊",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "孔-male",
+        "surname": "孔",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "孔-female",
+        "surname": "孔",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "尹-male",
+        "surname": "尹",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "尹-female",
+        "surname": "尹",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "贺-male",
+        "surname": "贺",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "贺-female",
+        "surname": "贺",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "赖-male",
+        "surname": "赖",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "赖-female",
+        "surname": "赖",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "谭-male",
+        "surname": "谭",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "谭-female",
+        "surname": "谭",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "姜-male",
+        "surname": "姜",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "姜-female",
+        "surname": "姜",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "洪-male",
+        "surname": "洪",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "洪-female",
+        "surname": "洪",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "尉迟-male",
+        "surname": "尉迟",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "尉迟-female",
+        "surname": "尉迟",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "宇文-male",
+        "surname": "宇文",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "宇文-female",
+        "surname": "宇文",
+        "gender": "female",
+        "chart": 2
+      }
+    ],
+    "top": 30,
+    "reviewer": "single-ai",
+    "paired": true,
+    "minimumPairs": 20,
+    "minimumSurnames": 10,
+    "dimensions": [
+      "overall",
+      "introduction",
+      "rollCall",
+      "family",
+      "work"
+    ],
+    "rubric": "左右匿名，按整体自然耐听、像真实人名且有辨识度判断，再分别比较自我介绍、点名、单叫名、工作交流。没有明显优势记平。",
+    "criteria": [
+      "sameInputs",
+      "sameCandidates",
+      "noViolations",
+      "enoughComparisons",
+      "moreWins",
+      "noContextLoss",
+      "noGenderLoss",
+      "noBandLoss",
+      "noVarietyLoss"
+    ]
+  },
+  "unique": 49,
+  "baseline": "0da35ba87bd77ba50a1f62cc6ea3b9439a28f5c7efba3ee213c10c5aa5490540",
+  "frozen": "08037b49be57f328e8480e23b4c703386a2d9ca654d5bdaff28b1844b35d6e7c",
+  "review": "1352a4cb503d56ee454788c144cac9ff8443166de44d4dd372f039a658be933c",
+  "development": "2d5fe475122a9b726ca1262184db66f98cfc229bbaca33d962ed3c72ae286b11",
+  "base": {
+    "tonePairs10": 329,
+    "rhymePairs10": 101,
+    "meaningPairs10": 25,
+    "reusedLetters20": 44,
+    "repeatedEnds20": 39
+  },
+  "current": {
+    "tonePairs10": 323,
+    "rhymePairs10": 97,
+    "meaningPairs10": 25,
+    "reusedLetters20": 44,
+    "repeatedEnds20": 39
+  },
+  "paired": {
+    "swaps": 49,
+    "surnames": 20,
+    "overall": {
+      "wins": 23,
+      "ties": 9,
+      "losses": 17
+    },
+    "contexts": {
+      "introduction": {
+        "wins": 14,
+        "ties": 25,
+        "losses": 10
+      },
+      "rollCall": {
+        "wins": 4,
+        "ties": 43,
+        "losses": 2
+      },
+      "family": {
+        "wins": 17,
+        "ties": 21,
+        "losses": 11
+      },
+      "work": {
+        "wins": 10,
+        "ties": 33,
+        "losses": 6
+      }
+    },
+    "byGender": {
+      "male": {
+        "wins": 13,
+        "ties": 5,
+        "losses": 13
+      },
+      "female": {
+        "wins": 10,
+        "ties": 4,
+        "losses": 4
+      }
+    },
+    "byBand": {
+      "top10": {
+        "wins": 6,
+        "ties": 4,
+        "losses": 4
+      },
+      "next10": {
+        "wins": 17,
+        "ties": 5,
+        "losses": 13
+      }
+    },
+    "bothGivenUnseen": {
+      "wins": 4,
+      "ties": 1,
+      "losses": 3
+    }
+  },
+  "criteria": {
+    "sameInputs": true,
+    "sameCandidates": true,
+    "noViolations": true,
+    "enoughComparisons": true,
+    "moreWins": true,
+    "noContextLoss": true,
+    "noGenderLoss": true,
+    "noBandLoss": true,
+    "noVarietyLoss": true
+  },
+  "passed": true
+}

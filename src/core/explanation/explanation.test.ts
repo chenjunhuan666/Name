@@ -146,6 +146,19 @@ describe('Phase 5 explanation core', () => {
       .toBe(true);
   });
 
+  it('旧收藏补充可核对的整名解释，缺少评分时不补算或改写记录', () => {
+    const [name] = generateNames({ surname: '陈', characters, tendencies, pronunciations, limit: 1 });
+    const saved = { ...name, scoreBreakdown: { ...name.scoreBreakdown, modern: undefined },
+      explanations: { ordinary: [], professional: [] } };
+    const snapshot = JSON.stringify(saved);
+    const bundle = explainNameForDisplay(saved);
+    expect(bundle.ordinary.filter((item) => item.section === 'wholeName')).toHaveLength(5);
+    expect(bundle.professional[0].detail).toContain('不依据当前规则补算');
+    expect(bundle.professional.find((item) => item.id === 'name-score-modern')?.summary).toContain('未记录');
+    expect(textOf(bundle)).not.toMatch(/undefined|NaN|Phase \d|V\d/);
+    expect(JSON.stringify(saved)).toBe(snapshot);
+  });
+
   it('连读提醒覆盖两种解释中的组合提示，不改变收藏中的原评分和历史解释', () => {
     const [saved] = generateNames({ surname: '陈', characters, tendencies, pronunciations, limit: 1 });
     const snapshot = JSON.stringify(saved);

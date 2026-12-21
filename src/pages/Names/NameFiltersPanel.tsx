@@ -1,11 +1,12 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { NAMING_STYLE_OPTIONS } from '../../config/namingStyles';
-import { collectFavoritePreference } from '../../core/recommendation/favoritePreference';
+import { collectFavoritePreference, collectStyleExamples, parseStyleExamples } from '../../core/recommendation/favoritePreference';
+import { canPreviewWarm, defaultSort } from '../../core/recommendation/filters';
 import { FIVE_ELEMENTS } from '../../data/fiveElements';
 import type { NameFilters } from '../../store/nameFilters';
 import { useNaming } from '../../store/useNaming';
 import { ScoreWeightPanel } from './ScoreWeightPanel';
-import type { Gender, NamingPreference } from '../../types';
+import type { Gender, NamingCharacter, NamingPreference } from '../../types';
 
 const styleOptions = ['全部', ...NAMING_STYLE_OPTIONS] as const;
 const rarityOptions = [
@@ -72,7 +73,47 @@ function FavoriteFilter() {
   );
 }
 
-export function NameFiltersPanel() {
+interface FilterProps {
+  libraryCharacters: readonly NamingCharacter[];
+  bothSpecified: boolean;
+}
+
+function StyleExampleFilter({ libraryCharacters, bothSpecified }: FilterProps) {
+  const { state, dispatch } = useNaming();
+  const applied = state.nameFilters.styleExamples?.join('、');
+  const [value, setValue] = useState(applied ?? '');
+  const [error, setError] = useState('');
+  function apply(text: string) {
+    const names = parseStyleExamples(text, state.surname);
+    if (!names) return setError('请输入双字名或带当前姓氏的全名，多个用空格或顿号隔开。');
+    if (names.length && !collectStyleExamples(state.surname, names, libraryCharacters)) {
+      return setError('参考名含字库外用字，请换一个名字。');
+    }
+    setError('');
+    setValue(names.join('、'));
+    dispatch({ type: 'UPDATE_NAME_FILTERS', payload: { styleExamples: names.length ? names : undefined } });
+  }
+  return (
+    <form className="filterGroup filterGroup--styles pairUsageFilter styleExampleFilter"
+      onSubmit={(event) => { event.preventDefault(); apply(value); }}>
+      <span>风格参考</span>
+      <div>
+        <input aria-label="风格参考" placeholder="喜欢但觉得常见的双字名" value={value}
+          onChange={(event) => { setValue(event.target.value); setError(''); }} />
+        <button type="submit" disabled={!state.surname || !libraryCharacters.length || !value.trim()}>参考并换名</button>
+        {(applied || value) && <button type="button" onClick={() => apply('')}>清除参考</button>}
+        <small role="status">
+          {error && <strong>{error} </strong>}
+          {!state.surname ? '请先填写姓氏。' : applied
+            ? `本轮参考${applied}的风格和声调，${bothSpecified ? '指定双字时优先预览指定名字。' : '避开原名及同音同调的写法。'}`
+            : '多个名字用顿号或空格隔开。仅本轮参考风格和声调，避开原名及同音同调的写法。'}
+        </small>
+      </div>
+    </form>
+  );
+}
+
+export function NameFiltersPanel(props: FilterProps) {
   const { state, dispatch } = useNaming();
   const {
     mode, element, gender = state.gender, style, excludedStyles, query,
@@ -94,7 +135,7 @@ export function NameFiltersPanel() {
               key={value}
               onClick={() => updateFilters({
                 mode: value,
-                sortBy: value === 'everyday' && !state.nameFilters.scoreWeights ? 'recommended' : 'score',
+                sortBy: defaultSort(value, state.nameFilters.scoreWeights),
               })}
               type="button"
             >
@@ -166,9 +207,11 @@ export function NameFiltersPanel() {
           >
             少见搭配优先
           </button>
-          <small>参考样本中搭配过的姓氏数量和同音写法，无法推算实际重名率。</small>
+          <small>默认避开高频搭配和热门读音。少见搭配优先会进一步收紧范围，保留常用字的自然组合。</small>
         </div>
       </div>
+
+      {preferDistinct && <StyleExampleFilter key={gender} {...props} />}
 
       <div className="filterGroup filterGroup--styles">
         <span>风格</span>
@@ -189,6 +232,20 @@ export function NameFiltersPanel() {
           ))}
         </div>
       </div>
+
+      {canPreviewWarm(state.nameFilters, gender) && (
+        <div className="filterGroup filterGroup--styles pairUsageFilter">
+          <span>温润搭配</span>
+          <div>
+            <button type="button" aria-pressed={!!state.nameFilters.warmPreview}
+              className={state.nameFilters.warmPreview ? 'isSelected' : ''}
+              onClick={() => updateFilters({ warmPreview: !state.nameFilters.warmPreview })}>
+              {state.nameFilters.warmPreview ? '恢复默认匹配' : '放宽温润用字'}
+            </button>
+            <small>默认至少保留一个温润用字。放宽后，两个字都没有温润标签的搭配也可能入选。</small>
+          </div>
+        </div>
+      )}
 
       <div className="filterGroup filterGroup--styles">
         <span>排除风格</span>

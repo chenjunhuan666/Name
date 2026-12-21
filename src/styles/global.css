@@ -644,7 +644,6 @@ select:focus-visible {
   transform: scaleX(1);
 }
 
-.versionBadge,
 .phaseTag {
   display: inline-flex;
   align-items: center;
@@ -659,7 +658,6 @@ select:focus-visible {
   white-space: nowrap;
 }
 
-.versionBadge::before,
 .phaseTag::before {
   display: inline-block;
   width: 5px;
@@ -667,10 +665,6 @@ select:focus-visible {
   background: var(--gold);
   content: "";
   transform: rotate(45deg);
-}
-
-.versionBadge {
-  padding: 6px 12px;
 }
 
 .phaseTag {
@@ -2428,6 +2422,22 @@ select:focus-visible {
   padding: 0;
 }
 
+.styleExampleFilter > div {
+  min-width: 0;
+}
+
+.styleExampleFilter small {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+
+.styleExampleFilter input {
+  flex: 0 1 260px;
+  min-width: 0;
+  font-size: 16px;
+}
+
+.styleExampleFilter input,
 .characterSearchRow input,
 .characterSearchRow select {
   width: 100%;
@@ -2763,8 +2773,59 @@ select:focus-visible {
   font-size: 12px;
 }
 
+.namePairUsage a {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .generatedNamesPanel .namePairUsage {
   font-size: 12px;
+}
+
+.conversationExamples {
+  margin-bottom: 16px;
+}
+
+.conversationExamples h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+
+.conversationExamples dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 28px;
+  margin: 0;
+}
+
+.conversationExamples dl div {
+  display: grid;
+  grid-template-columns: 4em 1fr;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  line-height: 1.7;
+}
+
+.conversationExamples dt {
+  color: var(--gold);
+}
+
+.conversationExamples dd {
+  margin: 0;
+}
+
+.conversationExamples small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 840px) {
+  .conversationExamples dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .nameUsageNotice {
@@ -3637,6 +3698,31 @@ select:focus-visible {
   margin-bottom: 22px;
 }
 
+.wholeNameOverview > :first-child {
+  grid-column: 1 / -1;
+}
+
+.wholeNameOverview > :first-child .explanationSummary {
+  font: 18px/1.75 var(--serif);
+  color: var(--ink-strong);
+}
+
+.explanationMore {
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.explanationMore > summary {
+  padding: 16px 0 4px;
+  cursor: pointer;
+  color: var(--gold-bright);
+  font: 16px/1.6 var(--serif);
+}
+
+.explanationMore[open] > summary {
+  margin-bottom: 14px;
+}
+
 .explanationHeader {
   display: flex;
   align-items: flex-start;
@@ -4035,9 +4121,6 @@ select:focus-visible {
     display: none;
   }
 
-  .versionBadge {
-    display: none;
-  }
 }
 
 /* Tablet Landscape & Portrait Header (721px–1080px): 2 clean non-wrapping rows */

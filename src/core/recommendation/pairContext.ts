@@ -18,6 +18,7 @@ interface Slot {
   neighbors: Map<Slot, Edge>;
   weight: number;
   balance: number;
+  labelled: number;
   overlap?: Float64Array;
 }
 
@@ -48,7 +49,7 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
   function get(table: Map<string, Slot>, char: string): Slot {
     const known = table.get(char);
     if (known) return known;
-    const slot: Slot = { char, id: table.size, neighbors: new Map(), balance: 0, weight: 0 };
+    const slot: Slot = { char, id: table.size, neighbors: new Map(), balance: 0, labelled: 0, weight: 0 };
     table.set(char, slot);
     return slot;
   }
@@ -74,6 +75,8 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
         b.weight += weight;
         a.balance += direction;
         b.balance += direction;
+        a.labelled += Math.abs(direction);
+        b.labelled += Math.abs(direction);
         totalWeight += weight;
       }
     }
@@ -94,6 +97,33 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
 
   function expression(first: string, last: string) {
     return evidence(first, last)?.gender;
+  }
+
+  // One vote per distinct, labelled partner. Neither unknown records
+  // nor the proposed pair itself count as votes for either expression.
+  function genderHistory(first: string, last: string) {
+    const direct = expression(first, last);
+    const self = genderDirection(direct);
+    function others(slot?: Slot) {
+      const count = (slot?.labelled ?? 0) - Math.abs(self);
+      const balance = (slot?.balance ?? 0) - self;
+      return { male: (count + balance) / 2, female: (count - balance) / 2 };
+    }
+    return { direct, start: others(starts.get(first)), end: others(ends.get(last)) };
+  }
+
+  // Estimate how often each letter takes its proposed role elsewhere.
+  // Remove the target before smoothing both directions towards 50:50.
+  function slotHistory(first: string, last: string) {
+    const self = Number(Boolean(evidence(first, last)));
+    const left = (starts.get(first)?.neighbors.size ?? 0) - self;
+    const right = (ends.get(last)?.neighbors.size ?? 0) - self;
+    if (!left || !right) return;
+    return {
+      left, right,
+      start: (left + 3) / (left + (ends.get(first)?.neighbors.size ?? 0) + 6),
+      end: (right + 3) / (right + (starts.get(last)?.neighbors.size ?? 0) + 6),
+    };
   }
 
   function tendency(
@@ -121,13 +151,27 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
     return row;
   }
 
+  // These statistics depend only on the fixed graph. Bound storage even
+  // for free combinations, which can visit far more pairs than the index.
+  function graphMetric(compute: (a: Slot, b: Slot) => number) {
+    const values = new Map<number, number>();
+    return (first: string, last: string) => {
+      const a = starts.get(first), b = ends.get(last);
+      if (!a || !b) return 0;
+      const key = a.id * ends.size + b.id;
+      const known = values.get(key);
+      if (known !== undefined) return known;
+      const value = compute(a, b);
+      if (values.size >= 32768) values.clear();
+      values.set(key, value);
+      return value;
+    };
+  }
+
   // Predict A+B from A+C, D+C and D+B. Subtract the target edge itself
   // from both degrees and from every shared ending before comparing with
   // independent partner choice. An isolated pair has no contextual evidence.
-  function affinity(first: string, last: string): number {
-    const a = starts.get(first);
-    const b = ends.get(last);
-    if (!a || !b) return 0;
+  const affinity = graphMetric((a, b) => {
     const self = a.neighbors.get(b)?.weight ?? 0;
     const left = a.neighbors.size - Number(self > 0);
     const right = b.neighbors.size - Number(self > 0);
@@ -143,7 +187,7 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
     // Confidence depends on different partners, even for very common ones.
     const lift = Math.log2((observed + 0.02) / (expected + 0.02));
     return Math.max(-1, Math.min(1, lift)) * Math.min(1, Math.sqrt(left * right) / 9);
-  }
+  });
 
   // Saturate early: 200 partners should not make a better name than 20.
   // A missing position is weaker evidence than a consistently reversed one.
@@ -187,9 +231,7 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
   // Two characters can be alternatives for the same slot, e.g. both
   // mostly end names after the same set of starts. This differs from
   // affinity, which looks for evidence that one naturally follows the other.
-  function substitutes(first: string, last: string) {
-    const a = starts.get(first);
-    const b = ends.get(last);
+  function computeSubstitutes(first: string, last: string, a?: Slot, b?: Slot) {
     const self = a && b && a.neighbors.has(b) ? 1 : 0;
     function sameSlot(x: Slot | undefined, y: Slot | undefined, opposite: number, skip?: Slot) {
       if (!x || !y) return 0;
@@ -209,6 +251,13 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
       sameSlot(a, starts.get(last), (b?.neighbors.size ?? 0) - self, b),
       sameSlot(b, ends.get(first), (a?.neighbors.size ?? 0) - self, a),
     );
+  }
+
+  const knownSubstitutes = graphMetric((a, b) => computeSubstitutes(a.char, b.char, a, b));
+  function substitutes(first: string, last: string) {
+    // Even if only one slot exists, there can still be same-slot overlap.
+    return starts.has(first) && ends.has(last) ? knownSubstitutes(first, last)
+      : computeSubstitutes(first, last, starts.get(first), ends.get(last));
   }
 
   // The same weighted partner history supports surname and period estimates.
@@ -320,6 +369,6 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
   }
 
   return {
-    entries, evidence, expression, affinity, position, tendency, substitutes, partnerSimilarity, partnerMean, surnameContext,
+    entries, evidence, expression, affinity, position, slotHistory, genderHistory, tendency, substitutes, partnerSimilarity, partnerMean, surnameContext,
   };
 }

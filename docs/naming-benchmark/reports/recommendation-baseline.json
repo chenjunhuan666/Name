@@ -1,0 +1,138 @@
+{
+  "schema": 1,
+  "sourceCommit": "f5890c9903c15aad4ff2c7c7f4df3fd00f574b76",
+  "scenarios": {
+    "陈-male": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "5d12063a2438e72589d40ae71bb689940888295146337d87358b91912482e0fd"
+    },
+    "陈-female": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "0dd6e846817bb2d81293eca0d24c6f16aa5f0ce59c198e78eca9a6891b0e6154"
+    },
+    "王-male": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "3317041cb60727986e6fff25a790cbb2472d85002bd523505cedcf4650e92b8e"
+    },
+    "王-female": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "1280002661f9d5954ca82d7920067abd03acb09001541f311a950a9a3382c4e7"
+    },
+    "李-male": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "36a443466b995ee99a55ac6d2fde1bc9882032f47ecd28f6766f68d92e1ac60d"
+    },
+    "李-female": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "f566c25f163076e051508cffda346738238da1f887be667ce2f963c1c21a0fb2"
+    },
+    "欧阳-male": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "56d9554abdb77c35007e77522c86897fdbb436cbd0de741ba61c4012daf131fb"
+    },
+    "欧阳-female": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "c9962b5f45dd8b54d87750eb75a56e08386150860745afdacb91fe36898d5325"
+    },
+    "combined": {
+      "source": "combined",
+      "count": 60,
+      "visible": 30,
+      "sha256": "d0d1af9a93bbd4c0f09f92f50638dc5107060113fc9288c8f9cd774ad5d6de66"
+    },
+    "weighted": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 60,
+      "sha256": "d213658a7549091b93deba9194a5505c23ba4576e3dcdc65e463baf948b71aae"
+    },
+    "combined-weighted": {
+      "source": "combined",
+      "count": 60,
+      "visible": 30,
+      "sha256": "e04b1eeef8692da0c53f1131fa153a856e7e3fbcb805d3501a4457c0848fdf03"
+    },
+    "rare": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "84c346408c3cc8155865dbea4c295c5731505ba09582a0c65a370971f6957ae2"
+    },
+    "single": {
+      "source": "everyday",
+      "count": 38,
+      "visible": 30,
+      "sha256": "fdda4067b25d269ef24f8ed6e4d8c6bab5cd3c61e0a8cf9ec06ed8ce73167ee8"
+    },
+    "preview": {
+      "source": "everyday",
+      "count": 1,
+      "visible": 1,
+      "sha256": "9eb24b037049495bd3d6224f41ac170eede6ebed50a584951fc4ee51a5e22085"
+    },
+    "phrase-preview": {
+      "source": "everyday",
+      "count": 1,
+      "visible": 1,
+      "sha256": "3965710246b9afa937404c8ea674c1a477b51e50210182bbd8524272bdc1e251"
+    },
+    "classic": {
+      "source": "combined",
+      "count": 6,
+      "visible": 6,
+      "sha256": "8315d4bd8bed69581755a74887ea56e7186f6878c5f04588f33954a780a164a4"
+    },
+    "conflict": {
+      "source": "combined",
+      "count": 0,
+      "visible": 0,
+      "sha256": "643d5437104296e21d906ecb15b2c96ad278f20cfc4af53b12bb6069bd853726"
+    },
+    "balanced-chen": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "5e4e4c5d3c51f2578f391bf90eccdc2e194c5037d72e3e42dceb2179251fef35"
+    },
+    "scholarly-li": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "5a0142405fe45a0d9d21e0589b25e83278910ccf6c715d3e25a86a726890a807"
+    },
+    "warm-wang": {
+      "source": "everyday",
+      "count": 60,
+      "visible": 30,
+      "sha256": "ad24b518d3bba7505a32236e46af421b9dda8de0aefe22d8f2ef5f5935d94033"
+    },
+    "classic-zhang": {
+      "source": "everyday",
+      "count": 9,
+      "visible": 9,
+      "sha256": "17bd82cac7b0308074be1e8fd80e0bd730e94fc14e04f4a089f88b7acd9d9a98"
+    },
+    "minimal-lin": {
+      "source": "everyday",
+      "count": 5,
+      "visible": 5,
+      "sha256": "08098984fabaa220926057589fa220ce92d6f55271964466c0a893bf6fcf4644"
+    }
+  }
+}

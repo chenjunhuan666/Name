@@ -86,16 +86,35 @@ export function buildMeaningGroups(definitions, meanings) {
   return [...rows].sort();
 }
 
+// A conventional expression can also be a well established name. Count
+// independent headwords, never repeated examples under a single character.
+// Keep only examples with other illustrations of the sense on both sides.
+export function pairedExamples(definitions, meanings) {
+  const owners = new Map();
+  for (const [char, text] of Object.entries(definitions)) {
+    if (!meanings.has(char)) continue;
+    for (const { examples } of definitionSenses(char, text)) {
+      if (examples.size < 2) continue;
+      for (const pair of examples.keys()) {
+        if ([...pair].every((item) => meanings.has(item))) add(owners, pair, char);
+      }
+    }
+  }
+  return [...owners.keys()].filter((pair) => owners.get(pair).size === 2).sort().join('');
+}
+
 async function main() {
   const args = process.argv.slice(2).filter((arg) => arg !== '--check');
   if (args.length !== 1) throw new Error('请指定释义目录或 --download');
   const data = JSON.parse(await readFile(library, 'utf8'));
   const meanings = new Map(data.filter(({ naming }) => naming.suitable)
     .map(({ char, meanings }) => [char, meanings.modern ?? meanings.classical ?? '']));
+  const definitions = await loadDefinitions(args[0]);
   const profile = {
     definitionsSha256: SOURCES.kangxi.definitionsSha256,
     meaningsSha256: createHash('sha256').update(JSON.stringify([...meanings])).digest('hex'),
-    groups: buildMeaningGroups(await loadDefinitions(args[0]), meanings),
+    groups: buildMeaningGroups(definitions, meanings),
+    pairedExamples: pairedExamples(definitions, meanings),
   };
   const json = JSON.stringify(profile, null, 2) + '\n';
   if (process.argv.includes('--check')) {

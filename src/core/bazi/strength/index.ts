@@ -56,7 +56,7 @@ export function analyzeStrength(
       evidence,
     },
     tiaohou,
-    strengthReason: `V2 证据模型判为${resolution.strength}；支持证据 ${resolution.supportScore}，制约证据 ${resolution.weakenScore}，净值 ${resolution.netScore}。主要支持：${summarizeEvidence(evidence, 'support')}。主要制约：${summarizeEvidence(evidence, 'weaken')}。`,
+    strengthReason: `综合判断为${resolution.strength}。支持证据 ${resolution.supportScore}，制约证据 ${resolution.weakenScore}，净值 ${resolution.netScore}。主要支持因素为${summarizeEvidence(evidence, 'support')}。主要制约因素为${summarizeEvidence(evidence, 'weaken')}。`,
     namingTendencies: createNamingTendencies(
       resolution.strength,
       analysis.dayMaster.element,

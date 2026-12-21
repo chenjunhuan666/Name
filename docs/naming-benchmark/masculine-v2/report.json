@@ -1,0 +1,213 @@
+{
+  "protocol": {
+    "version": "masculine-v2",
+    "reviewer": "single-ai",
+    "count": 60,
+    "top": 20,
+    "head": 5,
+    "group": 10,
+    "pairsPerList": 4,
+    "lists": [
+      {
+        "surname": "邢",
+        "gender": "male",
+        "chart": null
+      },
+      {
+        "surname": "裴",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "surname": "苗",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "surname": "武",
+        "gender": "male",
+        "chart": null
+      },
+      {
+        "surname": "闵",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "surname": "龙",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "surname": "向",
+        "gender": "male",
+        "chart": null
+      },
+      {
+        "surname": "滕",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "surname": "殷",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "surname": "童",
+        "gender": "male",
+        "chart": null
+      },
+      {
+        "surname": "闻人",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "surname": "司寇",
+        "gender": "male",
+        "chart": 2
+      }
+    ],
+    "grades": [
+      "日常表达或生硬",
+      "可用但局限明显",
+      "自然可用",
+      "自然耐听有辨识度"
+    ],
+    "mismatch": "单独标注明显偏女性的称呼，中性不记为冲突",
+    "pairing": "每姓从同组的良好或优秀男宝候选中优先抽取次序改变的姓名对，独立比较称呼是否自然耐听，允许打平",
+    "split": "Only previously unreturned reserve spellings. Exclude development and all prior snapshots.",
+    "fit": "默认无四柱陈姓问题回归通过，前二十性别冲突不增，首五最低档不增，前二十良好及总分不降",
+    "generation": "至少换入十二名，前二十良好及总分不降，性别冲突、最低档不增，至少一项改善",
+    "protection": "同一候选、分数及组别，首五良好和总分不减，最低档及性别冲突不增，至少一项改善，偏好比较至少二十对且胜不少于负"
+  },
+  "split": "cf6bf3a062d1b6393d86dfa5cf918fe3a7eedc6404ea5a512b3039689ade2c01",
+  "frozen": "9d00c8d511ee13f11a9d010065263e8b54f59d35bb3ebb26604db6012e8c8dfd",
+  "review": "e3efcd8572d04820ee7dacda2c895a813cd159622f71f1e53065a01b75a94743",
+  "preference": "0db3063595374d65c8ae78cf84630e20d16076da113d13a8ff5482cfc001666c",
+  "unique": 282,
+  "given": 170,
+  "base": {
+    "head": {
+      "count": 60,
+      "good": 46,
+      "excellent": 24,
+      "poor": 5,
+      "mismatch": 1,
+      "total": 125
+    },
+    "top10": {
+      "count": 120,
+      "good": 80,
+      "excellent": 33,
+      "poor": 9,
+      "mismatch": 1,
+      "total": 224
+    },
+    "top20": {
+      "count": 240,
+      "good": 149,
+      "excellent": 53,
+      "poor": 12,
+      "mismatch": 1,
+      "total": 430
+    },
+    "safe": true
+  },
+  "fit": {
+    "head": {
+      "count": 60,
+      "good": 46,
+      "excellent": 24,
+      "poor": 5,
+      "mismatch": 1,
+      "total": 125
+    },
+    "top10": {
+      "count": 120,
+      "good": 80,
+      "excellent": 33,
+      "poor": 9,
+      "mismatch": 1,
+      "total": 224
+    },
+    "top20": {
+      "count": 240,
+      "good": 149,
+      "excellent": 53,
+      "poor": 12,
+      "mismatch": 1,
+      "total": 430
+    },
+    "safe": true
+  },
+  "admission": {
+    "head": {
+      "count": 60,
+      "good": 44,
+      "excellent": 25,
+      "poor": 4,
+      "mismatch": 0,
+      "total": 125
+    },
+    "top10": {
+      "count": 120,
+      "good": 75,
+      "excellent": 32,
+      "poor": 7,
+      "mismatch": 0,
+      "total": 220
+    },
+    "top20": {
+      "count": 240,
+      "good": 145,
+      "excellent": 54,
+      "poor": 14,
+      "mismatch": 1,
+      "total": 425
+    },
+    "safe": true
+  },
+  "changes": 42,
+  "fitPassed": true,
+  "admissionPassed": false,
+  "current": {
+    "head": {
+      "count": 60,
+      "good": 44,
+      "excellent": 23,
+      "poor": 5,
+      "mismatch": 1,
+      "total": 122
+    },
+    "top10": {
+      "count": 120,
+      "good": 80,
+      "excellent": 33,
+      "poor": 9,
+      "mismatch": 1,
+      "total": 224
+    },
+    "top20": {
+      "count": 240,
+      "good": 149,
+      "excellent": 53,
+      "poor": 12,
+      "mismatch": 1,
+      "total": 430
+    },
+    "safe": true
+  },
+  "sameBands": true,
+  "pairs": {
+    "count": 48,
+    "changed": 25,
+    "ties": 4,
+    "beforeWins": 19,
+    "afterWins": 27,
+    "corrected": 15,
+    "reversed": 7
+  },
+  "orderingPassed": false
+}

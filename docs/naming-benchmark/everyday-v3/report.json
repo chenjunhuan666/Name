@@ -1,0 +1,315 @@
+{
+  "protocol": {
+    "version": "everyday-v3",
+    "lists": [
+      {
+        "id": "冯-male",
+        "surname": "冯",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "冯-female",
+        "surname": "冯",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "朱-male",
+        "surname": "朱",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "朱-female",
+        "surname": "朱",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "蒋-male",
+        "surname": "蒋",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "蒋-female",
+        "surname": "蒋",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "秦-male",
+        "surname": "秦",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "秦-female",
+        "surname": "秦",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "韩-male",
+        "surname": "韩",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "韩-female",
+        "surname": "韩",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "宋-male",
+        "surname": "宋",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "宋-female",
+        "surname": "宋",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "曹-male",
+        "surname": "曹",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "曹-female",
+        "surname": "曹",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "袁-male",
+        "surname": "袁",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "袁-female",
+        "surname": "袁",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "彭-male",
+        "surname": "彭",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "彭-female",
+        "surname": "彭",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "程-male",
+        "surname": "程",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "程-female",
+        "surname": "程",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "罗-male",
+        "surname": "罗",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "罗-female",
+        "surname": "罗",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "邓-male",
+        "surname": "邓",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "邓-female",
+        "surname": "邓",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "萧-male",
+        "surname": "萧",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "萧-female",
+        "surname": "萧",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "魏-male",
+        "surname": "魏",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "魏-female",
+        "surname": "魏",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "吕-male",
+        "surname": "吕",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "吕-female",
+        "surname": "吕",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "姚-male",
+        "surname": "姚",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "姚-female",
+        "surname": "姚",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "陆-male",
+        "surname": "陆",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "陆-female",
+        "surname": "陆",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "邹-male",
+        "surname": "邹",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "邹-female",
+        "surname": "邹",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "慕容-male",
+        "surname": "慕容",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "慕容-female",
+        "surname": "慕容",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "诸葛-male",
+        "surname": "诸葛",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "诸葛-female",
+        "surname": "诸葛",
+        "gender": "female",
+        "chart": 2
+      }
+    ],
+    "top": 10,
+    "reviewer": "single-ai",
+    "grades": [
+      "poor",
+      "acceptable",
+      "good",
+      "excellent"
+    ],
+    "criteria": [
+      "sameCandidates",
+      "noViolations",
+      "goodCountNondecreasing",
+      "meanGradeNondecreasing",
+      "fewerTonePairs",
+      "fewerRhymePairs",
+      "meaningPairsNonincreasing",
+      "reusedLettersNonincreasing"
+    ]
+  },
+  "unique": 416,
+  "baseline": "6de9a2b007a0876fbffa0813e4d68083e2a1610cd232223295121ceda9542c73",
+  "frozen": "3a731fdd574e7a86706aa6fecb07e9515a281217e729bd8575a10a5cb6b8b198",
+  "review": "bbdbf8ad223cd0214516fd76537763f65af16862a27ab1e30ea05183eb0bf792",
+  "development": "e8135da1a77f0943a114d9e2b59bbe89ae7cd3ee88565b8f3531060d5c0f88f2",
+  "base": {
+    "count": 400,
+    "good": 354,
+    "mean": 2.445,
+    "unseenGiven": {
+      "count": 169,
+      "good": 139,
+      "mean": 2.260355029585799
+    },
+    "variety": {
+      "tonePairs10": 327,
+      "rhymePairs10": 115,
+      "meaningPairs10": 19,
+      "reusedLetters20": 55,
+      "repeatedEnds20": 44
+    }
+  },
+  "current": {
+    "count": 400,
+    "good": 354,
+    "mean": 2.4425,
+    "unseenGiven": {
+      "count": 170,
+      "good": 141,
+      "mean": 2.2705882352941176
+    },
+    "variety": {
+      "tonePairs10": 297,
+      "rhymePairs10": 105,
+      "meaningPairs10": 15,
+      "reusedLetters20": 43,
+      "repeatedEnds20": 32
+    }
+  },
+  "criteria": {
+    "sameCandidates": true,
+    "noViolations": true,
+    "goodCountNondecreasing": true,
+    "meanGradeNondecreasing": false,
+    "fewerTonePairs": true,
+    "fewerRhymePairs": true,
+    "meaningPairsNonincreasing": true,
+    "reusedLettersNonincreasing": true
+  },
+  "passed": false
+}

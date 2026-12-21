@@ -1,0 +1,219 @@
+{
+  "protocol": {
+    "version": "everyday-v2",
+    "lists": [
+      {
+        "id": "赵-male",
+        "surname": "赵",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "赵-female",
+        "surname": "赵",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "孙-male",
+        "surname": "孙",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "孙-female",
+        "surname": "孙",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "郑-male",
+        "surname": "郑",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "郑-female",
+        "surname": "郑",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "刘-male",
+        "surname": "刘",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "刘-female",
+        "surname": "刘",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "杨-male",
+        "surname": "杨",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "杨-female",
+        "surname": "杨",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "黄-male",
+        "surname": "黄",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "黄-female",
+        "surname": "黄",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "胡-male",
+        "surname": "胡",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "胡-female",
+        "surname": "胡",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "谢-male",
+        "surname": "谢",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "谢-female",
+        "surname": "谢",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "郭-male",
+        "surname": "郭",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "郭-female",
+        "surname": "郭",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "唐-male",
+        "surname": "唐",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "唐-female",
+        "surname": "唐",
+        "gender": "female",
+        "chart": 2
+      },
+      {
+        "id": "上官-male",
+        "surname": "上官",
+        "gender": "male",
+        "chart": 1
+      },
+      {
+        "id": "上官-female",
+        "surname": "上官",
+        "gender": "female",
+        "chart": 1
+      },
+      {
+        "id": "夏侯-male",
+        "surname": "夏侯",
+        "gender": "male",
+        "chart": 2
+      },
+      {
+        "id": "夏侯-female",
+        "surname": "夏侯",
+        "gender": "female",
+        "chart": 2
+      }
+    ],
+    "top": 10,
+    "reviewer": "single-ai",
+    "grades": [
+      "poor",
+      "acceptable",
+      "good",
+      "excellent"
+    ],
+    "criteria": [
+      "sameCandidates",
+      "noViolations",
+      "goodCountNondecreasing",
+      "meanGradeNondecreasing",
+      "fewerTonePairs",
+      "fewerRhymePairs",
+      "meaningPairsNonincreasing",
+      "reusedLettersNonincreasing"
+    ]
+  },
+  "unique": 254,
+  "baseline": "9f5099f50c0c7bccc22de6a827876be5f55c98c83c92ed4e10c85f77eb9345d3",
+  "frozen": "f882f4a3ef859183608bae1951ce998115ac9d256a8301d65d8173b235ce525e",
+  "review": "3a313bd630e96a6f038cb0a7a839632d91bc7748fc40374cac6f310f03b32333",
+  "development": "e8135da1a77f0943a114d9e2b59bbe89ae7cd3ee88565b8f3531060d5c0f88f2",
+  "base": {
+    "count": 240,
+    "good": 216,
+    "mean": 2.4583333333333335,
+    "unseenGiven": {
+      "count": 116,
+      "good": 103,
+      "mean": 2.396551724137931
+    },
+    "variety": {
+      "tonePairs10": 215,
+      "rhymePairs10": 82,
+      "meaningPairs10": 10,
+      "reusedLetters20": 27,
+      "repeatedEnds20": 20
+    }
+  },
+  "current": {
+    "count": 240,
+    "good": 216,
+    "mean": 2.441666666666667,
+    "unseenGiven": {
+      "count": 121,
+      "good": 108,
+      "mean": 2.4049586776859506
+    },
+    "variety": {
+      "tonePairs10": 192,
+      "rhymePairs10": 72,
+      "meaningPairs10": 7,
+      "reusedLetters20": 20,
+      "repeatedEnds20": 14
+    }
+  },
+  "criteria": {
+    "sameCandidates": true,
+    "noViolations": true,
+    "goodCountNondecreasing": true,
+    "meanGradeNondecreasing": false,
+    "fewerTonePairs": true,
+    "fewerRhymePairs": true,
+    "meaningPairsNonincreasing": true,
+    "reusedLettersNonincreasing": true
+  },
+  "passed": false
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ExplanationPanel } from '../../components/ExplanationPanel';
-import { NamePairUsage } from '../../components/NamePairUsage';
+import { NameLookupLink, NamePairUsage } from '../../components/NamePairUsage';
 import { NameUsageNotice } from '../../components/NameUsageNotice';
 import { PageIntro } from '../../components/PageIntro';
 import { PhaseNotice } from '../../components/PhaseNotice';
@@ -10,7 +10,8 @@ import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
 import { daoistAudio } from '../../core/audio/daoistAudio';
 import { explainNameForDisplay } from '../../core/explanation';
 import { exportDaoistNameScroll } from '../../core/export/nameScrollExporter';
-import { nameUsageWarning } from '../../core/recommendation/nameUsage';
+import { fullNameWarning } from '../../core/recommendation/nameUsage';
+import { conversationExamples } from '../../core/recommendation/conversation';
 import { weightsFor } from '../../core/scoreWeights';
 import {
   createFavoriteNameRecord,
@@ -33,7 +34,7 @@ export function NameDetailPage() {
   const isFavorite = state.favorites.some(
     ({ name: favorite }) => favorite.id === nameId,
   );
-  const warning = name && nameUsageWarning(name.surname, name.givenName, name.characters);
+  const warning = name && fullNameWarning(name);
   const advancedExplanations =
     FEATURES.advancedExplanation && name
       ? explainNameForDisplay(name, warning)
@@ -80,8 +81,7 @@ export function NameDetailPage() {
       <PageIntro
         eyebrow="姓名详情"
         title={name.fullName}
-        description={`${name.pinyin} · 声调 ${name.tones.join(' - ')}。综合分供比较各项条件时参考，日常搭配另按用字习惯与全名读音推荐。`}
-        aside={<span className="phaseTag">Phase 9 可本地收藏</span>}
+        description={`${name.pinyin} · 声调 ${name.tones.join(' - ')}`}
       />
 
       <section className="detailHero contentCard">
@@ -93,7 +93,7 @@ export function NameDetailPage() {
         <div>
           <p className="eyebrow">综合参考分</p>
           <strong>{name.score}</strong>
-          <p>当前八项维度加权结果</p>
+          <p>综合分按各项权重计算。推荐顺序还会考虑读音、搭配习惯和同批名字的差异。</p>
           <div className="detailHeroActions">
             <button
               aria-pressed={isFavorite}
@@ -138,8 +138,30 @@ export function NameDetailPage() {
         </div>
       </section>
 
-      <NameUsageNotice name={name} />
-      <NamePairUsage given={name.givenName} />
+      {advancedExplanations ? (
+        <ExplanationPanel
+          bundle={advancedExplanations}
+          description="普通解释看连读和日常使用，专业解释可核对搭配样本、分数和权重。"
+          title={`${name.fullName}的用字与读音`}
+        />
+      ) : (
+        <>
+          <NameUsageNotice name={name} />
+          <NamePairUsage given={name.givenName} />
+        </>
+      )}
+      <section className="conversationExamples contentCard" aria-label="日常称呼试读">
+        <h2>日常称呼试读</h2>
+        <dl>
+          {conversationExamples(name).map(({ id, label, text, hint, kind }) => (
+            <div key={id}>
+              <dt>{label}</dt>
+              <dd>{text}{hint && <small>{kind} · {hint}。</small>}</dd>
+            </div>
+          ))}
+        </dl>
+        {advancedExplanations && <p className="namePairUsage"><NameLookupLink /></p>}
+      </section>
       <section className="nameCharacterDetails" aria-label="单字解释">
         {name.characters.map((character) => {
           const primaryElement = Array.isArray(character.element)
@@ -182,14 +204,6 @@ export function NameDetailPage() {
           );
         })}
       </section>
-
-      {advancedExplanations ? (
-        <ExplanationPanel
-          bundle={advancedExplanations}
-          description="普通解释说明字义、读音和需要留意的地方。专业解释展示八项评分、规则边界与可核对来源。"
-          title={`${name.fullName}的${warning ? '用字与读音' : '推荐依据'}`}
-        />
-      ) : null}
 
       {!advancedExplanations ? (
         <>
@@ -295,21 +309,6 @@ export function NameDetailPage() {
           </section>
         </>
       ) : null}
-
-      <PhaseNotice
-        eyebrow={advancedExplanations ? 'V3.5 分层解释' : 'Phase 9 已完成'}
-        title={
-          advancedExplanations
-            ? '推荐依据已按阅读深度分层'
-            : '当前详情已加入最近浏览'
-        }
-        description={
-          advancedExplanations
-            ? '普通与专业模式使用同一份核心评分结果；页面不重新打分，也不把姓名分数解释为命运或吉凶。收藏和最近浏览仍只保存在当前浏览器。'
-            : '收藏和最近浏览只保存在当前浏览器；刷新页面后仍可从“本地记录”重新打开，不会上传到服务器。'
-        }
-      />
-
       <div className="pageActions">
         <Link className="secondaryButton" to="/names" state={{ returnNameId: name.id }}>
           返回姓名推荐

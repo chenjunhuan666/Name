@@ -226,7 +226,7 @@ export function HomePage() {
               <h2 id="naming-panel-title">为宝宝寻名</h2>
             </div>
             <span className="phaseTag">
-              {state.inputMode === 'bazi' ? '手动四柱' : 'Phase 8 自动排盘'}
+              {state.inputMode === 'bazi' ? '手动四柱' : '自动排盘'}
             </span>
           </div>
 

@@ -44,11 +44,14 @@ function genderFit(
 // The catalogue provides a direct strength only for everyday retrieval.
 // Free combinations already attenuate that signal and need no second discount.
 export function createPairFit(preferred: Expression, required: readonly string[], useEra: boolean) {
-  return (first: string, last: string, knownStrength?: number) => {
+  return (first: string, last: string, knownStrength?: number, supplemental = false) => {
     const pair = pairContext.evidence(first, last);
+    // In the small-sample style pool shrink the observed match towards the
+    // independent slot estimate. Never give a spread or rarity bonus.
     const fit = pair
       ? genderFit(first, last, preferred, required.length, pair, knownStrength ?? (pair.strength ?? 0) * 0.4)
-      : positionFit(first, last, preferred).score;
+      : supplemental ? (2 + positionFit(first, last, preferred).score) / 2
+        : positionFit(first, last, preferred).score;
     if (fit === undefined || !useEra) return fit;
     const era = eraPenalty(first, last, required, knownStrength);
     if (!pair || required.length || knownStrength === undefined || knownStrength <= 0) return fit - era;

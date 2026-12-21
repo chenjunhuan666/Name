@@ -1,0 +1,167 @@
+{
+  "snapshot": "b12a974b91e7b60a3f1b0aff33813ab6aeda8b829edfba16bc420fbefcbb9af5",
+  "review": "single-ai",
+  "labelCount": 493,
+  "pairCount": 36,
+  "decisions": "670a4de5c2dc9c18aaad5e93d105260b6cab41d45761d833e4e40c290171bbf1",
+  "total": {
+    "prior": {
+      "lists": 48,
+      "returned": 755,
+      "unique": 161,
+      "opposing": 41,
+      "slots": 240,
+      "filled": 158,
+      "excellent": 14,
+      "poor": 35,
+      "meanNaturalness": 85.519
+    },
+    "next": {
+      "lists": 48,
+      "returned": 1238,
+      "unique": 198,
+      "opposing": 0,
+      "slots": 240,
+      "filled": 180,
+      "excellent": 76,
+      "poor": 6,
+      "meanNaturalness": 89.3889
+    }
+  },
+  "groups": {
+    "male儒雅": {
+      "prior": {
+        "lists": 12,
+        "returned": 540,
+        "unique": 120,
+        "opposing": 0,
+        "slots": 60,
+        "filled": 60,
+        "excellent": 3,
+        "poor": 1,
+        "meanNaturalness": 83.9333
+      },
+      "next": {
+        "lists": 12,
+        "returned": 105,
+        "unique": 18,
+        "opposing": 0,
+        "slots": 60,
+        "filled": 60,
+        "excellent": 0,
+        "poor": 0,
+        "meanNaturalness": 85.3167
+      }
+    },
+    "male温润": {
+      "prior": {
+        "lists": 12,
+        "returned": 0,
+        "unique": 0,
+        "opposing": 0,
+        "slots": 60,
+        "filled": 0,
+        "excellent": 0,
+        "poor": 0,
+        "meanNaturalness": null
+      },
+      "next": {
+        "lists": 12,
+        "returned": 0,
+        "unique": 0,
+        "opposing": 0,
+        "slots": 60,
+        "filled": 0,
+        "excellent": 0,
+        "poor": 0,
+        "meanNaturalness": null
+      }
+    },
+    "female儒雅": {
+      "prior": {
+        "lists": 12,
+        "returned": 38,
+        "unique": 8,
+        "opposing": 36,
+        "slots": 60,
+        "filled": 38,
+        "excellent": 0,
+        "poor": 34,
+        "meanNaturalness": 82.5526
+      },
+      "next": {
+        "lists": 12,
+        "returned": 413,
+        "unique": 64,
+        "opposing": 0,
+        "slots": 60,
+        "filled": 60,
+        "excellent": 27,
+        "poor": 6,
+        "meanNaturalness": 89.95
+      }
+    },
+    "female温润": {
+      "prior": {
+        "lists": 12,
+        "returned": 177,
+        "unique": 36,
+        "opposing": 5,
+        "slots": 60,
+        "filled": 60,
+        "excellent": 11,
+        "poor": 0,
+        "meanNaturalness": 88.9833
+      },
+      "next": {
+        "lists": 12,
+        "returned": 720,
+        "unique": 140,
+        "opposing": 0,
+        "slots": 60,
+        "filled": 60,
+        "excellent": 49,
+        "poor": 0,
+        "meanNaturalness": 92.9
+      }
+    }
+  },
+  "preference": {
+    "prior": {
+      "correct": 0,
+      "missed": 1,
+      "tied": 0,
+      "decisive": 1,
+      "winRate": 0,
+      "withTies": 0
+    },
+    "next": {
+      "correct": 19,
+      "missed": 14,
+      "tied": 2,
+      "decisive": 33,
+      "winRate": 0.5758,
+      "withTies": 0.5714
+    },
+    "common": {
+      "prior": {
+        "correct": 0,
+        "missed": 0,
+        "tied": 0,
+        "decisive": 0,
+        "winRate": null,
+        "withTies": null
+      },
+      "next": {
+        "correct": 0,
+        "missed": 0,
+        "tied": 0,
+        "decisive": 0,
+        "winRate": null,
+        "withTies": null
+      }
+    }
+  },
+  "generationPassed": true,
+  "preferencePassed": false
+}

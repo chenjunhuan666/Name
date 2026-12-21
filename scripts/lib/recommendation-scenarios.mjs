@@ -1,0 +1,71 @@
+import { createHash } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { loadNamingRuntime } from './naming-runtime.mjs';
+
+export function digest(value) {
+  return createHash('sha256').update(JSON.stringify(value)).digest('hex');
+}
+
+// Never read the sealed evaluation sets. The validation labels are joined
+// after ranking, not supplied to the generators.
+export async function loadScenarios(root, server) {
+  const load = (file) => server.ssrLoadModule('/src/core/' + file + '.ts');
+  const [runtime, { BAZI_GOLDEN_CASES }, { analyzeBazi }, presentation, { defaultWeights }] = await Promise.all([
+    loadNamingRuntime(root, server), load('bazi/goldenCases'), load('bazi/strengthAnalysis'),
+    load('recommendation/presentation'), load('scoreWeights'),
+  ]);
+  const validation = JSON.parse(await readFile(new URL('../../docs/naming-benchmark/benchmark-v1.validation.json', import.meta.url), 'utf8'));
+  const primary = analyzeBazi(BAZI_GOLDEN_CASES[0].bazi).namingTendencies;
+  const scenarios = [];
+  function add(id, surname, gender, overrides = {}, tendencies = primary, labels = []) {
+    const filters = { ...presentation.initialNameFilters, gender, ...overrides };
+    filters.sortBy = overrides.sortBy ?? presentation.defaultSort(filters.mode, filters.scoreWeights);
+    const request = presentation.prepareRecommendation(runtime, surname, tendencies, filters);
+    scenarios.push({ id, filters, request, labels });
+  }
+  for (const surname of ['陈', '王', '李', '欧阳']) {
+    for (const gender of ['male', 'female']) add(surname + '-' + gender, surname, gender);
+  }
+  const defaultScenarios = scenarios.slice();
+  add('combined', '陈', 'male', { mode: 'combined' });
+  add('weighted', '陈', 'male', { scoreWeights: { ...defaultWeights, element: 10, meaning: 35 }, visibleLimit: 60 });
+  add('combined-weighted', '陈', 'female', { mode: 'combined', scoreWeights: { ...defaultWeights, classic: 35, meaning: 0 } });
+  add('rare', '林', 'female', { preferDistinct: true, sortBy: 'rarity' });
+  add('single', '陈', 'male', { includeCharacters: '冠', excludeCharacters: '豪' });
+  add('preview', '陈', 'male', { includeCharacters: '冠雄' });
+  add('phrase-preview', '陈', 'female', { includeCharacters: '清洁' });
+  add('classic', '张', 'all', { mode: 'combined', classicPreference: 'shijing' });
+  add('conflict', '陈', 'all', { includeCharacters: '思', excludeCharacters: '思' });
+  for (const { id, surname, preference, fixedTendencies, candidates } of validation.scenarios) {
+    const gender = { masculine: 'male', feminine: 'female', neutral: 'all' }[preference.genderExpression];
+    add(id, surname, gender, { style: preference.styles[0], rarityPreference: preference.rarityPreference },
+      fixedTendencies, candidates);
+  }
+  return { scenarios, defaultScenarios, library: runtime, ...presentation };
+}
+
+export function signature({ source, names }, visible) {
+  const encode = (name) => [name.fullName, name.score, name.scoreBreakdown, name.classic?.level ?? null];
+  return { source, count: names.length, visible: visible.length,
+    sha256: digest([names.map(encode), visible.map(encode)]) };
+}
+
+// Small product regressions. These are examples, never a training corpus
+// or a claim about the aesthetic precision of the full recommendation list.
+export function checkExamples(library, replay) {
+  const examples = [
+    ['陈', ['清洁', '洁清', '清宁'], ['清宁']],
+    ['陈', ['冠雄', '冠宇', '冠华'], ['冠宇', '冠华']],
+    ['金', ['银花'], []], ['陈', ['银花'], []],
+    ['陈', ['逸轩', '梓铭', '皓然', '思远', '景初'], ['景初']],
+    ['陈', ['梓涵', '雨桐', '思瑶', '舒然'], ['舒然']],
+    ['杜', ['鹃花'], []], ['陈', ['鹃花'], ['鹃花']],
+    ['史', ['珍香'], []],
+  ];
+  return examples.map(([surname, candidates, acceptable]) => {
+    const { names } = replay({ ...library, surname }, candidates);
+    const selected = names.map(({ givenName }) => givenName);
+    const pass = acceptable.length ? selected.length === 1 && acceptable.includes(selected[0]) : !selected.length;
+    return { surname, candidates, selected, pass };
+  });
+}

@@ -1,0 +1,210 @@
+{
+  "protocol": {
+    "surnames": [
+      "寇",
+      "毕",
+      "郎",
+      "牟",
+      "杭",
+      "卜",
+      "饶",
+      "戎",
+      "柯",
+      "桂",
+      "太史",
+      "淳于"
+    ],
+    "styles": [
+      "清雅",
+      "书卷",
+      "儒雅",
+      "温润"
+    ],
+    "head": 5,
+    "count": 60,
+    "reviewer": "single-ai",
+    "grades": [
+      "生硬或常用表达",
+      "可用但局限明显",
+      "自然可用",
+      "自然耐听且有辨识度"
+    ],
+    "mismatch": "只标明显偏女性的称呼，中性不计",
+    "literary": "清雅、书卷、儒雅前20逐项不变，逐组不减量。合计前30重复不增，前60重复减少。每组各取中间一条退出及新增项盲评，良好数和总分不降，最低档与性别冲突不增。",
+    "warm": "与上一版试用比较。首五满额，良好数和总分不降，最低档和明显性别冲突为零，去重双字名增加，逐组不减量。均分至少二且良好至少三分之二才有资格考虑默认启用。"
+  },
+  "frozen": "b38f0065901043fbfa758877384bf213e3bb08b4211d62f4f97dba4293b6f69b",
+  "review": "fa7b7af25c5ff7a351351982a231aed692d4eb9ec0aef3b6368b2e6a284a99b4",
+  "unique": 91,
+  "prior": {
+    "literary": {
+      "5": {
+        "positions": 180,
+        "repeated": 21,
+        "uniqueFull": 159,
+        "uniqueGiven": 58
+      },
+      "20": {
+        "positions": 720,
+        "repeated": 93,
+        "uniqueFull": 627,
+        "uniqueGiven": 237
+      },
+      "30": {
+        "positions": 1080,
+        "repeated": 148,
+        "uniqueFull": 932,
+        "uniqueGiven": 351
+      },
+      "60": {
+        "positions": 2160,
+        "repeated": 278,
+        "uniqueFull": 1882,
+        "uniqueGiven": 625
+      }
+    },
+    "sample": {
+      "size": 10,
+      "good": 1,
+      "excellent": 0,
+      "uniqueGood": 1,
+      "uniqueExcellent": 0,
+      "poor": 4,
+      "mismatch": 0,
+      "total": 7
+    },
+    "warm": {
+      "positions": 60,
+      "repeated": 0,
+      "uniqueFull": 60,
+      "uniqueGiven": 17,
+      "good": 40,
+      "excellent": 2,
+      "uniqueGood": 40,
+      "uniqueExcellent": 2,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 102,
+      "top60": {
+        "positions": 330,
+        "repeated": 0,
+        "uniqueFull": 330,
+        "uniqueGiven": 69
+      }
+    },
+    "all": {
+      "5": {
+        "positions": 240,
+        "repeated": 31,
+        "uniqueFull": 209,
+        "uniqueGiven": 74
+      },
+      "20": {
+        "positions": 959,
+        "repeated": 123,
+        "uniqueFull": 836,
+        "uniqueGiven": 289
+      },
+      "30": {
+        "positions": 1407,
+        "repeated": 188,
+        "uniqueFull": 1219,
+        "uniqueGiven": 409
+      },
+      "60": {
+        "positions": 2490,
+        "repeated": 343,
+        "uniqueFull": 2147,
+        "uniqueGiven": 674
+      }
+    }
+  },
+  "next": {
+    "literary": {
+      "5": {
+        "positions": 180,
+        "repeated": 21,
+        "uniqueFull": 159,
+        "uniqueGiven": 58
+      },
+      "20": {
+        "positions": 720,
+        "repeated": 93,
+        "uniqueFull": 627,
+        "uniqueGiven": 237
+      },
+      "30": {
+        "positions": 1080,
+        "repeated": 148,
+        "uniqueFull": 932,
+        "uniqueGiven": 351
+      },
+      "60": {
+        "positions": 2160,
+        "repeated": 274,
+        "uniqueFull": 1886,
+        "uniqueGiven": 623
+      }
+    },
+    "sample": {
+      "size": 10,
+      "good": 2,
+      "excellent": 0,
+      "uniqueGood": 2,
+      "uniqueExcellent": 0,
+      "poor": 2,
+      "mismatch": 0,
+      "total": 10
+    },
+    "warm": {
+      "positions": 60,
+      "repeated": 0,
+      "uniqueFull": 60,
+      "uniqueGiven": 16,
+      "good": 44,
+      "excellent": 1,
+      "uniqueGood": 44,
+      "uniqueExcellent": 1,
+      "poor": 0,
+      "mismatch": 0,
+      "total": 105,
+      "top60": {
+        "positions": 353,
+        "repeated": 0,
+        "uniqueFull": 353,
+        "uniqueGiven": 76
+      }
+    },
+    "all": {
+      "5": {
+        "positions": 240,
+        "repeated": 33,
+        "uniqueFull": 207,
+        "uniqueGiven": 72
+      },
+      "20": {
+        "positions": 960,
+        "repeated": 125,
+        "uniqueFull": 835,
+        "uniqueGiven": 295
+      },
+      "30": {
+        "positions": 1414,
+        "repeated": 187,
+        "uniqueFull": 1227,
+        "uniqueGiven": 415
+      },
+      "60": {
+        "positions": 2513,
+        "repeated": 338,
+        "uniqueFull": 2175,
+        "uniqueGiven": 677
+      }
+    }
+  },
+  "pass": {
+    "literary": true,
+    "warm": false,
+    "eligible": false
+  }
+}

@@ -1,6 +1,13 @@
 import type { NamingCharacter } from '../../types';
 import profile from './meaning-profile.json';
 import { hasRecordedPair } from './pairCatalog';
+import { indexProfile } from './profileIndex';
+
+const examples = indexProfile([{ pairs: profile.pairedExamples }], 2);
+
+export function hasPairedExamples(given: string) {
+  return examples.has(given);
+}
 
 // The groups describe related senses, not preferred or rejected names.
 // Require other names in both directions before inferring an accumulation

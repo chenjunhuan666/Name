@@ -1,0 +1,153 @@
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import { PageIntro } from '../../components/PageIntro';
+import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
+import { inspectRecommendations } from '../../core/recommendation';
+import { conversationExamples } from '../../core/recommendation/conversation';
+import { evaluateRecommendations } from '../../core/recommendation/quality';
+import { weightsFor } from '../../core/scoreWeights';
+import { useNaming } from '../../store/useNaming';
+import { useRecommendationInput } from '../Names/useNameRecommendations';
+import './quality.css';
+
+const sourceNames = { everyday: '日常搭配', combined: '自由组合' };
+const sortNames = { recommended: '推荐顺序', score: '综合分', modern: '整名自然度', element: '五行', phonetic: '音律', rarity: '生僻度' };
+
+export function QualityPage() {
+  const { state } = useNaming();
+  const { request, mode, sortBy, visibleLimit, isLoading, loadError, classicLoadWarning } = useRecommendationInput('陈');
+  const result = useMemo(() => inspectRecommendations(request, mode), [request, mode]);
+  const { rows, top10, violations } = useMemo(
+    () => evaluateRecommendations(request, result, { sortBy, visibleLimit }),
+    [request, result, sortBy, visibleLimit],
+  );
+  const { config, stages } = result.diagnostics;
+
+  return (
+    <div className="pageWidth innerPage qualityPage">
+      <PageIntro
+        eyebrow="开发工具 · 仅本地"
+        title="推荐质量评测"
+        description={state.surname
+          ? '沿用本次起名的筛选、权重和排序。展开姓名可核对入选过程和八项分数。'
+          : '未填写姓氏，当前用陈姓演示。填写起名信息后可在这里核对本次推荐。'}
+        aside={<Link to={state.surname ? '/names' : '/'}>{state.surname ? '返回姓名推荐' : '填写起名信息'}</Link>}
+      />
+      {classicLoadWarning && <p role="alert">{classicLoadWarning}</p>}
+      {isLoading || loadError ? <p role="status">{loadError || '正在加载本地字库…'}</p> : (
+        <>
+          <section className="qualityOverview">
+            <p className="eyebrow">
+              {config.rankingModel.toUpperCase()} · {config.dynamicRetrieval ? '动态召回' : '常规召回'} · {sortNames[sortBy]}
+            </p>
+            <h2>入选 {result.names.length} 个，展示 {rows.length} 个</h2>
+            <p>{stages.map(({ source, candidates, selected }) =>
+              sourceNames[source] + '从 ' + candidates + ' 个候选组合中选出 ' + selected + ' 个').join('，回退至')}</p>
+            {top10.count > 0 && (
+              <p>前 {top10.count} 个里，{top10.recorded} 个有同序搭配记录，{top10.warnings} 个有用语提示，
+                {top10.emphasis} 个有寓意堆叠信号，{top10.wholeName} 个有连姓语义重叠信号。</p>
+            )}
+            {violations.length
+              ? <p role="alert">{violations.join('、')}</p>
+              : <p>{result.names.length ? '用字、读音、首字去重和分数复算检查通过。' : '没有可检查的候选，请核对筛选条件。'}</p>}
+          </section>
+          <p>入选后，默认日常推荐结合整名自然度、读音和用字差异调整顺序。切换展示排序会重新排列这批名字，综合分保持不变。</p>
+          <div className="qualityRows">
+            {rows.map(({ name, trace, rank, recorded, era, warning }) => {
+              const weights = weightsFor(name);
+              return (
+                <details key={name.id}>
+                  <summary>
+                    <strong>{rank}. {name.fullName}</strong>
+                    <span>综合分 {name.score.toFixed(1)}</span>
+                    <span>第 {trace?.selectionRank} 个入选</span>
+                    <span>{recorded ? '有同序记录' : '未见同序记录'}{warning && ' · 留意用语'}</span>
+                  </summary>
+                  {warning && <p>{warning}</p>}
+                  {trace && (
+                    <>
+                      <p>优先级 {trace.priority.toFixed(2)}，由初始上限 {trace.upperBound.toFixed(2)} 扣除语境 {trace.contextCost.toFixed(2)}、
+                        用语 {trace.usageCost.toFixed(2)}、风格 {trace.styleCost.toFixed(2)}、整名补扣 {trace.naturalnessCost.toFixed(2)}、
+                        搭配流行程度 {trace.distinctCost.toFixed(2)}、参考加分折减 {trace.styleDiscount.toFixed(2)}、
+                        其他人名的搭配习惯 {trace.partnerCost.toFixed(2)}、性别搭配 {trace.fitCost.toFixed(2)}、
+                        {trace.gentle && <>整名风格 {trace.gentle.cost.toFixed(2)}、</>}调权 {trace.remainingWeightCost.toFixed(2)}、
+                        {trace.tailCost !== undefined && <>长列表风格区分 {trace.tailCost.toFixed(2)}、</>}
+                        重复与间隔 {trace.spacingCost.toFixed(2)} 得出。各项显示值保留两位小数。</p>
+                      {trace.gentle && (
+                        <p>{trace.gentle.additional && '补充搭配样本较少，首尾字另有同类人名搭配支持。'}
+                          {trace.gentle.inferred && '两个字均未标为温润，根据真实男名的首尾搭配和字义推断整名风格。'}
+                          整名风格扣分由风格偏离 {trace.gentle.offStyle.toFixed(2)}
+                          {trace.gentle.separationCost > 0 && <>（含更贴近其他风格的扣分 {trace.gentle.separationCost.toFixed(2)}）</>}
+                          {trace.gentle.cadence > 0 && <>、整名连读 {trace.gentle.cadence.toFixed(2)}</>}
+                          {trace.gentle.family > 0 && <>、姓氏搭配 {trace.gentle.family.toFixed(2)}</>}
+                          {trace.gentle.imbalance > 0 && <>、首尾搭配数量差异 {trace.gentle.imbalance.toFixed(2)}</>}
+                          加上以下四项的最大值计算。
+                          性别倾向不明确 {trace.gentle.uncertain.toFixed(2)}、日常用语 {trace.gentle.phrase.toFixed(2)}、
+                          年代感 {trace.gentle.dated.toFixed(2)}、两字搭配 {trace.gentle.pairing.toFixed(2)}。</p>
+                      )}
+                      <p>初始上限已计入年代扣分 {era.toFixed(2)} 和典籍调权扣分 {trace.citationCost.toFixed(2)}。</p>
+                      {trace.styleMatch !== 0 && <p>初始上限中的风格参考调整为 {trace.styleMatch.toFixed(2)}，
+                        考虑搭配常见度后实际调整 {(trace.styleMatch - trace.styleDiscount).toFixed(2)}。</p>}
+                      {trace.final && (
+                        <p>默认推荐第 {trace.final.rank} 位，组内优先级 {trace.final.priority.toFixed(2)}。
+                          从自然度 {trace.naturalness.score} 分扣除入选顺位 {trace.final.orderCost.toFixed(2)}、
+                          性别倾向{trace.gentle && '与整名风格'} {trace.final.preferenceCost.toFixed(2)}、搭配常见度 {trace.final.familiarityCost.toFixed(2)}。
+                          每组最多 10 个名字，同音间隔仍然有效。</p>
+                      )}
+                      {trace.final?.daily && (
+                        <p>日常使用比较前第 {trace.final.daily.from} 位，比较优先级 {trace.final.daily.order.toFixed(2)}。
+                          流行程度扣减 {trace.final.daily.familiarity.toFixed(2)}，使用风险扣减 {trace.final.daily.usageCost.toFixed(2)}。
+                          词语感 {trace.final.daily.wording.toFixed(2)}，称呼 {trace.final.daily.calling.toFixed(2)}，
+                          听写 {trace.final.daily.spelling.toFixed(2)}，重叠风险只取最高项。
+                          {'backing' in trace.final.daily && <>
+                            其他搭配支持 {trace.final.daily.backing.toFixed(2)}，当代用字支持 {trace.final.daily.contemporary.toFixed(2)}，
+                            性别偏离 {trace.final.daily.mismatch.toFixed(2)}，较生僻字的生僻度 {trace.final.daily.rare.toFixed(2)}。
+                          </>}</p>
+                      )}
+                      {trace.final?.refinement && (
+                        <p>组内细排前第 {trace.final.refinement.from} 位，细排优先级 {trace.final.refinement.order.toFixed(2)}。
+                          {trace.final.refinement.protection !== undefined && <>首屏保护扣减 {trace.final.refinement.protection.toFixed(2)}。</>}
+                          结合其他人名里的用字位置、搭配支持和称呼歧义，只调整同组次序。</p>
+                      )}
+                      {trace.final?.refill && (
+                        <p>与{request.surname}{trace.final.refill.against}比较补位，从第 {trace.final.refill.from} 位调整到第 {trace.final.rank} 位，
+                          偏好差值 {trace.final.refill.margin.toFixed(2)}，综合分不变。</p>
+                      )}
+                      {trace.final?.comparison && (
+                        <p>与{request.surname}{trace.final.comparison.against}比较后，从第 {trace.final.comparison.from} 位前移。
+                          整名自然度高 {trace.final.comparison.gain} 分，组内优先级高 {trace.final.comparison.margin.toFixed(2)}。
+                          {trace.final.comparison.resolvedAmbiguity && '减少了称呼时的混听风险。'}
+                          {trace.final.comparison.strongerPair && '姓名样本对这种搭配的支持更充分。'}
+                          {trace.final.comparison.betterFit && '用字顺序更符合这个姓氏的搭配习惯。'}
+                          {trace.final.comparison.clearer && '音律得分更高。'}
+                          {trace.final.comparison.closerStyle && '更符合所选的性别倾向。'}</p>
+                      )}
+                      {trace.final?.promoted && (
+                        <p>从第 {trace.final.promoted.from} 位所在组前移，相比换出的名字，自然度高 {trace.final.promoted.gain} 分。
+                          本组声调重复减少 {trace.final.promoted.fewer.tones} 对、尾韵重复减少 {trace.final.promoted.fewer.rhyme} 对、
+                          释义重复减少 {trace.final.promoted.fewer.meaning} 对，与前组用字重复减少 {trace.final.promoted.fewer.letters} 对。</p>
+                      )}
+                      <p>整名自然度 {trace.naturalness.score} 分，计入「现代审美」。基础分 {trace.naturalness.prior.toFixed(2)}，
+                        姓名搭配调整 {trace.naturalness.pairing.toFixed(2)}，语义扣分 {trace.naturalness.semantic.toFixed(2)}，
+                        年代扣分 {trace.naturalness.periodCost.toFixed(2)}。{trace.naturalness.detail}</p>
+                      <p>连姓重叠 {trace.naturalness.wholeName.toFixed(2)}、寓意堆叠 {trace.naturalness.emphasis.toFixed(2)}、
+                        日常表达 {trace.naturalness.expression.toFixed(2)}。这些信号可能重叠，指定双字预览也会显示。</p>
+                      {conversationExamples(name).map(({ id, label, hint, kind }) => hint && (
+                        <p key={id}>{kind} · {label} · {hint}。</p>
+                      ))}
+                    </>
+                  )}
+                  <dl>
+                    {NAMING_SCORE_DIMENSIONS.map(({ key, label }) => (
+                      <div key={key}><dt>{label}</dt><dd>{name.scoreBreakdown[key]} 分 × {weights[key]}%</dd></div>
+                    ))}
+                  </dl>
+                </details>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

@@ -79,6 +79,7 @@ describe('analyzeBazi', () => {
       expect(ruleIds.length).toBeGreaterThan(0);
     });
     expect(analysis.strengthRuleIds).toContain('bazi.strength.five-levels');
-    expect(analysis.strengthReason).toContain('V2 证据模型');
+    expect(analysis.strengthReason).toContain(`综合判断为${analysis.strength}`);
+    expect(analysis.strengthReason).not.toMatch(/V\d|Phase/u);
   });
 });

@@ -44,7 +44,16 @@ export function createEraPenalty(
     const beginnings = partnerMean(last, 'last', first, starts, 6);
     const gap = endings === undefined || beginnings === undefined
       ? 0 : Math.min(0.5, 2 * (endings - beginnings) ** 2);
-    return base + partnerCost(endings) + partnerCost(beginnings) + gap
-      + coverageDiscount(strength, endings, beginnings);
+    const slots = base + partnerCost(endings) + partnerCost(beginnings) + gap;
+    // Compare both slots to independent evidence from other names with
+    // the opposite letter. An isolated or fixed character cannot trigger it.
+    // The slot and joint readings overlap. Keep only the stronger one.
+    let joint = 0;
+    if (endings !== undefined && beginnings !== undefined && (starts.has(first) || ends.has(last))) {
+      const earlier = Math.min(-a - beginnings, -b - endings);
+      const recent = Math.min(a + beginnings, b + endings);
+      joint = 2.5 * Math.min(1, 3 * Math.max(0, earlier - 0.0625, recent - 1.25));
+    }
+    return Math.max(slots, joint) + coverageDiscount(strength, endings, beginnings);
   };
 }

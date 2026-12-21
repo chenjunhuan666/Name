@@ -1,4 +1,5 @@
-import type { NamingCharacter } from '../../types';
+import type { GeneratedName, NamingCharacter } from '../../types';
+import { spokenCall } from './callingContext';
 import { everydayPhrases, hasQuantityReading, readLanguage } from './languageContext';
 import { minimumPairSamples, pairContext, soundKey } from './pairCatalog';
 
@@ -153,6 +154,16 @@ export function nameUsageWarning(surname: string, givenName: string, reading?: R
   if (usage?.kind === 'alternative') {
     return `“${usage.text}”也能单独成词。试着连姓叫几声，听听是否容易让人先想到词义。`;
   }
+}
+
+// A strong competing call is worth mentioning even for a requested name.
+// Do not feed this display notice back into the hard filter or score it twice.
+export function fullNameWarning(name: Pick<GeneratedName, 'surname' | 'givenName' | 'characters'>) {
+  const usage = nameUsageWarning(name.surname, name.givenName, name.characters);
+  if (usage) return usage;
+  const [first, last] = name.characters;
+  const call = spokenCall(name.surname, first, last);
+  return call && call.strength >= 2 ? call.detail + '。' : undefined;
 }
 
 // Reversing an ordinary expression does not by itself make a good name.

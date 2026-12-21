@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "review": "single-ai-v1",
+  "target": "在当代日常交流中连姓称呼的自然程度",
+  "groups": [
+    {
+      "grade": "good",
+      "reason": "连姓称呼的停顿清晰，像日常人名，读起来略有年代感",
+      "names": ["林雅倩", "林美真"]
+    },
+    {
+      "grade": "acceptable",
+      "reason": "声调有起伏，但两个字连起来稍显拼凑",
+      "names": ["林艺丹"]
+    }
+  ]
+}

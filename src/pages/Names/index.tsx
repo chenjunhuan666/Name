@@ -3,7 +3,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { NamePairUsage } from '../../components/NamePairUsage';
 import { NameUsageNotice } from '../../components/NameUsageNotice';
 import { PageIntro } from '../../components/PageIntro';
-import { PhaseNotice } from '../../components/PhaseNotice';
 import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
 import { createFavoriteNameRecord } from '../../core/storage/namingPersistence';
 import type { NameFilters } from '../../store/nameFilters';
@@ -13,6 +12,7 @@ import { useNameRecommendations } from './useNameRecommendations';
 
 const sortOptions = [
   { label: '推荐顺序', value: 'recommended' },
+  { label: '整名自然度', value: 'modern' },
   { label: '综合评分', value: 'score' },
   { label: '五行适配', value: 'element' },
   { label: '音律评分', value: 'phonetic' },
@@ -22,12 +22,13 @@ type SortKey = NameFilters['sortBy'];
 
 export function NamesPage() {
   const { state, dispatch } = useNaming();
+  const gender = state.nameFilters.gender ?? state.gender;
   const location = useLocation();
   const { mode, classicPreference, sortBy, visibleLimit, favoritePreference, preferDistinct, scoreWeights } = state.nameFilters;
   const {
     isLoading, loadError, classicLoadWarning,
-    characterCount, filteredCharacters, visibleCharacters,
-    source, generatedNames, visibleNames, everydayOrder, bothSpecified, showGenderHint,
+    libraryCharacters, filteredCharacters, visibleCharacters,
+    source, matchedStyle, generatedNames, visibleNames, everydayOrder, bothSpecified, showGenderHint,
   } = useNameRecommendations();
   const favoriteIds = useMemo(() => new Set(state.favorites.map(({ name }) => name.id)), [state.favorites]);
 
@@ -56,13 +57,14 @@ export function NamesPage() {
         title="连着姓氏读一读"
         description={
           mode === 'everyday'
-            ? '参考真实姓名里的用字顺序，连着姓氏看读音和字义，尽量避开日常用语。五行默认只作参考，选定后两个字都要符合。'
+            ? '默认推荐会连姓考虑自然度，尽量错开读音、用字和意象相近的名字。五行默认只作参考，选定后两个字都要符合。'
             : '从符合条件的字中尝试新搭配，先看字序、字义和全名读音，再按八项综合评分排序。'
         }
         aside={<span className="phaseTag">本地生成</span>}
       />
 
-      <NameFiltersPanel />
+      <NameFiltersPanel libraryCharacters={libraryCharacters} bothSpecified={bothSpecified} />
+      {import.meta.env.DEV && state.surname && <Link to="/dev/quality">查看本次推荐评测</Link>}
 
       <section className="generatedNamesPanel" aria-busy={isLoading}>
         <div className="generatedNamesHeading">
@@ -108,6 +110,18 @@ export function NamesPage() {
           </label>
         </div>
 
+        {sortBy === 'modern' && visibleNames.length > 0 && (
+          <p className="libraryMessage">
+            按「现代审美」分重排当前候选，连姓考虑日常读法、用字搭配和年代感。分数相同时优先展示综合分高的名字。
+          </p>
+        )}
+        {matchedStyle && visibleNames.length > 0 && (
+          <p className="libraryMessage">
+            「{matchedStyle}」按整名匹配。{matchedStyle === '温润' && state.nameFilters.warmPreview && gender === 'male'
+              ? '结合真实男名的首尾搭配和字义判断，部分名字的单字没有温润标签。'
+              : '至少一个字体现该风格，另一个字参考同类人名中首字和尾字的实际搭配。'}
+          </p>
+        )}
         {showGenderHint && state.surname && !isLoading && !loadError && (
           <p className="libraryMessage">
             指定一个字时，会避开样本中明显偏向另一性别的双字名。想看更多搭配，可将性别切换到“全部”。
@@ -148,7 +162,12 @@ export function NamesPage() {
                     <p>{name.pinyin}</p>
                     <h3>{name.fullName}</h3>
                   </div>
-                  {!everydayOrder && (
+                  {sortBy === 'modern' ? (
+                    <strong aria-label={`整名自然度 ${name.scoreBreakdown.modern} 分`}>
+                      {name.scoreBreakdown.modern}
+                      <small>自然度</small>
+                    </strong>
+                  ) : !everydayOrder && (
                     <strong aria-label={`综合评分 ${name.score} 分`}>
                       {name.score}
                       <small>综合分</small>
@@ -159,11 +178,13 @@ export function NamesPage() {
                 <p className="nameToneLine">
                   声调 {name.tones.join(' - ')}
                   {!everydayOrder && ` · 音律 ${name.scoreBreakdown.phonetic}`}
+                  {sortBy === 'modern' && ` · 综合分 ${name.score}`}
                   {name.homophoneAssessment.matches.length > 0 && ' · 有近音提示，请查看详情'}
                 </p>
                 {(preferDistinct || bothSpecified) && <NamePairUsage given={name.givenName} compact />}
                 <NameUsageNotice
                   name={name}
+                  summary={sortBy === 'modern' ? 'modern' : source === 'combined' ? 'combined' : undefined}
                   onKeep={bothSpecified ? (keep, exclude) => updateFilters({
                     includeCharacters: keep,
                     excludeCharacters: state.nameFilters.excludeCharacters + exclude,
@@ -204,13 +225,11 @@ export function NamesPage() {
                     <span>谐音 {name.scoreBreakdown.homophone}</span>
                   </div>
                 )}
-                {source === 'combined' && (
-                  <p className="nameRecommendation">{name.recommendation}</p>
-                )}
                 <footer>
                   <div className="nameStyleTags">
-                    {name.styleTags.slice(0, 3).map((tag) => (
-                      <span key={tag}>{tag}</span>
+                    {(matchedStyle ? [matchedStyle, ...name.styleTags.filter((tag) => tag !== matchedStyle)]
+                      : name.styleTags).slice(0, 3).map((tag) => (
+                      <span key={tag}>{tag === matchedStyle && !name.styleTags.includes(tag) ? `整名${tag}` : tag}</span>
                     ))}
                   </div>
                   <div className="nameCardActions">
@@ -257,14 +276,14 @@ export function NamesPage() {
           <div className="libraryHeading">
             <div>
               <p className="eyebrow">候选汉字</p>
-              <h2>精选静态字库</h2>
+              <h2>{matchedStyle ? `「${matchedStyle}」风格用字` : '精选静态字库'}</h2>
             </div>
             <p aria-live="polite">
               {isLoading
                 ? '正在加载…'
                 : loadError
                   ? '加载失败'
-                  : `${filteredCharacters.length} / ${characterCount} 字`}
+                  : `${filteredCharacters.length} / ${libraryCharacters.length} 字`}
             </p>
           </div>
 
@@ -309,7 +328,7 @@ export function NamesPage() {
 
           {filteredCharacters.length > visibleCharacters.length ? (
             <p className="libraryFootnote">
-              当前预览前 {visibleCharacters.length} 字；上方姓名生成会从完整筛选结果中分阶段选取候选并进行确定性组合。
+              这里只展示前 {visibleCharacters.length} 个字，推荐时会使用所有符合筛选条件的字。
             </p>
           ) : null}
         </section>
@@ -318,7 +337,7 @@ export function NamesPage() {
           <p className="eyebrow">评分说明</p>
           <h2>综合分不是吉凶分</h2>
           <p>
-            每批推荐中，名的第一个字只出现一次，指定的包含字除外。推荐时会参考年代、搭配习惯和日常用语，这些判断独立于综合分。可在上方「评分权重」调整八项占比。
+            每批推荐中，名的第一个字只出现一次，指定的包含字除外。「现代审美」会连姓考虑年代感、搭配习惯和日常用语。可在上方「评分权重」调整八项占比。
           </p>
           <ul>
             {NAMING_SCORE_DIMENSIONS.map((dimension) => (
@@ -340,12 +359,6 @@ export function NamesPage() {
           </a>
         </aside>
       </div>
-
-      <PhaseNotice
-        eyebrow="Phase 9 已完成"
-        title="候选姓名可以收藏到当前浏览器"
-        description="收藏姓名、最近浏览和最近起名会话均使用版本化本地数据保存；不需要登录，也不会上传出生信息。"
-      />
 
       <div className="pageActions">
         <Link className="secondaryButton" to="/analysis">

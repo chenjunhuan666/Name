@@ -1,35 +1,72 @@
 import type { GeneratedName } from '../../types';
-import { generateNamesV2 } from '../naming/nameGenerator';
+import { createCandidateScorer, type CandidateScorer } from './scoring';
 import { normalizePinyin } from '../naming/phonetic';
-import { remainingWeightCost, withScoreWeights } from '../scoreWeights';
-import { usesContemporaryStyle } from './everydayStyle';
+import { prefersBalancedEndings, usesContemporaryStyle } from './everydayStyle';
 import { createStyleWindow } from './nameSimilarity';
-import type { CandidatePair, PairPool, PairRequest } from './pairPool';
+import { admissionCost } from './partnerEvidence';
+import { masculineFitCost, type MasculineOptions } from './masculineQuality';
+import { pairContext } from './pairCatalog';
+import type { FinalRank } from './finalRanking';
+import type { CandidatePair, PairDetails, PairPool, PairRequest } from './pairPool';
 
-const READING_GAP = 10;
-const MAX_READING_USES = 3;
+export const READING_GAP = 10;
+export const MAX_READING_USES = 3;
+// The top twenty look ahead into the next band and check a further
+// sound window. Keep those candidates fixed before diversifying the rest.
+export const STYLE_TAIL_START = 5 * READING_GAP;
 
 interface Proposal {
   pair: CandidatePair;
-  verifiedName?: GeneratedName;
+  tailCost?: number;
+  verified?: ReturnType<CandidateScorer['verify']>;
+  partnerCost?: number;
+  fitCost?: number;
   reading: string;
   freeSounds: string[];
   priority: number;
 }
 
-interface SelectionPolicy {
+export interface SelectionTrace {
+  givenName: string;
+  selectionRank: number;
+  final?: FinalRank;
+  upperBound: number;
+  citationCost: number;
+  contextCost: number;
+  usageCost: number;
+  styleCost: number;
+  gentle?: PairDetails['gentle'];
+  distinctCost: number;
+  styleMatch: number;
+  styleDiscount: number;
+  naturalnessCost: number;
+  partnerCost: number;
+  fitCost: number;
+  remainingWeightCost: number;
+  spacingCost: number;
+  tailCost?: number;
+  priority: number;
+  naturalness: NonNullable<ReturnType<CandidateScorer['verify']>>['naturalness'];
+}
+
+export interface SelectionPolicy {
+  keepBothOrders?: boolean;
   maxVerified: number;
   sortAfterSelection?: boolean;
   accept(names: readonly GeneratedName[], name: GeneratedName): boolean;
 }
 
 export function selectNames(
-  { candidates, evaluate }: PairPool,
+  { candidates, evaluate, details, scorer: poolScorer, masculineAdmission }: PairPool,
   request: PairRequest,
   limit: number,
   policy?: SelectionPolicy,
+  trace?: SelectionTrace[],
+  masculine?: MasculineOptions,
 ): GeneratedName[] {
+  const scorer = poolScorer ?? createCandidateScorer(request);
   const required = new Set(request.preference?.includeCharacters);
+  const balanceEndings = !policy && !request.scoreWeights && prefersBalancedEndings(request.preference);
   // The window only makes sense when selection order is preserved.
   const styles = policy?.sortAfterSelection || required.size >= 2
     ? undefined : createStyleWindow(required, READING_GAP - 1, usesContemporaryStyle(request.preference));
@@ -40,6 +77,8 @@ export function selectNames(
   // a whole score band is below the current winner there is no need to scan it.
   const pending = new Map<number, Set<Proposal>>();
   const names: GeneratedName[] = [];
+  let hasReserve = false;
+  let useReserve = false;
   let verified = 0;
   let cursor = 0;
 
@@ -51,11 +90,12 @@ export function selectNames(
     return band;
   }
 
-  function nextProposal(): Proposal | undefined {
+  function nextProposal(): { proposal: Proposal; priority: number } | undefined {
     let best: Proposal | undefined;
     let bestPriority = -Infinity;
     function consider(proposal: Proposal, band: Set<Proposal>) {
       const { pair, reading, freeSounds } = proposal;
+      if (proposal.fitCost && !useReserve) return;
       if (usedStarts.has(pair.first.char) || usedReadings.has(reading)) {
         band.delete(proposal);
         return;
@@ -71,6 +111,12 @@ export function selectNames(
         const distance = names.length - previous.position;
         if (distance < READING_GAP) return;
         priority -= previous.count + READING_GAP / distance;
+        // After the hard sound gap, an identical ending can still crowd
+        // the next ten. Hold the cost for those ten, then fade it out.
+        if (balanceEndings && sound === freeSounds[1] && distance < 3 * READING_GAP &&
+          names[previous.position].characters[1].char === pair.last.char) {
+          priority -= Math.min(1, 3 - distance / READING_GAP);
+        }
       }
       if (priority < bestPriority) return;
       priority -= styles?.penalty(pair) ?? 0;
@@ -90,6 +136,9 @@ export function selectNames(
     }
     while (cursor < candidates.length && candidates[cursor].upperBound >= bestPriority) {
       const pair = candidates[cursor++];
+      // A strong opposite label belongs to the full ordered spelling.
+      // Checking the individual character filters alone misses these.
+      if (masculine?.masculineFit && pairContext.expression(pair.first.char, pair.last.char) === 'feminine') continue;
       if (usedStarts.has(pair.first.char)) continue;
       const priority = evaluate(pair);
       if (priority === undefined) continue;
@@ -100,38 +149,62 @@ export function selectNames(
       const proposal = { pair, priority, reading, freeSounds };
       consider(proposal, enqueue(proposal));
     }
-    return best;
+    return best && { proposal: best, priority: bestPriority };
   }
 
   while (names.length < limit && (!policy || verified < policy.maxVerified)) {
-    const proposal = nextProposal();
-    if (!proposal) break;
+    const winner = nextProposal();
+    // A narrow style may leave only uncertain spellings. Keep them
+    // as a last resort, never consuming a letter ahead of a good match
+    // or letting final sorting promote them past verified alternatives.
+    if (!winner && !names.length && hasReserve && !useReserve) {
+      useReserve = true;
+      continue;
+    }
+    if (!winner) break;
+    const { proposal, priority } = winner;
     const { pair, reading, freeSounds } = proposal;
     pending.get(Math.floor(proposal.priority))!.delete(proposal);
     const { first, last } = pair;
-    // Only a verified pair in the requested order can consume a display slot.
-    let name = proposal.verifiedName ?? generateNamesV2({ ...request, characters: [first, last], limit: 2 })
-      .find(({ givenName }) => givenName === first.char + last.char);
-    if (!name) continue;
-    // Only a provisional winner needs a full score. Reconsider it at its
-    // adjusted priority before it can reserve a character or a sound.
-    if (request.scoreWeights && !proposal.verifiedName) {
-      const cost = remainingWeightCost(name.scoreBreakdown, request.scoreWeights);
-      name = withScoreWeights(name, request.scoreWeights);
-      if (cost > 0) {
-        enqueue({ ...proposal, priority: proposal.priority - cost, verifiedName: name });
-        continue;
-      }
+    const result = proposal.verified ?? scorer.verify(first, last);
+    if (!result) continue;
+    const { name, cost } = result;
+    // Keep the first sound window intact. Changing its first choices
+    // reserves syllables and removes entire families of later candidates.
+    const compareFill = masculineAdmission && balanceEndings && names.length >= READING_GAP;
+    const fitCost = proposal.fitCost ?? (masculine?.masculineFit ? masculineFitCost(name) : 0);
+    const partnerCost = proposal.partnerCost ?? (compareFill ? admissionCost(name) : 0);
+    // A provisional winner cannot reserve a sound before its full cost is known.
+    const tailCost = names.length >= STYLE_TAIL_START
+      ? proposal.tailCost ?? request.gentle?.tailCost?.(first.char, last.char, result.naturalness.score) : undefined;
+    const pendingTail = proposal.tailCost === undefined ? tailCost ?? 0 : 0;
+    if ((!proposal.verified && cost + partnerCost + fitCost > 0) || pendingTail > 0) {
+      if (fitCost) hasReserve = true;
+      const adjusted = proposal.verified ? proposal.priority : proposal.priority - cost - partnerCost - fitCost;
+      enqueue({ ...proposal, priority: adjusted - pendingTail, verified: result, partnerCost, fitCost, tailCost });
+      continue;
     }
     verified++;
     if (policy && !policy.accept(names, name)) continue;
     styles?.accept(name);
     if (!required.has(first.char)) usedStarts.add(first.char);
-    usedReadings.add(reading);
+    if (!policy?.keepBothOrders) usedReadings.add(reading);
     for (const sound of new Set(freeSounds)) {
       usage.set(sound, { position: names.length, count: (usage.get(sound)?.count ?? 0) + 1 });
     }
     names.push(name);
+    if (trace && details) {
+      const assessment = details(pair)!;
+      const { context, usageCost, styleCost } = assessment;
+      trace.push({
+        givenName: name.givenName, selectionRank: names.length, upperBound: pair.upperBound,
+        citationCost: scorer.citationCost(name.givenName), contextCost: context.penalty,
+        usageCost, styleCost, gentle: assessment.gentle, remainingWeightCost: cost, tailCost,
+        spacingCost: proposal.priority - priority, priority,
+        distinctCost: assessment.distinctCost, styleMatch: pair.styleMatch ?? 0, styleDiscount: assessment.styleDiscount,
+        naturalness: result.naturalness, naturalnessCost: assessment.naturalnessCost, partnerCost, fitCost,
+      });
+    }
   }
   return names;
 }

@@ -15,6 +15,7 @@ import {
   MAX_RECENT_VIEWS,
 } from '../core/storage/namingPersistence';
 import { initialNameFilters, type NameFilters } from './nameFilters';
+import { canPreviewWarm } from '../core/recommendation/filters';
 
 export interface NamingState {
   inputMode: InputMode;
@@ -97,7 +98,11 @@ export function namingReducer(
     case 'UPDATE_NAME_FILTERS': {
       const nameFilters = { ...state.nameFilters, ...action.payload };
       const genderChanged = (nameFilters.gender ?? state.gender) !== (state.nameFilters.gender ?? state.gender);
+      if (nameFilters.warmPreview && !canPreviewWarm(nameFilters, nameFilters.gender ?? state.gender)) {
+        delete nameFilters.warmPreview;
+      }
       if (nameFilters.mode === 'combined' || genderChanged) nameFilters.favoritePreference = undefined;
+      if (!nameFilters.preferDistinct || genderChanged) nameFilters.styleExamples = undefined;
       return { ...state, nameFilters };
     }
     case 'SET_GENERATED_NAMES':

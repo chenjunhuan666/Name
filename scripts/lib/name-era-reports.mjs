@@ -57,11 +57,12 @@ export async function loadEraReports(folder, withExamples = false) {
   const [first, second, ...cities] = pages.map(({ fields }) => fields);
   // Each row contains seven birth cohorts, two columns per cohort.
   const periods = Array.from({ length: 7 }, (_, i) => first[0].filter((_, j) => Math.floor(j % 14 / 2) === i));
-  const national = [first, second].flatMap((tables) => [
+  const national = [first, second].map((tables) => [
     ...tables.at(-3).filter((_, i) => i % 2 === 1),
     ...tables.slice(-2).flatMap((table) => table.filter((_, i) => i % 3 === 1)),
   ]);
-  const data = { earlier: periods.slice(0, 3).flat(), recent: [...periods[6], ...national], cities };
+  const recentPeriods = [periods[6], ...national];
+  const data = { earlier: periods.slice(0, 3).flat(), recent: recentPeriods.flat(), recentPeriods, cities };
   if (withExamples) data.examples = cityExamples(pages[2].html, pages[3].html);
   return data;
 }

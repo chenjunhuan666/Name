@@ -17,7 +17,7 @@
 | ai-chinese-naming | https://github.com/cicbyte/ai-chinese-naming | `dict.json` | `5730237…` + 固定 SHA-256 | MIT | `build-character-libraries-v2.mjs` | `recommended-v2.json` 等 | 允许，须保留声明 |
 | Unicode Unihan | https://www.unicode.org/versions/Unicode17.0.0/ | `kDefinition`、`kMandarin` | 17.0.0 + 固定 SHA-256 | Unicode Terms of Use | 审校脚本，见下文 | 非运行时审校文件 | 依 Unicode 条款；未复制完整数据库 |
 | ChineseNames | https://github.com/psychbruce/ChineseNames | `givenname.csv` 覆盖结论 | `dd948e7…` + 固定 SHA-256 | GPL-3 + CC BY-NC-SA | 不适用 | 非运行时研究文档 | 仅非商业研究 |
-| Chinese-Names-Corpus | https://github.com/wainshine/Chinese-Names-Corpus | 现代/历史姓名聚合计数、姓氏表 | `47d4af8…` + 固定 SHA-256 | Apache-2.0 | `audit-second-source-name-corpus.mjs`、`audit-third-source-character-expansion.mjs`、`build-name-pair-index.mjs`、`build-language-profile.mjs` | 审校报告、受控推荐层、双字搭配索引、语境统计 | 允许，须保留声明 |
+| Chinese-Names-Corpus | https://github.com/wainshine/Chinese-Names-Corpus | 现代/历史姓名聚合计数、姓氏表 | `47d4af8…` + 固定 SHA-256 | Apache-2.0 | `audit-second-source-name-corpus.mjs`、`audit-third-source-character-expansion.mjs`、`build-name-pair-index.mjs`、`build-partner-gender.mjs`、`build-style-pairs.mjs`、`build-language-profile.mjs` | 审校报告、受控推荐层、双字搭配索引、低频搭配字位统计、风格补充索引、语境统计 | 允许，须保留声明 |
 | Mozilla Common Voice | [简体中文句子](https://github.com/common-voice/common-voice/tree/5c3af468d1480b984b585c29069efae1315c387c/server/data/zh-CN) | 现代汉语字位与共现统计 | `5c3af46…` + 逐文件 SHA-256 | [CC0](https://common-voice.github.io/community-playbook/sub_pages/text.html) | `build-language-profile.mjs` | `language-profile.json` | 只发布聚合统计 |
 | thu-coai/CDial-GPT | [对话样本](https://github.com/thu-coai/CDial-GPT/tree/81064865221d3503251d633f3d0b651004c938a6/data) | 闲聊用字与共现统计 | `8106486…` + 逐文件 SHA-256 | [MIT](https://github.com/thu-coai/CDial-GPT/blob/81064865221d3503251d633f3d0b651004c938a6/LICENSE) | `build-language-profile.mjs` | `language-profile.json` | 只发布聚合统计 |
 | thu-coai/CrossWOZ | [生活场景对话](https://github.com/thu-coai/CrossWOZ/tree/df82c9fdff91b9b130f2d6b89110d3870ba6260e/data/crosswoz) | 用户发言用字与共现统计 | `df82c9f…` + 逐文件 SHA-256 | [Apache-2.0](https://github.com/thu-coai/CrossWOZ/blob/df82c9fdff91b9b130f2d6b89110d3870ba6260e/LICENSE) | `build-language-profile.mjs` | `language-profile.json` | 只发布聚合统计 |
@@ -222,7 +222,15 @@ SOFTWARE.
 
 日常搭配索引 `src/core/recommendation/name-pairs.json` 与姓氏用字统计 `src/core/recommendation/surname-usage.json` 由本项目通过 `scripts/build-name-pair-index.mjs` 修改、汇总上述固定版本的现代姓名语料生成。双字名只收录启用字库内出现至少五次的非叠字搭配，按搭配强度与性别倾向分组，记录每个搭配对应的不同姓氏数量，另统计各字常见搭配的跨姓使用范围。同音字分组取自本项目启用字库的普通话标音。姓氏样本至少 500 条时，按名字跨姓使用范围分组估计首字和尾字的期望次数，与实际次数对照。语境统计还使用了其中 965,530 条双字名的字位及搭配计数。索引不包含原始全名或逐条性别记录。原始项目为 wainshine/Chinese-Names-Corpus，许可全文见 `licenses/Apache-2.0.txt`。
 
+低频搭配统计 `src/core/recommendation/partner-gender.json` 由本项目通过 `scripts/build-partner-gender.mjs` 汇总同一固定版本的现代姓名语料。只统计出现一至四次、性别标签占比达到 75% 的非叠字双字名，每种字序计一次。保留样本总量及启用字库中各字在首尾位置的分组计数，该文件不含原始姓名、低频组合或逐条性别记录。
+
+低频风格搭配索引 `src/core/recommendation/style-sparse.json` 由本项目使用 `scripts/build-style-pairs.mjs --sparse` 从相同快照聚合生成。仅保留两个不同姓氏下均标为男名或二至四个不同姓氏下均标为女名的有序非叠字组合。与原风格索引及主库互斥，不保留来源姓氏、完整姓名或逐条记录。与低频字位统计可能共享样本，需另经主库同位置搭配及年代条件校验。原始项目为 wainshine/Chinese-Names-Corpus，许可全文见 `licenses/Apache-2.0.txt`。
+
+风格补充索引 `src/core/recommendation/style-pairs.json` 由本项目通过 `scripts/build-style-pairs.mjs` 另行汇总同一版本的现代姓名语料，仅保留跨三个或四个不同姓氏、全部样本均标为男名的非叠字双字搭配。按首字和尾字压缩保存有序组合，不保留对应姓氏、完整姓名、逐条标签或每组的确切次数。该索引与低频字位统计使用的部分样本重合，交叉验证各位置时使用独立的五次及以上主库。原始项目为 wainshine/Chinese-Names-Corpus，许可全文见 `licenses/Apache-2.0.txt`。
+
 年代倾向索引 `src/core/recommendation/era-profile.json` 由本项目从上述有序搭配和以下公开统计字段计算。全国数据来自公安部户政管理研究中心的[2020 年全国姓名报告（表 4 至 7 转录）](https://www.cemingzi.com/article/view/162.html)与[2021 年全国姓名报告（表 1 至 3 转录）](https://www.cemingzi.com/article/view/163.html)，可对照[湖南省公安厅转载的报告](https://gat.hunan.gov.cn/gat/jwgk/jwzx/gabyw/202201/t20220126_22471460.html)。2025 年两地的新生儿常用字统计分别由[晋江新闻网](https://www.ijjnews.com/zygl/rdxw/2026-02-03/474073.shtml)和[四川在线](https://sichuan.scol.com.cn/xwtg/202601/83193168.html)报道，所列双字名示例仅用于对照检查。统计字段的来源与校验值见 `scripts/lib/name-era-reports.mjs`。不分发原网页、图表、榜单或逐人登记信息。发布的首尾用字倾向为项目自行估计，不代表发布机构的推荐意见。
+
+流行程度统计 `src/core/recommendation/popularity-profile.json` 复用上述全国及两地统计，另参考重庆警方发布的 [2023 年入户用名统计（七一网）](https://m.12371.gov.cn/content/2024-03/14/content_460189.html)和[2024 年入户用名统计（重庆市公安局）](https://gaj.cq.gov.cn/sy_245/bmdt/202501/t20250123_14202140.html)。构建时按字位与带声调的读音合并统计，同一期重复出现只计一次。未进入候选字库的「子」按[汉典](https://www.zdic.net/hans/子)所列的 zǐ 读音归类。构建脚本 `scripts/build-name-popularity.mjs` 校验来源字段，发布内容不含原榜单的名次和登记人数。地方统计仅反映当地，汇总结果不代表全国实时重名人数。
 
 ### Mozilla Common Voice 中文句子
 
@@ -272,7 +280,7 @@ SOFTWARE.
 | LICENSE SHA-256 | `73fc4434dc41d6802fd019fc0c19d899bb50f019fddad6dd81248d174b30029f` |
 | 使用范围 | 第三来源推荐字审计中的现代释义、拼音、部首、简体/康熙笔画、繁体和五行字段，以及姓名语境统计中的同义项例词对照 |
 
-本项目通过 `scripts/lib/sense-profile.mjs` 读取上述固定版本的 `defs.json.gz`，按义项统计完整双字例词在姓名中的使用情况，与字库取名义及正文样本对照。结果以聚合档位保存在 `src/core/recommendation/language-profile.json`，不附原始释义与例句。推荐判断由本项目负责，MIT 许可全文见 `licenses/MIT-NOTICES.txt`。
+本项目通过 `scripts/lib/sense-profile.mjs` 读取上述固定版本的 `defs.json.gz`，按义项统计完整双字例词在姓名中的使用情况，与字库取名义及正文样本对照。结果以聚合档位保存在 `src/core/recommendation/language-profile.json`，不附原始释义与例句。`scripts/build-meaning-profile.mjs` 从同一份释义生成相关字组，以及两个字头均用作完整示例的双字组合，保存在 `src/core/recommendation/meaning-profile.json`。推荐判断由本项目负责，MIT 许可全文见 `licenses/MIT-NOTICES.txt`。
 
 来源 README 明示《康熙字典》1716 原文属于公有领域，现代字表、五行归类和释义由 Shunshi.AI 汇编并按 MIT 发布；项目不把五行归类描述为客观统一标准。来源缺失五行时本项目拒绝候选，不自行推断。运行时记录保留固定 commit，审计还用 Unicode Unihan 17.0.0 `kMandarin` 独立核对单一普通话读音。
 

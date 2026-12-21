@@ -1,0 +1,61 @@
+{
+  "protocol": {
+    "surnames": [
+      "涂",
+      "柏",
+      "翁",
+      "宁",
+      "俞",
+      "瞿",
+      "翟",
+      "岳",
+      "茅",
+      "凌",
+      "呼延",
+      "东郭"
+    ],
+    "styles": [
+      "温润"
+    ],
+    "head": 5,
+    "count": 60,
+    "reviewer": "single-ai",
+    "grades": [
+      "不像人名或生硬",
+      "可用但局限明显",
+      "自然可用",
+      "自然耐听有辨识度"
+    ],
+    "mismatch": "只标明显偏女性的称呼，中性不计",
+    "pass": "各风格分别判断。首五覆盖与良好数不降，平均等级不降，明显性别冲突与最低档数不增，至少一项改善。另须首五全满、良好及以上至少三分之二、均分至少二、无最低档或明显性别冲突。",
+    "before": "gentle-v1",
+    "after": "warmBalance"
+  },
+  "pool": 14166,
+  "unique": 85,
+  "frozen": "2cd9bb2f66d0da0ac808a1cd2fb3378dc1850fd7b3d1bd8d544cf409cddd8c93",
+  "review": "6a2b116aacbfdf8313677498394ec60dac83dae62be21cd3fca78686d1573a54",
+  "results": {
+    "温润": {
+      "before": {
+        "generated": 513,
+        "count": 60,
+        "good": 31,
+        "excellent": 3,
+        "poor": 1,
+        "mismatch": 1,
+        "total": 93
+      },
+      "after": {
+        "generated": 514,
+        "count": 60,
+        "good": 37,
+        "excellent": 2,
+        "poor": 1,
+        "mismatch": 0,
+        "total": 98
+      },
+      "pass": false
+    }
+  }
+}

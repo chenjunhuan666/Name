@@ -62,13 +62,13 @@ export function AnalysisPage() {
         aside={
           <span className="phaseTag">
             {calendarResult
-              ? 'Phase 8 自动排盘'
+              ? '自动排盘'
               : analysis?.strength
                 ? '手动四柱分析'
               : analysis
-                ? 'Phase 3 基础分析'
+                ? '基础分析'
               : bazi
-                ? 'Phase 2 四柱确认'
+                ? '四柱确认'
                 : '等待四柱录入'}
           </span>
         }
@@ -219,7 +219,7 @@ export function AnalysisPage() {
               disabled
               type="button"
             >
-              起名方向将在 Phase 4 开放
+              等待五行分析
             </button>
           )}
         </section>
@@ -252,7 +252,7 @@ export function AnalysisPage() {
                 {analysis?.strength && strengthBreakdown
                   ? `${analysis.strength}（支持证据 ${strengthBreakdown.supportScore} / 制约证据 ${strengthBreakdown.weakenScore}）`
                   : analysis
-                    ? 'Phase 4 待判断'
+                    ? '待判断'
                     : '待分析'}
               </dd>
             </div>
@@ -333,7 +333,7 @@ export function AnalysisPage() {
             </div>
           </div>
           <p className="elementFootnote">
-            图表只保留原始次数用于核对；V2 旺衰由月令、季节、通根、透干、生扶与克泄耗证据综合判定。
+            图表展示五行出现的次数。判断旺衰时还会考虑月令、季节、通根、透干、生扶与克泄耗。
           </p>
         </section>
       </div>
@@ -420,7 +420,7 @@ export function AnalysisPage() {
             )}
           </div>
           <p className="modelDisclaimer">
-            这是用于 V2 起名的可追溯工程模型，不等同于完整命理定论；五行缺失不会被直接判定为必须补入姓名。
+            旺衰结果供起名参考。某种五行没有出现，也不代表名字中一定要补上。
           </p>
         </section>
       ) : null}
@@ -492,47 +492,13 @@ export function AnalysisPage() {
         </details>
       ) : null}
 
-      <PhaseNotice
-        eyebrow={
-          advancedExplanations
-            ? 'V3.5 分层解释'
-            : FEATURES.tenGods && analysis?.tenGods
-            ? 'V3.1 十神运行时'
-            : analysis?.strength
-              ? 'V2.1 规则引擎'
-              : analysis
-                ? 'Phase 4'
-                : bazi
-                  ? 'Phase 3'
-                  : 'Phase 2'
-        }
-        title={
-          advancedExplanations
-            ? '普通与专业解释已由核心层统一生成'
-            : FEATURES.tenGods && analysis?.tenGods
-            ? '十神结构已进入专业解释链路'
-            : analysis?.strength
-              ? 'V2 旺衰证据已进入起名链路'
-            : analysis
-              ? '基础结构已解析，等待旺衰判断'
-            : bazi
-              ? '四柱合法，等待五行解析'
-              : '请先录入已知八字'
-        }
-        description={
-          advancedExplanations
-            ? '页面只展示结构化解释项；切换模式不会重新计算旺衰、五行倾向或姓名分数，也不会输出性格、人生事件或吉凶判断。'
-            : FEATURES.tenGods && analysis?.tenGods
-            ? '年、月、时干和四柱藏干已按日主映射十神并关联规则来源；该结果只作结构解释，不改变旺衰、起名倾向或姓名评分。'
-            : analysis?.strength
-              ? '月令、季节、通根、透干、生扶与克泄耗已转为可追溯证据；基础调候只修正起名五档倾向，不输出唯一喜用神。'
-            : analysis
-              ? '日主、月令、阴阳、表层五行与藏干五行已经由本地确定性规则生成；下一阶段将加入五行生克、月令影响与基础旺衰。'
-            : bazi
-              ? '当前页面已经读取统一 Bazi 对象；完成基础分析后将展示天干地支、藏干、日主与五行统计。'
-              : '返回起名首页，切换到“已知八字录入”，从六十甲子选择器中完成四柱后即可生成标准 Bazi 对象。'
-        }
-      />
+      {!bazi && (
+        <PhaseNotice
+          eyebrow="录入提示"
+          title="请先填写出生信息"
+          description="返回起名首页后，可以填写出生时间自动排盘，也可以直接录入已知的四柱。"
+        />
+      )}
 
       <div className="pageActions">
         <Link
