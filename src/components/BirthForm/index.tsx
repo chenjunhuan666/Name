@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   MAX_LUNAR_YEAR,
   MIN_LUNAR_YEAR,
   getLunarMonthOptions,
 } from '../../core/calendar/calendarEngine';
+import { chinaDSTRange } from '../../core/calendar/trueSolarTime';
+import { COMMON_CITY_SUGGESTIONS, resolveChinaCityLocation } from '../../data/chinaCities';
 import type { BirthInfo } from '../../types';
 
 interface BirthFormProps {
@@ -63,7 +65,13 @@ export function BirthForm({
     initialValue ? String(initialValue.minute) : '',
   );
   const [location, setLocation] = useState(initialValue?.location ?? '');
+  const [useTrueSolarTime, setUseTrueSolarTime] = useState(
+    Boolean(initialValue?.useTrueSolarTime),
+  );
   const [formError, setFormError] = useState('');
+  const cityListId = useId();
+  const matchedCity = useMemo(() => resolveChinaCityLocation(location), [location]);
+  const dstNotice = useMemo(() => chinaDSTRange(Number(year)), [year]);
 
   const monthOptions = useMemo(
     () => getLunarMonthOptions(Number(year)),
@@ -92,6 +100,11 @@ export function BirthForm({
     }
 
     const { month, isLeapMonth } = parseMonthKey(monthKey);
+    const trimmedLocation = location.trim() || undefined;
+    if (useTrueSolarTime && !matchedCity) {
+      setFormError('启用真太阳时校准时，请填写可识别的中国城市（如：深圳、北京、成都）');
+      return;
+    }
     onSubmit({
       calendar: 'lunar',
       lunarDate: {
@@ -102,7 +115,10 @@ export function BirthForm({
       },
       hour: Number(hour),
       minute: Number(minute),
-      location: location.trim() || undefined,
+      location: trimmedLocation,
+      ...(useTrueSolarTime && matchedCity
+        ? { useTrueSolarTime: true, longitude: matchedCity.longitude }
+        : {}),
     });
   };
 
@@ -227,20 +243,53 @@ export function BirthForm({
       </fieldset>
 
       <label className="formField birthLocationField">
-        <span>出生地点（可选）</span>
+        <span>出生地点（可选，用于真太阳时）</span>
         <input
+          list={cityListId}
           maxLength={30}
           onChange={(event) => {
             setLocation(event.target.value);
             reportChange();
           }}
-          placeholder="如：深圳市（仅记录，不参与计算）"
+          placeholder="如：深圳、北京、成都"
           value={location}
         />
+        <datalist id={cityListId}>
+          {COMMON_CITY_SUGGESTIONS.map((city) => (
+            <option key={city} value={city} />
+          ))}
+        </datalist>
       </label>
 
+      <label className="trueSolarToggle">
+        <input
+          checked={useTrueSolarTime}
+          onChange={(event) => {
+            setUseTrueSolarTime(event.target.checked);
+            reportChange();
+          }}
+          type="checkbox"
+        />
+        <span>
+          启用真太阳时校准（经度 + 均时差）
+          {matchedCity ? (
+            <em> · 已识别 {matchedCity.label}（东经 {matchedCity.longitude.toFixed(2)}°）</em>
+          ) : useTrueSolarTime ? (
+            <em> · 请输入国内城市名以获取经度</em>
+          ) : null}
+        </span>
+      </label>
+
+      {dstNotice ? (
+        <p className="baziGuide" role="status">
+          提示：{year} 年中国大陆在公历 {dstNotice.start}至 {dstNotice.end}实行夏令时，若出生记录为当年夏令时读数，请核对是否需提前 1 小时。
+        </p>
+      ) : null}
+
       <p className="baziGuide">
-        系统先把农历转换为公历，再按精确节气交接确定年柱和月柱；地点暂不参与计算。
+        {useTrueSolarTime
+          ? '系统将先按出生地经度与 NOAA 均时差换算地方真太阳时，再按精确节气交接排四柱。'
+          : '系统先把农历转换为中国标准时间下的公历，再按精确节气交接确定年柱和月柱；默认不启用真太阳时。'}
       </p>
       {formError || submitError ? (
         <p className="formMessage" role="alert">

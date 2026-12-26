@@ -941,6 +941,60 @@
   line-height: 1.65;
 }
 
+.trueSolarToggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.trueSolarToggle input {
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  accent-color: var(--gold);
+  flex-shrink: 0;
+}
+
+.trueSolarToggle em {
+  font-style: normal;
+  color: var(--gold-bright);
+}
+
+.ziweiSummaryBody {
+  margin-top: 14px;
+  display: grid;
+  gap: 12px;
+}
+
+.ziweiSummaryGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.ziweiSummaryGrid div {
+  padding: 10px 12px;
+  border: 1px solid rgba(223, 185, 109, 0.22);
+  border-radius: 4px;
+}
+
+.ziweiSummaryGrid dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ziweiSummaryGrid dd {
+  margin: 4px 0 0;
+  font-family: var(--serif);
+  color: var(--ink-strong);
+}
+
 .formMessage {
   padding: 10px 13px;
   margin: 14px 0 0;

@@ -11,8 +11,100 @@ import { FIVE_ELEMENTS } from '../../data/fiveElements';
 import { findBaziRule } from '../../data/baziRules';
 import { formatPillar } from '../../core/bazi/ganzhi';
 import { formatLunarDate } from '../../core/calendar/calendarEngine';
+import { formatSignedMinutes } from '../../core/calendar/trueSolarTime';
+import type { ZiweiChart } from '../../core/ziwei/types';
 import { useNaming } from '../../store/useNaming';
-import type { FiveElement, PillarKey } from '../../types';
+import type { BirthInfo, CalendarResult, FiveElement, Gender, PillarKey } from '../../types';
+
+function ZiweiSummaryPanel({
+  birthInfo,
+  gender,
+  calendarResult,
+}: {
+  birthInfo: BirthInfo;
+  gender: Gender;
+  calendarResult?: CalendarResult;
+}) {
+  const [loaded, setLoaded] = useState<{ key: string; chart?: ZiweiChart; error?: string }>();
+  const key = `${birthInfo.lunarDate.year}-${birthInfo.lunarDate.month}-${birthInfo.lunarDate.isLeapMonth}-${birthInfo.lunarDate.day}-${birthInfo.hour}-${birthInfo.minute}-${gender}-${birthInfo.useTrueSolarTime ? birthInfo.longitude : 'cst'}`;
+  const current = loaded?.key === key ? loaded : undefined;
+
+  const handleToggle = (open: boolean) => {
+    if (!open || current) return;
+    void import('../../core/ziwei')
+      .then(({ generateZiweiChart }) => {
+        setLoaded({ key, chart: generateZiweiChart(birthInfo, gender, calendarResult) });
+      })
+      .catch(() => {
+        setLoaded({ key, error: '紫微斗数排盘加载失败，请稍后重试。' });
+      });
+  };
+
+  const ming = current?.chart?.palaces[current.chart.mingGongBranch];
+  const shen = current?.chart?.palaces[current.chart.shenGongBranch];
+
+  return (
+    <details
+      className="contentCard ruleEvidencePanel"
+      onToggle={(event) => handleToggle(event.currentTarget.open)}
+    >
+      <summary>
+        紫微斗数本命结构
+        <span>按需展开 · 只读文化对照</span>
+      </summary>
+      <div className="ziweiSummaryBody">
+        {current?.error ? (
+          <p role="alert">{current.error}</p>
+        ) : !current?.chart || !ming || !shen ? (
+          <p role="status">正在排布紫微十二宫…</p>
+        ) : (
+          <>
+            <dl className="ziweiSummaryGrid">
+              <div>
+                <dt>五行局 / 阴阳</dt>
+                <dd>{current.chart.fiveElementsClass} · {current.chart.yinYangGender}</dd>
+              </div>
+              <div>
+                <dt>命宫（{ming.stem}{ming.branch}）</dt>
+                <dd>
+                  {ming.isEmpty
+                    ? `空宫（参看对宫：${ming.borrowedStars?.join('、') ?? '无'}）`
+                    : ming.majorStars.map((s) => s.name).join('、')}
+                </dd>
+              </div>
+              <div>
+                <dt>身宫</dt>
+                <dd>{shen.name}（{shen.stem}{shen.branch}）</dd>
+              </div>
+              <div>
+                <dt>生年四化</dt>
+                <dd>
+                  {current.chart.siHua.map((item) => `${item.starName}化${item.siHua}`).join(' · ')}
+                </dd>
+              </div>
+              <div>
+                <dt>星曜格局</dt>
+                <dd>
+                  {current.chart.patterns.length
+                    ? current.chart.patterns.map((p) => p.name).join('、')
+                    : '未命中典型命名格局'}
+                </dd>
+              </div>
+            </dl>
+            <p className="modelDisclaimer">
+              紫微斗数基于同一出生信息在浏览器本地排盘，仅作传统文化结构参考，不参与八字旺衰与姓名推荐打分。
+            </p>
+            <div>
+              <Link className="textLink" to="/ziwei">
+                查看完整紫微十二宫方盘与三方四正 →
+              </Link>
+            </div>
+          </>
+        )}
+      </div>
+    </details>
+  );
+}
 
 const pillars: { key: PillarKey; label: string }[] = [
   { key: 'year', label: '年柱' },
@@ -82,7 +174,9 @@ export function AnalysisPage() {
               <p className="eyebrow">自动排盘依据</p>
               <h2>从农历输入到四柱结果</h2>
             </div>
-            <span className="calculationBadge">中国标准时间</span>
+            <span className="calculationBadge">
+              {calendarResult.trueSolarTime ? '地方真太阳时' : '中国标准时间'}
+            </span>
           </div>
           <dl className="calendarEvidenceGrid">
             <div>
@@ -90,7 +184,7 @@ export function AnalysisPage() {
               <dd>{formatLunarDate(calendarResult.lunarDate)}</dd>
             </div>
             <div>
-              <dt>转换公历</dt>
+              <dt>{calendarResult.trueSolarTime ? '校准后真太阳时' : '转换公历'}</dt>
               <dd>{calendarResult.solarDateText}</dd>
             </div>
             <div>
@@ -111,9 +205,18 @@ export function AnalysisPage() {
             </div>
             <div>
               <dt>真太阳时</dt>
-              <dd>关闭，地点不参与计算</dd>
+              <dd>
+                {calendarResult.trueSolarTime
+                  ? `已启用 · 东经 ${calendarResult.trueSolarTime.longitude.toFixed(2)}°（合计 ${formatSignedMinutes(calendarResult.trueSolarTime.totalCorrectionMinutes)} 分，原北京时间 ${calendarResult.trueSolarTime.clockTimeText}）`
+                  : '关闭，地点不参与计算'}
+              </dd>
             </div>
           </dl>
+          {calendarResult.dstWarning ? (
+            <p className="libraryMessage libraryMessageWarning" role="status">
+              {calendarResult.dstWarning}
+            </p>
+          ) : null}
           <ul className="calculationNotes">
             {calendarResult.calculationNotes.map((note) => (
               <li key={note}>{note}</li>
@@ -493,6 +596,14 @@ export function AnalysisPage() {
         </details>
       ) : null}
 
+      {birthInfo ? (
+        <ZiweiSummaryPanel
+          birthInfo={birthInfo}
+          calendarResult={calendarResult}
+          gender={state.gender}
+        />
+      ) : null}
+
       {!bazi && (
         <PhaseNotice
           eyebrow="录入提示"
@@ -509,6 +620,11 @@ export function AnalysisPage() {
         >
           {bazi ? '修改四柱' : '录入四柱'}
         </Link>
+        {birthInfo ? (
+          <Link className="secondaryButton" to="/ziwei">
+            查看紫微十二宫
+          </Link>
+        ) : null}
         <Link className="primaryButton primaryButton--link" to="/names">
           进入汉字筛选
         </Link>

@@ -44,7 +44,7 @@ export function HomePage() {
     ? draft.values
     : baziToInputValues(state.bazi);
   const birthFormKey = state.birthInfo
-    ? `${state.birthInfo.lunarDate.year}-${state.birthInfo.lunarDate.month}-${state.birthInfo.lunarDate.isLeapMonth}-${state.birthInfo.lunarDate.day}-${state.birthInfo.hour}-${state.birthInfo.minute}-${state.birthInfo.location ?? ''}`
+    ? `${state.birthInfo.lunarDate.year}-${state.birthInfo.lunarDate.month}-${state.birthInfo.lunarDate.isLeapMonth}-${state.birthInfo.lunarDate.day}-${state.birthInfo.hour}-${state.birthInfo.minute}-${state.birthInfo.location ?? ''}-${state.birthInfo.useTrueSolarTime ? 'tst' : 'cst'}-${state.birthInfo.longitude ?? ''}`
     : 'new';
   const [baziErrors, setBaziErrors] = useState<BaziInputErrors>({});
   const [formMessage, setFormMessage] = useState('');
@@ -337,7 +337,7 @@ export function HomePage() {
           <p className="panelFootnote">
             {state.inputMode === 'bazi'
               ? '四柱仅在浏览器本地校验和保存，不会上传出生数据。'
-              : '农历、节气和四柱均在浏览器本地计算；默认使用中国标准时间，真太阳时关闭。'}
+              : '农历、节气、真太阳时与四柱均在浏览器本地计算，不会上传出生数据。'}
           </p>
         </section>
       </section>

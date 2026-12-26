@@ -7,6 +7,7 @@ import { TaijiEmblem } from './DaoistOrnaments';
 function getRouteSealLabel(pathname: string): string {
   if (pathname === '/' || pathname === '') return '归元 · 问名';
   if (pathname.startsWith('/analysis')) return '排盘 · 观象';
+  if (pathname.startsWith('/ziwei')) return '紫微 · 观星';
   if (pathname.startsWith('/names/')) return '鉴名 · 析义';
   if (pathname.startsWith('/names')) return '择字 · 寻根';
   if (pathname.startsWith('/records')) return '藏经 · 拾遗';

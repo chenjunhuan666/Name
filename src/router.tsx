@@ -21,6 +21,12 @@ export const router = createHashRouter([
         }),
       },
       {
+        path: 'ziwei',
+        lazy: async () => ({
+          Component: (await import('./pages/Ziwei')).ZiweiPage,
+        }),
+      },
+      {
         path: 'names',
         lazy: async () => ({
           Component: (await import('./pages/Names')).NamesPage,

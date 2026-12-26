@@ -1,0 +1,98 @@
+import { describe, expect, it } from 'vitest';
+import { resolveChinaCityLocation } from '../../data/chinaCities';
+import { calculateCalendarResult } from './calendarEngine';
+import {
+  calculateTrueSolarTime,
+  chinaDSTRange,
+  equationOfTimeMinutes,
+  isChinaDST,
+  shiftGregorianDate,
+} from './trueSolarTime';
+
+describe('真太阳时、中国夏令时与城市经纬度', () => {
+  it('能从常见地名与省市写法中解析东经度数', () => {
+    expect(resolveChinaCityLocation('深圳市')?.longitude).toBeCloseTo(114.1, 1);
+    expect(resolveChinaCityLocation('北京海淀')?.longitude).toBeCloseTo(116.3, 1);
+    expect(resolveChinaCityLocation('乌鲁木齐')?.longitude).toBeCloseTo(87.6, 1);
+    expect(resolveChinaCityLocation('不存在的城市名')).toBeUndefined();
+  });
+
+  it('按东经 120° 中央经线与 NOAA 均时差计算真太阳时及跨日偏移', () => {
+    // 乌鲁木齐（约 87.6°E）比北京时间慢约 130 分钟；北京时间 00:30 换算后跨回前一日
+    const urumqi = calculateTrueSolarTime({
+      year: 2026,
+      month: 6,
+      day: 15,
+      clockHour: 0,
+      clockMinute: 30,
+      longitude: 87.6,
+    });
+    expect(urumqi.corrected).toBe(true);
+    expect(urumqi.longitudeCorrectionMinutes).toBeCloseTo((87.6 - 120) * 4, 3);
+    expect(urumqi.dayOffset).toBe(-1);
+    expect(urumqi.hour).toBe(22);
+    expect(shiftGregorianDate({ year: 2026, month: 6, day: 15 }, urumqi.dayOffset)).toEqual({
+      year: 2026,
+      month: 6,
+      day: 14,
+    });
+
+    // 均时差全年在约 [-15, +17] 分钟合理范围内
+    const eotNov = equationOfTimeMinutes(2026, 11, 3, 12, 0);
+    expect(eotNov).toBeGreaterThan(14);
+    expect(eotNov).toBeLessThan(18);
+  });
+
+  it('准确识别中国大陆历史夏令时日期（仅提示不自动扣减）', () => {
+    expect(isChinaDST(1986, 5, 4)).toBe(true);
+    expect(isChinaDST(1986, 5, 3)).toBe(false);
+    expect(isChinaDST(1991, 9, 15)).toBe(true);
+    expect(isChinaDST(1991, 9, 16)).toBe(false);
+    expect(isChinaDST(2026, 7, 1)).toBe(false);
+    expect(chinaDSTRange(1990)).toEqual({ start: '4 月 15 日', end: '9 月 16 日' });
+  });
+
+  it('自动排盘默认关闭真太阳时，开启后按城市经度修正时辰与四柱并保留明细', () => {
+    const baseInput = {
+      calendar: 'lunar' as const,
+      lunarDate: { year: 2026, month: 5, day: 1, isLeapMonth: false },
+      hour: 1,
+      minute: 15,
+      location: '乌鲁木齐',
+    };
+
+    const standard = calculateCalendarResult(baseInput);
+    expect(standard.trueSolarTime).toBeUndefined();
+    expect(standard.hourBranch).toBe('丑');
+
+    const adjusted = calculateCalendarResult({
+      ...baseInput,
+      useTrueSolarTime: true,
+    });
+    expect(adjusted.trueSolarTime?.enabled).toBe(true);
+    expect(adjusted.trueSolarTime?.dayOffset).toBe(-1);
+    // 北京时间 01:15 在乌鲁木齐（87.6°E）真太阳时约前一日 23:05（晚子时）
+    expect(adjusted.hourBranch).toBe('子');
+    expect(adjusted.bazi.day).not.toEqual(standard.bazi.day);
+
+    // 北京时间 00:30 在乌鲁木齐换算后约前一日 22:20（亥时）
+    const earlier = calculateCalendarResult({
+      ...baseInput,
+      hour: 0,
+      minute: 30,
+      useTrueSolarTime: true,
+    });
+    expect(earlier.hourBranch).toBe('亥');
+  });
+
+  it('命中 1986–1991 夏令时日期时在结果中输出核对提示', () => {
+    const result = calculateCalendarResult({
+      calendar: 'lunar',
+      lunarDate: { year: 1990, month: 6, day: 1, isLeapMonth: false },
+      hour: 10,
+      minute: 0,
+    });
+    expect(result.dstWarning).toContain('1990 年');
+    expect(result.dstWarning).toContain('夏令时');
+  });
+});

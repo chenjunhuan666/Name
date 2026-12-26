@@ -4,6 +4,12 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: '/Name/',
   plugins: [react()],
+  server: {
+    port: 5155,
+  },
+  preview: {
+    port: 5155,
+  },
   worker: {
     format: 'es',
     rolldownOptions: {

@@ -378,7 +378,9 @@ function reviveBirthInfo(value: unknown): BirthInfo | undefined {
     !isLunarDate(value.lunarDate) ||
     !Number.isInteger(value.hour) ||
     !Number.isInteger(value.minute) ||
-    (value.location !== undefined && typeof value.location !== 'string')
+    (value.location !== undefined && typeof value.location !== 'string') ||
+    (value.useTrueSolarTime !== undefined && typeof value.useTrueSolarTime !== 'boolean') ||
+    (value.longitude !== undefined && !isFiniteNumber(value.longitude))
   ) {
     return undefined;
   }
@@ -394,6 +396,21 @@ function isSolarTerm(value: unknown): boolean {
   );
 }
 
+function isTrueSolarTimeSummary(value: unknown): boolean {
+  return (
+    isObject(value) &&
+    typeof value.enabled === 'boolean' &&
+    isFiniteNumber(value.longitude) &&
+    (value.locationLabel === undefined || typeof value.locationLabel === 'string') &&
+    isFiniteNumber(value.longitudeCorrectionMinutes) &&
+    isFiniteNumber(value.equationOfTimeMinutes) &&
+    isFiniteNumber(value.totalCorrectionMinutes) &&
+    typeof value.clockTimeText === 'string' &&
+    typeof value.trueSolarDateText === 'string' &&
+    Number.isInteger(value.dayOffset)
+  );
+}
+
 function reviveCalendarResult(value: unknown): CalendarResult | undefined {
   if (
     !isObject(value) ||
@@ -405,7 +422,9 @@ function reviveCalendarResult(value: unknown): CalendarResult | undefined {
     !isBazi(value.bazi) ||
     !isStringArray(value.calculationNotes) ||
     (value.solarTerm !== undefined && !isSolarTerm(value.solarTerm)) ||
-    (value.nextSolarTerm !== undefined && !isSolarTerm(value.nextSolarTerm))
+    (value.nextSolarTerm !== undefined && !isSolarTerm(value.nextSolarTerm)) ||
+    (value.trueSolarTime !== undefined && !isTrueSolarTimeSummary(value.trueSolarTime)) ||
+    (value.dstWarning !== undefined && typeof value.dstWarning !== 'string')
   ) {
     return undefined;
   }

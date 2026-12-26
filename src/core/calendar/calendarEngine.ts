@@ -1,5 +1,13 @@
-import { Lunar, LunarYear } from 'lunar-typescript';
+import { Lunar, LunarYear, Solar } from 'lunar-typescript';
+import { resolveChinaCityLocation } from '../../data/chinaCities';
 import { parseJiaZi } from '../bazi/ganzhi';
+import {
+  calculateTrueSolarTime,
+  chinaDSTRange,
+  formatSignedMinutes,
+  isChinaDST,
+  shiftGregorianDate,
+} from './trueSolarTime';
 import type {
   Bazi,
   BirthInfo,
@@ -8,6 +16,7 @@ import type {
   LunarMonthOption,
   Pillar,
   SolarTerm,
+  TrueSolarTimeSummary,
 } from '../../types';
 
 export const MIN_LUNAR_YEAR = 1901;
@@ -190,27 +199,89 @@ export function calculateCalendarResult(
     minute,
     0,
   );
-  const solar = lunar.getSolar();
-  const eightChar = lunar.getEightChar();
+  const clockSolar = lunar.getSolar();
+  const clockTimeText = clockSolar.toYmdHms().slice(0, 16);
+
+  const matchedLocation = resolveChinaCityLocation(birthInfo.location);
+  const resolvedLongitude =
+    birthInfo.longitude !== undefined && Number.isFinite(birthInfo.longitude)
+      ? birthInfo.longitude
+      : matchedLocation?.longitude;
+
+  let effectiveLunar = lunar;
+  let effectiveSolar = clockSolar;
+  let trueSolarTime: TrueSolarTimeSummary | undefined;
+
+  if (birthInfo.useTrueSolarTime && resolvedLongitude !== undefined) {
+    const solarCalc = calculateTrueSolarTime({
+      year: clockSolar.getYear(),
+      month: clockSolar.getMonth(),
+      day: clockSolar.getDay(),
+      clockHour: clockSolar.getHour(),
+      clockMinute: clockSolar.getMinute(),
+      longitude: resolvedLongitude,
+    });
+    const shiftedDate = shiftGregorianDate(
+      {
+        year: clockSolar.getYear(),
+        month: clockSolar.getMonth(),
+        day: clockSolar.getDay(),
+      },
+      solarCalc.dayOffset,
+    );
+    effectiveSolar = Solar.fromYmdHms(
+      shiftedDate.year,
+      shiftedDate.month,
+      shiftedDate.day,
+      solarCalc.hour,
+      solarCalc.minute,
+      solarCalc.second,
+    );
+    effectiveLunar = effectiveSolar.getLunar();
+    trueSolarTime = {
+      enabled: true,
+      longitude: resolvedLongitude,
+      locationLabel: matchedLocation?.label ?? birthInfo.location?.trim(),
+      longitudeCorrectionMinutes: Math.round(solarCalc.longitudeCorrectionMinutes * 10) / 10,
+      equationOfTimeMinutes: Math.round(solarCalc.equationOfTimeMinutes * 10) / 10,
+      totalCorrectionMinutes: Math.round(solarCalc.totalCorrectionMinutes * 10) / 10,
+      clockTimeText,
+      trueSolarDateText: effectiveSolar.toYmdHms().slice(0, 16),
+      dayOffset: solarCalc.dayOffset,
+    };
+  }
+
+  const eightChar = effectiveLunar.getEightChar();
   const bazi: Bazi = {
     year: parseRequiredPillar(eightChar.getYear(), '年柱'),
     month: parseRequiredPillar(eightChar.getMonth(), '月柱'),
     day: parseRequiredPillar(eightChar.getDay(), '日柱'),
     hour: parseRequiredPillar(eightChar.getTime(), '时柱'),
   };
-  const previousJie = lunar.getPrevJie();
-  const nextJie = lunar.getNextJie();
-  const solarDateText = solar.toYmdHms().slice(0, 16);
+  const previousJie = effectiveLunar.getPrevJie();
+  const nextJie = effectiveLunar.getNextJie();
+  const solarDateText = effectiveSolar.toYmdHms().slice(0, 16);
+
+  const dstSpan = isChinaDST(
+    clockSolar.getYear(),
+    clockSolar.getMonth(),
+    clockSolar.getDay(),
+  )
+    ? chinaDSTRange(clockSolar.getYear())
+    : null;
+  const dstWarning = dstSpan
+    ? `公历 ${clockSolar.getYear()} 年 ${dstSpan.start}至 ${dstSpan.end} 中国大陆实行夏令时，若出生证记录为当年夏令时钟表读数，请核对是否需提前 1 小时。`
+    : undefined;
 
   return {
     lunarDate: { ...lunarDate },
     solarDate: toChinaStandardDate(
-      solar.getYear(),
-      solar.getMonth(),
-      solar.getDay(),
-      solar.getHour(),
-      solar.getMinute(),
-      solar.getSecond(),
+      effectiveSolar.getYear(),
+      effectiveSolar.getMonth(),
+      effectiveSolar.getDay(),
+      effectiveSolar.getHour(),
+      effectiveSolar.getMinute(),
+      effectiveSolar.getSecond(),
     ),
     solarDateText,
     solarTerm: toSolarTerm(
@@ -224,10 +295,18 @@ export function calculateCalendarResult(
     hourBranch: bazi.hour.branch,
     hourLabel: HOUR_LABELS[bazi.hour.branch],
     bazi,
-    calculationNotes: [
-      '农历先转换为中国标准时间下的公历日期，再按节气交接计算年柱与月柱。',
-      '日柱按公历自然日换日；真太阳时默认关闭，出生地点只作记录。',
-      '如处于节气交接、23 时换日或真太阳时争议区间，请在确认页人工核对并可切换到手动四柱修正。',
-    ],
+    ...(trueSolarTime ? { trueSolarTime } : {}),
+    ...(dstWarning ? { dstWarning } : {}),
+    calculationNotes: trueSolarTime
+      ? [
+          `已按东经 ${trueSolarTime.longitude.toFixed(2)}° 启用真太阳时校准：经度修正 ${formatSignedMinutes(trueSolarTime.longitudeCorrectionMinutes)} 分，均时差 ${formatSignedMinutes(trueSolarTime.equationOfTimeMinutes)} 分，合计 ${formatSignedMinutes(trueSolarTime.totalCorrectionMinutes)} 分。`,
+          `排盘时刻由中国标准时间 ${trueSolarTime.clockTimeText} 校准为地方真太阳时 ${trueSolarTime.trueSolarDateText}，再按精确节气交接计算年柱与月柱。`,
+          '日柱按公历自然日换日；如处于节气交接、23 时换日或夏令时争议区间，可在结果确认页核对并切换到手动四柱修正。',
+        ]
+      : [
+          '农历先转换为中国标准时间下的公历日期，再按节气交接计算年柱与月柱。',
+          '日柱按公历自然日换日；真太阳时默认关闭，出生地点只作记录。',
+          '如处于节气交接、23 时换日或真太阳时争议区间，请在确认页人工核对并可切换到手动四柱修正。',
+        ],
   };
 }

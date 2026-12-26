@@ -46,6 +46,7 @@ export type {
   LunarMonthOption,
   SolarTerm,
   TrueSolarTimeOptions,
+  TrueSolarTimeSummary,
 } from './calendar';
 export type {
   CharacterElementInfo,

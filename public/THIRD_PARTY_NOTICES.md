@@ -14,6 +14,8 @@
 | skills-baby-name | https://github.com/amliuyong/skills-baby-name | 康熙索引与别名字表 | `d10427c…` | MIT（README 声明） | `build-kangxi-index.mjs` | `kangxi-index.json` | 允许，来源与上游声明已随发布包保留 |
 | HeiGe-SuanMing | https://github.com/HeiGeAi/HeiGe-SuanMing | 五份命理研究文档 | `c069776…` | PolyForm Noncommercial 1.0.0 | 不适用 | 不适用 | 不允许进入商业发布包 |
 | lunar-typescript | https://github.com/6tail/lunar-typescript | npm 包 `1.8.6` | `f086189…` | MIT | npm 安装 | 应用代码 | 允许，须保留声明 |
+| iztro | https://github.com/SylarLong/iztro | npm 包 `2.7.1` | `2.7.1` | MIT | npm 安装 | 应用代码（`/ziwei` 懒加载） | 允许，须保留声明 |
+| ziwei-doushu | https://github.com/Renhuai123/ziwei-doushu | 真太阳时/夏令时/城市经纬度、紫微四化与格局判定思路、公有领域三部古籍节选 | `048daec…` | 代码 MIT；古籍公有领域 | 受控代码移植 | `src/core/calendar/trueSolarTime.ts`、`src/data/chinaCities.ts`、`src/core/ziwei/` | 允许（仅使用 MIT 代码与公有领域古籍，严禁导入 CC BY-NC-SA 4.0《天纪》内容） |
 | ai-chinese-naming | https://github.com/cicbyte/ai-chinese-naming | `dict.json` | `5730237…` + 固定 SHA-256 | MIT | `build-character-libraries-v2.mjs` | `recommended-v2.json` 等 | 允许，须保留声明 |
 | Unicode Unihan | https://www.unicode.org/versions/Unicode17.0.0/ | `kDefinition`、`kMandarin` | 17.0.0 + 固定 SHA-256 | Unicode Terms of Use | 审校脚本，见下文 | 非运行时审校文件 | 依 Unicode 条款；未复制完整数据库 |
 | ChineseNames | https://github.com/psychbruce/ChineseNames | `givenname.csv` 覆盖结论 | `dd948e7…` + 固定 SHA-256 | GPL-3 + CC BY-NC-SA | 不适用 | 非运行时研究文档 | 仅非商业研究 |
@@ -385,6 +387,17 @@ SOFTWARE.
 | 商业使用 | 允许，但再分发该转换数据必须保留署名、许可链接并遵守相同方式共享条件 |
 
 导入脚本保留 33 篇原文与繁体用字，只移除 Kanripo 的页码、数字化来源和 Org 标记，不自动简繁转换，不把该文本描述为唯一校勘版本。`public/data/classics/core/zhuangzi.json` 是 Name 对上述来源做过格式归一和元数据清理的转换版，本转换数据按 CC BY-SA 4.0 提供，再分发时须保留 Kanseki Repository/Kanripo 署名、本变更说明、许可链接并以相同方式共享。许可说明见 https://www.kanripo.org/catalog 和 https://creativecommons.org/licenses/by-sa/4.0/ 。
+
+## iztro 与 ziwei-doushu 紫微斗数及真太阳时模块
+
+| 项目 | 登记值 |
+|---|---|
+| 排盘依赖 | `iztro@2.7.1`（https://github.com/SylarLong/iztro ），MIT License |
+| 参考源码与古籍封装 | `Renhuai123/ziwei-doushu`（https://github.com/Renhuai123/ziwei-doushu ），固定 commit `048daec203f9073a12246fadf579318942d650bf` |
+| License | 代码部分 MIT License（Copyright (c) 2026 紫微研究）；《紫微斗数全书》《紫微斗数全集》《骨髓赋》原文属公有领域 |
+| 使用范围 | 仅移植 MIT 许可的 NOAA 均时差真太阳时计算、中国大陆夏令时判定表、中国城市经纬度表、四化表、传统三方四正格局判定思路及三部公有领域古籍节选 |
+| 排除边界 | 上游仓库中的 `docs/tianji-ziwei/*` 与 `lib/nihai/*`（含 CC BY-NC-SA 4.0 非商业许可及原权利人课堂引文）以及服务端/大型数据集**均未导入**本项目的源码、静态资源或发布包 |
+| 功能边界 | 紫微十二宫与格局仅作传统文化结构参考，不输出命运/吉凶/性格预测，不参与八字旺衰和姓名推荐综合分计算 |
 
 ## Phase 6 衍生元数据与许可证门禁
 

@@ -7,6 +7,7 @@ import { DaoistRouteTransition } from './components/DaoistRouteTransition';
 const navigation = [
   { to: '/', label: '起名首页', end: true },
   { to: '/analysis', label: '八字分析' },
+  { to: '/ziwei', label: '紫微斗数' },
   { to: '/names', label: '姓名推荐' },
   { to: '/records', label: '本地记录' },
 ];

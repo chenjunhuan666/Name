@@ -96,6 +96,7 @@
     "data:check:phase6": "node scripts/build-phase6-data.mjs --check"
   },
   "dependencies": {
+    "iztro": "2.7.1",
     "lunar-typescript": "1.8.6",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

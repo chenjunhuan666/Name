@@ -7,6 +7,8 @@ Copyright (c) 2026 cicbyte
 Copyright (c) 2026 Shunshi.AI (https://shunshi.ai)
 Copyright (c) 2016 JackeyGao
 Copyright (c) 2020 lemon234071
+Copyright (c) 2023 All Contributors (iztro)
+Copyright (c) 2026 紫微研究 (Renhuai123/ziwei-doushu)
 
 The upstream repositories below declare MIT in README.md but supply no
 copyright notice or standalone LICENSE file at the pinned commit:

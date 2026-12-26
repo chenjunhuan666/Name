@@ -15,11 +15,25 @@ export interface BirthInfo {
   hour: number;
   minute: number;
   location?: string;
+  useTrueSolarTime?: boolean;
+  longitude?: number;
 }
 
 export interface SolarTerm {
   name: string;
   occurredAt: string;
+}
+
+export interface TrueSolarTimeSummary {
+  enabled: boolean;
+  longitude: number;
+  locationLabel?: string;
+  longitudeCorrectionMinutes: number;
+  equationOfTimeMinutes: number;
+  totalCorrectionMinutes: number;
+  clockTimeText: string;
+  trueSolarDateText: string;
+  dayOffset: number;
 }
 
 export interface CalendarResult {
@@ -32,6 +46,8 @@ export interface CalendarResult {
   hourLabel: string;
   bazi: Bazi;
   calculationNotes: string[];
+  trueSolarTime?: TrueSolarTimeSummary;
+  dstWarning?: string;
 }
 
 export interface LunarMonthOption {
