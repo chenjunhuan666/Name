@@ -14,6 +14,12 @@ describe('真太阳时、中国夏令时与城市经纬度', () => {
     expect(resolveChinaCityLocation('深圳市')?.longitude).toBeCloseTo(114.1, 1);
     expect(resolveChinaCityLocation('北京海淀')?.longitude).toBeCloseTo(116.3, 1);
     expect(resolveChinaCityLocation('乌鲁木齐')?.longitude).toBeCloseTo(87.6, 1);
+    expect(resolveChinaCityLocation('抚远')?.longitude).toBeCloseTo(134.3, 1);
+    expect(resolveChinaCityLocation('三沙')?.longitude).toBeCloseTo(112.3, 1);
+    expect(resolveChinaCityLocation('塔什库尔干')?.longitude).toBeCloseTo(75.2, 1);
+    // 防止“X州”被截断为单字错误劫持未收录区县（如顺德->德州、台山->台州）
+    expect(resolveChinaCityLocation('顺德')).toBeUndefined();
+    expect(resolveChinaCityLocation('台山')).toBeUndefined();
     expect(resolveChinaCityLocation('不存在的城市名')).toBeUndefined();
   });
 
@@ -83,6 +89,23 @@ describe('真太阳时、中国夏令时与城市经纬度', () => {
       useTrueSolarTime: true,
     });
     expect(earlier.hourBranch).toBe('亥');
+  });
+
+  it('开启真太阳时后，年柱月柱与节气仍按全球绝对时刻判定，仅日柱时柱随地方真太阳时校准', () => {
+    // 2026 年立春为北京时间 2026-02-04 04:02:08（农历 2025 年腊月十七）
+    // 乌鲁木齐（87.6°E）北京时间 04:30 已过立春 28 分钟，但地方真太阳时约 02:07（丑时）
+    const urumqiAfterLichun = calculateCalendarResult({
+      calendar: 'lunar',
+      lunarDate: { year: 2025, month: 12, day: 17, isLeapMonth: false },
+      hour: 4,
+      minute: 30,
+      location: '乌鲁木齐',
+      useTrueSolarTime: true,
+    });
+    expect(urumqiAfterLichun.solarTerm?.name).toBe('立春');
+    expect(urumqiAfterLichun.bazi.year).toEqual({ stem: '丙', branch: '午' });
+    expect(urumqiAfterLichun.bazi.month).toEqual({ stem: '庚', branch: '寅' });
+    expect(urumqiAfterLichun.hourBranch).toBe('丑');
   });
 
   it('命中 1986–1991 夏令时日期时在结果中输出核对提示，同年份冬季日期不误报', () => {

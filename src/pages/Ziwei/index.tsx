@@ -70,9 +70,15 @@ export function ZiweiPage() {
   const { state, dispatch, loadingRecords } = useNaming();
   const { birthInfo, calendarResult, gender, surname } = state;
 
-  const [schoolOptions, setSchoolOptions] = useState<ZiweiSchoolOptions>({
+  const [schoolOptions, setSchoolOptions] = useState<ZiweiSchoolOptions>(() => ({
     ...DEFAULT_ZIWEI_OPTIONS,
-  });
+    ...(birthInfo?.lateRatDayBoundary
+      ? {
+          dayDivide:
+            birthInfo.lateRatDayBoundary === '23h' ? 'forward' : 'current',
+        }
+      : {}),
+  }));
   const [scope, setScope] = useState<ZiweiScope>('natal');
   const [exportMessage, setExportMessage] = useState('');
 

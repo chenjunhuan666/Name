@@ -17,7 +17,6 @@ import {
   formatLunarDate,
 } from '../../core/calendar/calendarEngine';
 import { formatSignedMinutes } from '../../core/calendar/trueSolarTime';
-import { createNamingHistoryRecord } from '../../core/storage/namingPersistence';
 import type { ZiweiChart } from '../../core/ziwei/types';
 import { useNaming } from '../../store/useNaming';
 import type {
@@ -175,7 +174,9 @@ export function AnalysisPage() {
     navigate('/names');
   };
   const switchLateRatBoundary = (nextBoundary: LateRatDayBoundary) => {
-    if (!birthInfo) return;
+    if (!birthInfo || (birthInfo.lateRatDayBoundary ?? 'midnight') === nextBoundary) {
+      return;
+    }
     const nextBirthInfo: BirthInfo = {
       ...birthInfo,
       lateRatDayBoundary: nextBoundary,
@@ -186,20 +187,6 @@ export function AnalysisPage() {
     dispatch({ type: 'SET_CALENDAR_RESULT', payload: nextCalendar });
     dispatch({ type: 'SET_BAZI', payload: nextCalendar.bazi });
     dispatch({ type: 'SET_ANALYSIS', payload: nextAnalysis });
-    if (state.surname.trim()) {
-      dispatch({
-        type: 'ADD_NAMING_HISTORY',
-        payload: createNamingHistoryRecord({
-          inputMode: 'birth',
-          surname: state.surname.trim(),
-          gender: state.gender,
-          birthInfo: nextBirthInfo,
-          calendarResult: nextCalendar,
-          bazi: nextCalendar.bazi,
-          analysis: nextAnalysis,
-        }),
-      });
-    }
   };
   const strengthBreakdown = analysis?.strengthBreakdown;
   const namingTendencies = analysis?.namingTendencies ?? [];

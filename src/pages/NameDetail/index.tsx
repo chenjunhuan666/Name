@@ -149,7 +149,9 @@ export function NameDetailPage() {
                     ? {
                         bazi: state.bazi,
                         analysis: state.analysis,
-                        birthLabel: state.calendarResult?.solarDateText,
+                        birthLabel: state.calendarResult
+                          ? `${state.calendarResult.trueSolarTime?.enabled ? '真太阳时' : '公历'} ${state.calendarResult.solarDateText}`
+                          : undefined,
                       }
                     : undefined,
                 )

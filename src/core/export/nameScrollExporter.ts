@@ -298,7 +298,7 @@ export async function exportDaoistNameScroll(
     ctx.fillRect(innerPad, baziTop, 6, baziH);
 
     const textMaxW = baziW - 56;
-    const pillarsLine = `四柱八字：${formatPillar(bazi.year)}年 · ${formatPillar(bazi.month)}月 · ${formatPillar(bazi.day)}日 · ${formatPillar(bazi.hour)}时${birthLabel ? `  （公历 ${birthLabel}）` : ''}`;
+    const pillarsLine = `四柱八字：${formatPillar(bazi.year)}年 · ${formatPillar(bazi.month)}月 · ${formatPillar(bazi.day)}日 · ${formatPillar(bazi.hour)}时${birthLabel ? `  （${birthLabel}）` : ''}`;
     ctx.textAlign = 'left';
     ctx.fillStyle = palette.gold;
     ctx.font = '600 21px "STSong", "Songti SC", serif';

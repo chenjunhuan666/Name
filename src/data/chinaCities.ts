@@ -711,10 +711,25 @@ export interface ResolvedLocation {
 }
 
 function normalizePlaceName(value: string): string {
-  return value
+  let cleaned = value
     .trim()
-    .replace(/[省市自治区特别行政区盟地区州县区\s·•,，]/gu, '')
+    .replace(/[（(][^）)]*[）)]/gu, '')
+    .replace(/[\s·•,，]/gu, '')
     .toLowerCase();
+
+  // 仅在去除后缀后仍保留至少 2 个汉字时才剥离行政后缀，
+  // 避免把“抚州/德州/台州/忠县”截断为单字从而错误劫持“抚远/顺德/台山”。
+  for (const suffix of ['特别行政区', '自治区', '地区', '省', '市']) {
+    if (cleaned.endsWith(suffix) && cleaned.length - suffix.length >= 2) {
+      cleaned = cleaned.slice(0, -suffix.length);
+    }
+  }
+  for (const suffix of ['盟', '州', '县', '区']) {
+    if (cleaned.endsWith(suffix) && cleaned.length - suffix.length >= 2) {
+      cleaned = cleaned.slice(0, -suffix.length);
+    }
+  }
+  return cleaned;
 }
 
 const flatCities: ResolvedLocation[] = PROVINCES.flatMap((province) =>
@@ -765,7 +780,7 @@ export function resolveChinaCityLocation(input?: string): ResolvedLocation | und
   for (const entry of flatCities) {
     const cityNorm = normalizePlaceName(entry.city);
     const provNorm = normalizePlaceName(entry.province);
-    if (!cityNorm) continue;
+    if (cityNorm.length < 2) continue;
     let score = 0;
     if (normalized.includes(cityNorm)) {
       score += cityNorm.length * 10;

@@ -319,13 +319,16 @@ export function calculateCalendarResult(
   }
 
   const lateRatDayBoundary = birthInfo.lateRatDayBoundary ?? 'midnight';
-  const eightChar = effectiveLunar.getEightChar();
-  eightChar.setSect(lateRatDayBoundary === '23h' ? 1 : 2);
+  // 年柱、月柱与节气交接属全球同一天文绝对时刻，须按中国标准时间（UTC+8）判定；
+  // 日柱换日与时辰（时柱）取决于当地太阳位置，启用真太阳时后按地方真太阳时判定。
+  const clockEightChar = lunar.getEightChar();
+  const localEightChar = effectiveLunar.getEightChar();
+  localEightChar.setSect(lateRatDayBoundary === '23h' ? 1 : 2);
   const bazi: Bazi = {
-    year: parseRequiredPillar(eightChar.getYear(), '年柱'),
-    month: parseRequiredPillar(eightChar.getMonth(), '月柱'),
-    day: parseRequiredPillar(eightChar.getDay(), '日柱'),
-    hour: parseRequiredPillar(eightChar.getTime(), '时柱'),
+    year: parseRequiredPillar(clockEightChar.getYear(), '年柱'),
+    month: parseRequiredPillar(clockEightChar.getMonth(), '月柱'),
+    day: parseRequiredPillar(localEightChar.getDay(), '日柱'),
+    hour: parseRequiredPillar(localEightChar.getTime(), '时柱'),
   };
   const isLateRatHour = effectiveSolar.getHour() === 23;
   let lateRatNotice: string | undefined;
@@ -335,11 +338,11 @@ export function calculateCalendarResult(
     const altDay = altEightChar.getDay();
     lateRatNotice =
       lateRatDayBoundary === '23h'
-        ? `排盘时刻处于晚子时（23:00–23:59），当前采用「23:00 子初换日」口径，日柱已切入次日 ${eightChar.getDay()}（时柱 ${eightChar.getTime()}）；若采用「00:00 午夜换日（早晚子时）」口径，日柱则为当日 ${altDay}。`
-        : `排盘时刻处于晚子时（23:00–23:59），当前采用「00:00 午夜换日（早晚子时）」口径，日柱保留当日 ${eightChar.getDay()}、时干按次日子时起为 ${eightChar.getTime()}；若采用大陆常见「23:00 子初换日」口径，日柱则为次日 ${altDay}。`;
+        ? `排盘时刻处于晚子时（23:00–23:59），当前采用「23:00 子初换日」口径，日柱已切入次日 ${localEightChar.getDay()}（时柱 ${localEightChar.getTime()}）；若采用「00:00 午夜换日（早晚子时）」口径，日柱则为当日 ${altDay}。`
+        : `排盘时刻处于晚子时（23:00–23:59），当前采用「00:00 午夜换日（早晚子时）」口径，日柱保留当日 ${localEightChar.getDay()}、时干按次日子时起为 ${localEightChar.getTime()}；若采用大陆常见「23:00 子初换日」口径，日柱则为次日 ${altDay}。`;
   }
-  const previousJie = effectiveLunar.getPrevJie();
-  const nextJie = effectiveLunar.getNextJie();
+  const previousJie = lunar.getPrevJie();
+  const nextJie = lunar.getNextJie();
   const solarDateText = effectiveSolar.toYmdHms().slice(0, 16);
 
   const dstSpan = isChinaDST(
@@ -387,7 +390,7 @@ export function calculateCalendarResult(
     calculationNotes: trueSolarTime
       ? [
           `已按东经 ${trueSolarTime.longitude.toFixed(2)}° 启用真太阳时校准：经度修正 ${formatSignedMinutes(trueSolarTime.longitudeCorrectionMinutes)} 分，均时差 ${formatSignedMinutes(trueSolarTime.equationOfTimeMinutes)} 分，合计 ${formatSignedMinutes(trueSolarTime.totalCorrectionMinutes)} 分。`,
-          `排盘时刻由中国标准时间 ${trueSolarTime.clockTimeText} 校准为地方真太阳时 ${trueSolarTime.trueSolarDateText}，再按精确节气交接计算年柱与月柱。`,
+          `年柱、月柱与节气交接按天文绝对时刻（中国标准时间 ${trueSolarTime.clockTimeText}）判定；日柱与时柱按地方真太阳时 ${trueSolarTime.trueSolarDateText} 校准排定。`,
           `${dayBoundaryNote}；如处于节气交接、晚子时或夏令时争议区间，可在结果确认页核对并切换到手动四柱修正。`,
         ]
       : [
