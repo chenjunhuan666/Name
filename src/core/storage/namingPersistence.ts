@@ -36,6 +36,7 @@ export interface NamingPersistenceData {
   favorites: FavoriteNameRecord[];
   namingHistory: NamingHistoryRecord[];
   recentViews: RecentNameViewRecord[];
+  quarantinedCount?: number;
 }
 
 interface CreateNamingHistoryInput {
@@ -83,6 +84,7 @@ export interface NamingMigrationResult {
 }
 
 interface NamingStorageEnvelope extends NamingPersistenceData {
+  quarantine?: { category: RecordCategory; index: number; value: unknown }[];
   storageSchemaVersion: number;
   dataVersion: string;
   ruleVersion: string;
@@ -234,6 +236,9 @@ function isNamingCharacter(value: unknown): value is NamingCharacter {
     elementIsValid &&
     isFiniteNumber(value.elementConfidence) &&
     isStringArray(value.elementBasis) &&
+    (value.radical === undefined || typeof value.radical === 'string') &&
+    (value.strokes === undefined || isFiniteNumber(value.strokes)) &&
+    (value.traditionalStrokes === undefined || isFiniteNumber(value.traditionalStrokes)) &&
     typeof value.meaning === 'string' &&
     (value.gender === 'male' ||
       value.gender === 'female' ||
@@ -246,6 +251,7 @@ function isNamingCharacter(value: unknown): value is NamingCharacter {
 function hasNumericScoreDimensions(value: unknown): boolean {
   return (
     isObject(value) &&
+    (value.modern === undefined || isFiniteNumber(value.modern)) &&
     scoreDimensions.every((dimension) => isFiniteNumber(value[dimension]))
   );
 }
@@ -253,10 +259,20 @@ function hasNumericScoreDimensions(value: unknown): boolean {
 function hasStringScoreDimensions(value: unknown): boolean {
   return (
     isObject(value) &&
+    (value.modern === undefined || typeof value.modern === 'string') &&
     scoreDimensions.every(
       (dimension) => typeof value[dimension] === 'string',
     )
   );
+}
+
+// Older snapshots can omit the reference or its optional metadata. The
+// detail page renders the saved display and text directly, even offline.
+function hasValidClassicText(value: unknown): boolean {
+  return isObject(value) &&
+    typeof value.display === 'string' && typeof value.text === 'string' &&
+    (value.author === undefined || typeof value.author === 'string') &&
+    (value.level === undefined || value.level === 'A' || value.level === 'B' || value.level === 'C');
 }
 
 function isGeneratedNameRecord(value: unknown): value is GeneratedName {
@@ -291,6 +307,7 @@ function isGeneratedNameRecord(value: unknown): value is GeneratedName {
     isFiniteNumber(value.homophoneAssessment.score) &&
     typeof value.homophoneAssessment.normalizedFullName === 'string' &&
     isStringArray(value.homophoneAssessment.matches) &&
+    (value.classic === undefined || hasValidClassicText(value.classic)) &&
     typeof value.recommendation === 'string'
   );
 }
@@ -541,7 +558,7 @@ function parseLegacyEnvelope(raw: string):
   };
 }
 
-function parseCurrentEnvelope(raw: string): NamingStorageEnvelope | undefined {
+function parseCurrentEnvelope(raw: string, mode: 'strict' | 'recover' = 'strict'): NamingStorageEnvelope | undefined {
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
@@ -555,6 +572,7 @@ function parseCurrentEnvelope(raw: string): NamingStorageEnvelope | undefined {
     !isNonEmptyString(parsed.dataVersion) ||
     !isNonEmptyString(parsed.ruleVersion) ||
     !isNonEmptyString(parsed.namingModelVersion) ||
+    (parsed.quarantine !== undefined && !Array.isArray(parsed.quarantine)) ||
     !Array.isArray(parsed.favorites) ||
     !Array.isArray(parsed.namingHistory) ||
     !Array.isArray(parsed.recentViews)
@@ -562,32 +580,39 @@ function parseCurrentEnvelope(raw: string): NamingStorageEnvelope | undefined {
     return undefined;
   }
 
-  const favorites = parsed.favorites.map((value) => reviveFavoriteRecord(value));
-  const namingHistory = parsed.namingHistory.map((value) =>
-    reviveHistoryRecord(value),
-  );
-  const recentViews = parsed.recentViews.map((value) =>
-    reviveRecentViewRecord(value),
-  );
-  if (
-    favorites.some((value) => !value) ||
-    namingHistory.some((value) => !value) ||
-    recentViews.some((value) => !value)
-  ) {
-    return undefined;
+  // Only recover existing records. Newly written data must pass strict validation.
+  const envelope = parsed as unknown as NamingStorageEnvelope;
+  const quarantine = envelope.quarantine ?? [];
+  const previousCount = quarantine.length;
+  function readCollection<T>(category: RecordCategory, revive: (value: unknown) => T | undefined) {
+    const valid: T[] = [];
+    envelope[category].forEach((value, index) => {
+      let record: T | undefined;
+      try {
+        record = revive(value);
+      } catch {
+        // A malformed calendar or snapshot must not block the other records.
+      }
+      if (record) valid.push(record);
+      else quarantine.push({ category, index, value });
+    });
+    return valid;
   }
+  const favorites = readCollection('favorites', reviveFavoriteRecord);
+  const namingHistory = readCollection('namingHistory', reviveHistoryRecord);
+  const recentViews = readCollection('recentViews', reviveRecentViewRecord);
+  if (mode === 'strict' && quarantine.length !== previousCount) return undefined;
 
   return {
-    ...(parsed as unknown as NamingStorageEnvelope),
-    favorites: favorites as FavoriteNameRecord[],
-    namingHistory: namingHistory as NamingHistoryRecord[],
-    recentViews: recentViews as RecentNameViewRecord[],
+    ...envelope, favorites, namingHistory, recentViews,
+    ...(quarantine.length ? { quarantine } : {}),
   };
 }
 
 function createEnvelope(
   data: NamingPersistenceData,
   migration?: NamingStorageEnvelope['migration'],
+  quarantine?: NamingStorageEnvelope['quarantine'],
 ): NamingStorageEnvelope {
   return {
     storageSchemaVersion: STORAGE_SCHEMA_VERSION,
@@ -595,7 +620,10 @@ function createEnvelope(
     ruleVersion: RULE_VERSION,
     namingModelVersion: NAMING_MODEL_VERSION,
     ...(migration ? { migration } : {}),
-    ...data,
+    ...(quarantine?.length ? { quarantine } : {}),
+    favorites: data.favorites,
+    namingHistory: data.namingHistory,
+    recentViews: data.recentViews,
   };
 }
 
@@ -631,12 +659,7 @@ function commitMigratedEnvelope(
     };
   }
 
-  const envelope = createEnvelope(parsedLegacy.data, {
-    sourceKey: LEGACY_NAMING_STORAGE_KEY,
-    migratedAt,
-    counts: parsedLegacy.counts,
-    diagnostics: parsedLegacy.diagnostics,
-  });
+  const envelope = createMigratedEnvelope(parsedLegacy, migratedAt);
 
   try {
     storage.setItem(NAMING_STORAGE_KEY, JSON.stringify(envelope));
@@ -853,7 +876,10 @@ export function restoreNamingDataFromV1(
   }
 }
 
-export function loadNamingData(storage?: StorageLike): NamingPersistenceData {
+export function loadNamingData(
+  storage?: StorageLike,
+  { migrate = true } = {},
+): NamingPersistenceData {
   const targetStorage = resolveStorage(storage);
   if (!targetStorage) {
     return { ...EMPTY_NAMING_DATA };
@@ -862,14 +888,21 @@ export function loadNamingData(storage?: StorageLike): NamingPersistenceData {
   try {
     const currentRaw = targetStorage.getItem(NAMING_STORAGE_KEY);
     if (currentRaw) {
-      const current = parseCurrentEnvelope(currentRaw);
+      const current = parseCurrentEnvelope(currentRaw, 'recover');
       return current
         ? {
             favorites: current.favorites,
             namingHistory: current.namingHistory,
             recentViews: current.recentViews,
+            ...(current.quarantine ? { quarantinedCount: current.quarantine.length } : {}),
           }
         : { ...EMPTY_NAMING_DATA };
+    }
+
+    if (!migrate) {
+      const legacyRaw = targetStorage.getItem(LEGACY_NAMING_STORAGE_KEY);
+      const legacy = legacyRaw ? parseLegacyEnvelope(legacyRaw) : undefined;
+      return legacy && !('error' in legacy) ? legacy.data : { ...EMPTY_NAMING_DATA };
     }
 
     const migration = migrateV2ToV3(targetStorage);
@@ -892,7 +925,7 @@ export function saveNamingData(
 
   try {
     let currentRaw = targetStorage.getItem(NAMING_STORAGE_KEY);
-    let current = currentRaw ? parseCurrentEnvelope(currentRaw) : undefined;
+    let current = currentRaw ? parseCurrentEnvelope(currentRaw, 'recover') : undefined;
     if (currentRaw && !current) {
       return false;
     }
@@ -906,7 +939,7 @@ export function saveNamingData(
       current = currentRaw ? parseCurrentEnvelope(currentRaw) : undefined;
     }
 
-    const envelope = createEnvelope(data, current?.migration);
+    const envelope = createEnvelope(data, current?.migration, current?.quarantine);
     const serialized = JSON.stringify(envelope);
     targetStorage.setItem(NAMING_STORAGE_KEY, serialized);
 
@@ -924,4 +957,108 @@ export function saveNamingData(
   } catch {
     return false;
   }
+}
+
+function createMigratedEnvelope(
+  legacy: Extract<ReturnType<typeof parseLegacyEnvelope>, { data: NamingPersistenceData }>,
+  migratedAt: string,
+): NamingStorageEnvelope {
+  return createEnvelope(legacy.data, {
+    sourceKey: LEGACY_NAMING_STORAGE_KEY,
+    migratedAt,
+    counts: legacy.counts,
+    diagnostics: legacy.diagnostics,
+  });
+}
+
+function readImportEnvelope(storage?: StorageLike): NamingStorageEnvelope | undefined {
+  const currentRaw = storage?.getItem(NAMING_STORAGE_KEY);
+  if (currentRaw != null) {
+    const current = parseCurrentEnvelope(currentRaw, 'recover');
+    if (!current) throw new Error('无法导入本地 V2 记录');
+    return current;
+  }
+
+  const legacyRaw = storage?.getItem(LEGACY_NAMING_STORAGE_KEY);
+  if (legacyRaw == null) return undefined;
+  const legacy = parseLegacyEnvelope(legacyRaw);
+  if ('error' in legacy) throw new Error(legacy.error.message);
+  return createMigratedEnvelope(legacy, new Date().toISOString());
+}
+
+type UpdateNamingData = (data: NamingPersistenceData) => NamingPersistenceData;
+const namingRecordsDatabase = 'traditional-chinese-naming';
+const namingRecordsStore = 'records';
+
+function transactNamingData(
+  update: UpdateNamingData | undefined,
+  storage?: StorageLike,
+): Promise<NamingPersistenceData | undefined> {
+  return new Promise<NamingPersistenceData | undefined>((resolve) => {
+    const open = indexedDB.open(namingRecordsDatabase, 1);
+    // An open request cannot be cancelled. Never start a late write after reporting failure.
+    let expired = false;
+    const timeout = setTimeout(() => {
+      expired = true;
+      resolve(undefined);
+    }, 5000);
+    open.onupgradeneeded = () => { open.result.createObjectStore(namingRecordsStore); };
+    open.onerror = () => {
+      clearTimeout(timeout);
+      resolve(undefined);
+    };
+    open.onsuccess = () => {
+      clearTimeout(timeout);
+      const db = open.result;
+      try {
+        if (expired) return;
+        // Keep the read, import and write within one transaction across tabs.
+        const transaction = db.transaction(namingRecordsStore, 'readwrite');
+        const records = transaction.objectStore(namingRecordsStore);
+        const request = records.get(NAMING_STORAGE_KEY);
+        let result: NamingPersistenceData | undefined;
+        transaction.oncomplete = () => resolve(result);
+        transaction.onabort = () => resolve(undefined);
+        request.onsuccess = () => {
+          try {
+            const raw: unknown = request.result;
+            const current = typeof raw === 'string' ? parseCurrentEnvelope(raw, 'recover') : undefined;
+            if (raw !== undefined && !current) {
+              transaction.abort();
+              return;
+            }
+            const source = current ?? readImportEnvelope(resolveStorage(storage));
+            const before = source
+              ? { favorites: source.favorites, namingHistory: source.namingHistory, recentViews: source.recentViews }
+              : { ...EMPTY_NAMING_DATA };
+            result = update ? update(before) : before;
+            if ((!current && source) || result !== before) {
+              const serialized = JSON.stringify(createEnvelope(result, source?.migration, source?.quarantine));
+              if (!parseCurrentEnvelope(serialized)) {
+                transaction.abort();
+                return;
+              }
+              records.put(serialized, NAMING_STORAGE_KEY);
+            }
+            // Only expose a count to the UI. The original entries stay in the same atomic envelope.
+            if (source?.quarantine?.length) result = { ...result, quarantinedCount: source.quarantine.length };
+          } catch {
+            transaction.abort();
+          }
+        };
+      } catch {
+        resolve(undefined);
+      } finally {
+        db.close();
+      }
+    };
+  }).catch(() => undefined);
+}
+
+export function loadStoredNamingData(storage?: StorageLike) {
+  return transactNamingData(undefined, storage);
+}
+
+export function updateNamingData(update: UpdateNamingData, storage?: StorageLike) {
+  return transactNamingData(update, storage);
 }

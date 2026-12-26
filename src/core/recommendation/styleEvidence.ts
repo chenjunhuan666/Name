@@ -105,12 +105,12 @@ export function styleContrast(library: NamingCharacter[], style: NamingStyle, ge
   const specificity = new Map(library.map((c) => [
     c.char, 1 / Math.sqrt(Math.max(1, profiles.filter((p) => p.anchors.has(c.char)).length)),
   ]));
-  return (a: string, b: string, observed: boolean) => {
+  return (a: string, b: string, observed: boolean, whole = false) => {
     const strengths = profiles.map((p, i) => {
       const direct = (p.anchors.has(a) ? specificity.get(a)! : 0) + (p.anchors.has(b) ? specificity.get(b)! : 0);
       // For an admitted whole-name match, treat indirect evidence as
       // one shared tag. Compare against styles with direct support.
-      const inferred = !direct && i === target && style === '温润';
+      const inferred = !direct && i === target && (style === '温润' || whole);
       if (!direct && !inferred) return 0;
       const { start, end, meaning } = p.signal(a, b, observed);
       return (inferred ? Math.SQRT1_2 : direct) + 0.55 * (start + end) + 0.65 * meaning;

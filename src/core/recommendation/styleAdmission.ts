@@ -1,6 +1,45 @@
 import { contemporarySupport } from './eraContext';
 import { pairContext } from './pairCatalog';
 import type { StyleGender, styleProfile } from './styleEvidence';
+import type { wholeMaleStyle } from './maleCohort';
+import type { literaryStyle } from './literaryStyle';
+import type { warmPeers } from './warmPeers';
+import { recentSupport } from './familyFit';
+import { hasSparsePair } from './stylePairs';
+
+interface StyleMatch {
+  basis: 'tag' | 'peers' | 'recent' | 'cohort' | 'shared' | 'joint' | 'network';
+  support?: number;
+  breadth?: number;
+}
+
+// A match describes evidence for this ordered spelling. It deliberately
+// excludes surname, ranking costs and user state. The first successful
+// route owns both the explanation and the naturalness floor.
+export function matchStyle(direct: (a: string, b: string) => boolean, extra: (a: string, b: string) => boolean,
+  anchors: Set<string>, gender?: StyleGender, peers?: ReturnType<typeof warmPeers>, whole?: ReturnType<typeof wholeMaleStyle>,
+  literary?: ReturnType<typeof literaryStyle>) {
+  const accepted = new Map<string, StyleMatch>();
+  function resolve(a: string, b: string): StyleMatch | undefined {
+    if (direct(a, b)) return { basis: 'tag' };
+    const connected = literary?.(a, b, extra(a, b));
+    if (connected) return connected;
+    const peer = peers?.(a, b, extra(a, b), hasSparsePair(a, b));
+    if (peer !== undefined) return { basis: 'peers', support: peer };
+    const recent = gender && recentSupport(a, b, gender, anchors);
+    if (recent !== undefined) return { basis: 'recent', support: recent };
+    return whole?.(a, b, extra(a, b));
+  }
+  function match(a: string, b: string) {
+    const key = a + b;
+    const known = accepted.get(key);
+    if (known) return known;
+    const answer = resolve(a, b);
+    if (answer) accepted.set(key, answer);
+    return answer;
+  }
+  return { match, minimum: (a: string, b: string) => match(a, b)?.support !== undefined ? 84 : 80 };
+}
 
 // Direct evidence is about this spelling. Support at each position must
 // come from other partners, with the current spelling removed.
@@ -37,18 +76,20 @@ export function styleAdmission(
     return related.has(first ? b : a) || profile.lift(a, b, first ? 1 : 0, direct === gender) > 0;
   }
 
-  function assess(a: string, b: string, gap: number, phrase: number) {
+  function assess(a: string, b: string, gap: number, phrase: number, indirect = 0, inferred = false) {
     const { direct, start, end } = pairContext.genderHistory(a, b);
     const first = pairContext.tendency(a, 'first', gender, b);
     const last = pairContext.tendency(b, 'last', gender, a);
     const recent = contemporarySupport(a, b);
     const breadth = Math.min(1, Math.log2(1 + Math.min(start[slot], end[slot])) / 5);
     const uncertain = Math.max(5 * (1 - breadth), 9 * Math.max(0, -first, -last));
-    const dated = 4 * (1 - recent.either) + 4 * (1 - recent.ending);
+    // A contemporary partner distribution is weaker than direct evidence.
+    // Retain a residual period cost even when both other-partner rates are high.
+    const dated = 4 * (1 - Math.max(recent.either, 0.75 * indirect)) + 4 * (1 - Math.max(recent.ending, indirect / 2));
     const { start: left, end: right, meaning } = profile.signal(a, b, direct === gender);
     const lift = anchors.has(a) ? right : left;
     const separationCost = gap * 0.7;
-    const offStyle = separationCost + (anchors.has(a) && anchors.has(b) ? 0 :
+    const offStyle = separationCost + (inferred ? Math.max(0.5, 1.5 - indirect) : anchors.has(a) && anchors.has(b) ? 0 :
       Math.max(0, 1 - lift - 0.5 * meaning) + Number(!related.has(anchors.has(a) ? b : a)));
     // A conspicuously emphatic pair needs stronger collocation evidence
     // for a restrained style than a marked letter beside a softer one.

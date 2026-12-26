@@ -1,0 +1,438 @@
+{
+  "isolated": {
+    "catalog": {
+      "config": {
+        "dynamicRetrieval": false,
+        "rankingModel": "v2",
+        "pairedRanking": true,
+        "refineOrder": true,
+        "masculineFit": true,
+        "gentleStyle": [
+          "清雅",
+          "书卷",
+          "儒雅"
+        ],
+        "styleContrast": true,
+        "styleSupply": true,
+        "styleTail": "guarded",
+        "dailyOrder": "supported",
+        "styleGeneration": "supported",
+        "fineOrder": true,
+        "warmPeers": true,
+        "familyFit": "catalog"
+      },
+      "split": "623dcbf716518bac6e07df1cd23c547b5c1d67a9cc91b1e6b93383a4bee85ad5",
+      "rows": [
+        {
+          "surname": "郗",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "巢",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "全",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "丰",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "花",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            85
+          ]
+        },
+        {
+          "surname": "邴",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "怀",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "山",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "蓬",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "松",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            85
+          ]
+        },
+        {
+          "surname": "蒙",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "满",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "昌",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "禄",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "习",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "东",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        }
+      ]
+    },
+    "trial": {
+      "config": {
+        "dynamicRetrieval": false,
+        "rankingModel": "v2",
+        "pairedRanking": true,
+        "refineOrder": true,
+        "masculineFit": true,
+        "gentleStyle": [
+          "清雅",
+          "书卷",
+          "儒雅"
+        ],
+        "styleContrast": true,
+        "styleSupply": true,
+        "styleTail": "guarded",
+        "dailyOrder": "supported",
+        "styleGeneration": "supported",
+        "fineOrder": true,
+        "warmPeers": true,
+        "familyFit": "guarded"
+      },
+      "split": "623dcbf716518bac6e07df1cd23c547b5c1d67a9cc91b1e6b93383a4bee85ad5",
+      "rows": [
+        {
+          "surname": "郗",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "巢",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "全",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "丰",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "花",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            85
+          ]
+        },
+        {
+          "surname": "邴",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "怀",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "山",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "蓬",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "松",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            85
+          ]
+        },
+        {
+          "surname": "蒙",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "满",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "昌",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "禄",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "习",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        },
+        {
+          "surname": "东",
+          "gender": "male",
+          "style": "温润",
+          "order": [
+            "思运"
+          ],
+          "candidates": 9,
+          "modern": [
+            84
+          ]
+        }
+      ]
+    }
+  }
+}

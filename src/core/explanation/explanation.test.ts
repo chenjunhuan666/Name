@@ -9,6 +9,7 @@ import type {
 } from '../../types';
 import { analyzeBazi } from '../bazi/strength';
 import { generateNames, generateNamesV2 } from '../naming/nameGenerator';
+import { savedNameExplanations } from './savedNameExplanations';
 import {
   attachNameExplanations,
   createBaziExplanationBundle,
@@ -144,6 +145,20 @@ describe('Phase 5 explanation core', () => {
       .toEqual(names.map(({ givenName, score }) => ({ givenName, score })));
     expect(advanced.every(({ explanations }) => explanations?.ordinary.length))
       .toBe(true);
+  });
+
+  it('Worker 不可用时可直接展示保存的两种解释，不能渲染破损字段', () => {
+    const [name] = generateNames({ surname: '陈', characters, tendencies, pronunciations, limit: 1 });
+    const saved = name.explanations!;
+    expect(savedNameExplanations(saved)).toBe(saved);
+    expect(savedNameExplanations(undefined)).toBeUndefined();
+    expect(savedNameExplanations({ ...saved, ordinary: [] })).toBeUndefined();
+    for (const item of [null, { summary: {} }, { references: '错误' }, { ruleIds: [42] }]) {
+      const professional = [...saved.professional, item && { ...saved.professional[0], ...item }];
+      const broken = { ...saved, professional } as typeof saved;
+      expect(savedNameExplanations(broken)).toBeUndefined();
+      expect(explainNameForDisplay({ ...name, explanations: broken })).toEqual(saved);
+    }
   });
 
   it('旧收藏补充可核对的整名解释，缺少评分时不补算或改写记录', () => {

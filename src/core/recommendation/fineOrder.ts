@@ -41,15 +41,21 @@ export function fineProfile(name: GeneratedName, orderCost: number, daily: NonNu
   const pressure = Math.max(style.uncertain, style.dated, style.pairing);
   const marked = Math.max(style.dated, style.pairing);
   const rare = Math.max(...name.characters.map((c) => c.rarity));
+  const familyCost = 0.75 * ('familyWeight' in style ? style.familyWeight ?? 1 : 1) * style.family;
   const order = (naturalness - 90) / 2 + 1.5 * (direction + genderFit) + association
     - 0.3 * style.offStyle - pressure / 4 - 0.6 * style.cadence - orderCost / 8
-    - daily.familiarity / 2 - Math.max(voice, writing) - rare - Number(neutral);
-  return { naturalness, direction, association, genderFit, neutral, voice, writing, rare, marked, order };
+    - daily.familiarity / 2 - Math.max(voice, writing) - rare - Number(neutral) - familyCost;
+  const adjustment = 'guarded' in style && style.guarded ? { familyCost } : {};
+  return { naturalness, direction, association, genderFit, neutral, voice, writing, rare, marked, order, ...adjustment };
 }
 
 type Profile = ReturnType<typeof fineProfile>;
 
 function allowed(current: Profile, other: Profile) {
+  // A better surname transition alone may only break a near tie.
+  if (current.familyCost !== undefined && other.familyCost !== undefined &&
+      other.order + other.familyCost <= current.order + current.familyCost + 0.3 &&
+      (other.naturalness < current.naturalness || other.marked > current.marked || other.voice > current.voice)) return false;
   return other.naturalness >= Math.max(86, current.naturalness - 3) &&
     (!other.neutral || current.neutral) && other.genderFit >= Math.min(0, current.genderFit) &&
     other.marked <= Math.max(4, current.marked) &&

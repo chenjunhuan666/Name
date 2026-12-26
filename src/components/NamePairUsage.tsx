@@ -1,5 +1,4 @@
-import { minimumPairSamples } from '../core/recommendation/pairCatalog';
-import { usageProfile } from '../core/recommendation/usageProfile';
+import type { usageProfile } from '../core/recommendation/usageProfile';
 
 export function NameLookupLink() {
   return (
@@ -10,8 +9,11 @@ export function NameLookupLink() {
   );
 }
 
-export function NamePairUsage({ given, compact = false }: { given: string; compact?: boolean }) {
-  const { surnames, alternatives, supplemental, firstPartners, lastPartners, pattern, hint, coverage } = usageProfile(given);
+export function NamePairUsage({ given, compact = false, usage, minimumPairSamples }: {
+  given: string; compact?: boolean; usage?: ReturnType<typeof usageProfile>; minimumPairSamples?: number;
+}) {
+  if (!usage) return null;
+  const { surnames, alternatives, supplemental, firstPartners, lastPartners, pattern, hint, coverage } = usage;
   const examples = alternatives.slice(0, compact ? 1 : 3);
   const others = examples.map((item) => compact
     ? `“${item.given}”`

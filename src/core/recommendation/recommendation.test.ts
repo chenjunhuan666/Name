@@ -99,6 +99,13 @@ function scoreAll(pool: PairPool) {
 }
 
 describe('推荐结果的整名解读', () => {
+  it.each(['AB', '陈1', '李 张', '甲乙丙', '  ', '䷀', '林䷿', '𠮷欧阳'])('拒绝绕过表单的无效姓氏 %s', (surname) => {
+    const options = { ...request(), surname };
+    expect(recommendNames(options).names).toEqual([]);
+    expect(recommendNames(options, 'combined').names).toEqual([]);
+    expect(generateNames(options)).toEqual([]);
+  });
+
   function preview(given: string, surname = '陈') {
     const { names } = recommendNames({
       surname, pronunciations, characters: characters.filter((c) => given.includes(c.char)),
@@ -108,6 +115,10 @@ describe('推荐结果的整名解读', () => {
     expect(name?.explanations).toBeDefined();
     return name;
   }
+
+  it.each(['𠮷', '𠮷田', '欧阳'])('按汉字个数校验扩展字和复姓 %s', (surname) => {
+    expect(preview('思远', surname).fullName).toBe(surname + '思远');
+  });
 
   it('两种模式共用五个结论，专业依据来自推荐时的自然度，八项评分保持独立', () => {
     const name = preview('思远');
@@ -1282,14 +1293,16 @@ describe('男宝整名风格', () => {
       expect(result.names.length).toBeGreaterThan(0);
       const allowed = new Set(filterCharacters(characters, { elements: ['水'], gender: 'male' }));
       for (const name of result.names) {
-        expect(name.characters.some((c) => c.styleTags.includes(style))).toBe(true);
+        const trace = result.diagnostics.rows.find((row) => row.givenName === name.givenName);
+        expect(name.characters.some((c) => c.styleTags.includes(style)) ||
+          (style === '儒雅' && trace?.gentle?.inferred)).toBe(true);
         expect(name.characters.every((c) => allowed.has(c) && c.char !== '涵')).toBe(true);
       }
       expect(evaluateRecommendations(request, result, filters).violations).toEqual([]);
     }
   });
 
-  it('温润仅在主动放宽时允许两个字均无标签，普通和诊断路径一致', () => {
+  it('主动放宽温润仍走独立分支，普通和诊断路径一致', () => {
     const request = input({ warmPreview: true });
     const result = inspectRecommendations(request);
     expect(result.matchedStyle).toBe('温润');
@@ -1298,7 +1311,61 @@ describe('男宝整名风格', () => {
     expect(recommendNames(request).names).toEqual(result.names);
     expect(evaluateRecommendations(request, result, filters).violations).toEqual([]);
     expect(recommendNames(input({ warmPreview: true, includeCharacters: '心如' })).matchedStyle).toBeUndefined();
-    expect(recommendNames(input()).names.every((n) => n.styleTags.includes('温润'))).toBe(true);
+    expect(result.diagnostics.config.warmInference).toBe(true);
+    expect(inspectRecommendations(input()).diagnostics.config.warmInference).toBeUndefined();
+  });
+
+  it('默认温润男名允许有实际搭配依据的整名，不能用无标签候选绕过日常使用与性别检查', () => {
+    const request = input();
+    const result = inspectRecommendations(request);
+    const untagged = result.names.filter((n) => n.characters.every((c) => !c.styleTags.includes('温润')));
+    expect(untagged.length).toBeGreaterThan(0);
+    for (const name of untagged) {
+      const [a, b] = name.givenName;
+      const row = result.diagnostics.rows.find((r) => r.givenName === name.givenName)!;
+      expect(row.gentle?.inferred).toBe(true);
+      expect(['shared', 'joint']).toContain('basis' in row.gentle! && row.gentle.basis);
+      expect(row.naturalness.score).toBeGreaterThanOrEqual(84);
+      expect(row.gentle?.additional || pairContext.expression(a, b) === 'masculine').toBe(true);
+      expect(row.gentle?.conflict).toBe(false);
+    }
+    expect(evaluateRecommendations(request, result, filters).violations).toEqual([]);
+    const row = result.diagnostics.rows.find((r) => r.gentle?.inferred)!;
+    if (!('basis' in row.gentle!)) throw new Error('缺少整名搭配依据');
+    const original = row.gentle.basis;
+    row.gentle.basis = 'tag';
+    expect(evaluateRecommendations(request, result, filters).violations.join()).toContain('整名风格校验失败');
+    row.gentle.basis = original;
+    row.gentle!.inferred = false;
+    expect(evaluateRecommendations(request, result, filters).violations.join()).toContain('整名风格校验失败');
+  });
+
+  it('儒雅男名用其他当代搭配验证字序，保留自然度、性别、常见度和用语限制', () => {
+    const request = input({ style: '儒雅' });
+    const candidateSubset = new Set(['文谦', '靖哲', '昭宇', '思远', '书恒', '心如', '清洁', '甘霖', '冠雄']);
+    const settings = { ...inspectRecommendations({ ...request, surname: '' }).diagnostics.config, candidateSubset };
+    const old = createRecommendationEngine({ ...settings, literary: undefined });
+    const engine = createRecommendationEngine(settings);
+    const before = old.inspect(request);
+    const result = engine.inspect(request);
+    expect(result.names.map((n) => n.givenName).sort()).toEqual(['文谦', '靖哲', '昭宇'].sort());
+    expect(result.names.length).toBeGreaterThan(before.names.length);
+    expect(result.diagnostics.rows.some((r) => r.gentle?.inferred)).toBe(true);
+    for (const { gentle, naturalness } of result.diagnostics.rows) {
+      if (!gentle || !('breadth' in gentle) || !gentle.breadth) throw new Error('缺少搭配依据');
+      expect(gentle.basis).toBe('network');
+      expect(gentle.breadth).toBeGreaterThanOrEqual(4);
+      expect(naturalness.score).toBeGreaterThanOrEqual(84);
+    }
+    expect(evaluateRecommendations(request, result, filters).violations).toEqual([]);
+    const trace = result.diagnostics.rows[0].gentle!;
+    if ('breadth' in trace) trace.breadth = 0;
+    expect(evaluateRecommendations(request, result, filters).violations.join()).toContain('整名风格校验失败');
+    expect(old.inspect(request)).toEqual(before);
+    for (const custom of [input({ style: '儒雅', preferDistinct: true }), input({ style: '儒雅', gender: 'female' }),
+      input({ style: '温润' }), input({ style: '儒雅', includeCharacters: '文' })]) {
+      expect(engine.recommend(custom)).toEqual(old.recommend(custom));
+    }
   });
 
   it('男女分开统计同位置搭配，风格用字不能代替整名性别依据', () => {
@@ -1360,10 +1427,65 @@ describe('男宝整名风格', () => {
     }
   });
 
+  it('温润男名用其他同位置搭配补足年代证据，只接纳有男名记录的字序', () => {
+    const request = input();
+    const config = inspectRecommendations({ ...request, surname: '' }).diagnostics.config;
+    const candidateSubset = new Set(['昭南', '泽恩', '希和', '心如', '清洁', '如愿', '忠心', '欢喜', '约翰']);
+    const old = createRecommendationEngine({ ...config, candidateSubset, warmPeers: false, familyFit: undefined });
+    const current = createRecommendationEngine({ ...config, candidateSubset });
+    const prior = old.inspect(request);
+    const result = current.inspect(request);
+    expect(prior.names.map((n) => n.givenName)).toContain('欢喜');
+    expect(result.names.map((n) => n.givenName).sort()).toEqual(['昭南', '希和', '泽恩'].sort());
+    expect(result.diagnostics.rows.every((row) => row.gentle && 'indirect' in row.gentle &&
+      row.gentle.indirect !== undefined && row.naturalness.score >= 84)).toBe(true);
+    expect(evaluateRecommendations(request, result, filters).violations).toEqual([]);
+    expect(current.recommend(request).names).toEqual(result.names);
+    expect(old.inspect(request)).toEqual(prior);
+    const row = result.diagnostics.rows[0].gentle!;
+    if ('indirect' in row) row.indirect = -1;
+    expect(evaluateRecommendations(request, result, filters).violations.join()).toContain('整名风格校验失败');
+  });
+
+  it('同一风格按当前姓氏复算连读，限制匹配影响，保持首屏截断与少见搭配偏好', () => {
+    const request = input();
+    const first = inspectRecommendations(request);
+    const other = inspectRecommendations({ ...request, surname: '王', limit: 5 });
+    const rows = first.diagnostics.rows;
+    expect(rows.length).toBeGreaterThan(5);
+    expect(first.names.slice(0, 5).map((n) => n.givenName)).not.toEqual(other.names.map((n) => n.givenName));
+    expect(rows.every(({ gentle }) => gentle && gentle.family >= 0 && gentle.family <= 2.5)).toBe(true);
+    expect(inspectRecommendations({ ...request, limit: 5 }).names).toEqual(first.names.slice(0, 5));
+    expect(evaluateRecommendations(request, first, filters).violations).toEqual([]);
+    const trace = rows[0].gentle!;
+    if (!('transition' in trace) || trace.transition === undefined) throw new Error('缺少连读依据');
+    trace.transition++;
+    expect(evaluateRecommendations(request, first, filters).violations.join()).toContain('整名风格校验失败');
+    const custom = input({ preferDistinct: true });
+    const old = createRecommendationEngine({ ...first.diagnostics.config, familyFit: undefined });
+    expect(old.recommend(custom).names).toEqual(inspectRecommendations(custom).names);
+  });
+
+  it('自动回退不带回日常词语，主动自由组合仍按原有规则判断', () => {
+    const base = input();
+    for (const given of ['忠心', '欢喜', '如愿']) {
+      const eligible = characters.filter((c) => given.includes(c.char));
+      const request = { ...base, characters: eligible, styleSource: { ...base.styleSource!, eligible } };
+      const result = inspectRecommendations(request);
+      expect(result.source).toBe('combined');
+      expect(result.names).toEqual([]);
+      expect(recommendNames(request, 'combined').names.map((n) => n.givenName)).toContain(given);
+    }
+  });
+
   it('温润男宝首屏只比较同组候选，保留每个名字的分数及读音间隔', () => {
     const request = input();
-    const result = inspectRecommendations(request);
-    const old = createRecommendationEngine({ ...result.diagnostics.config, fineOrder: false }).inspect(request);
+    // Keep an actual inversion in the fixture independent of future retrieval changes.
+    const candidateSubset = new Set(['家润', '思锐', '明善', '仲晖', '安源', '锦添', '尚霖', '冠南', '志纯', '孝慈', '泽恩', '希和']);
+    const settings = { ...inspectRecommendations({ ...request, surname: '' }).diagnostics.config, candidateSubset };
+    const engine = createRecommendationEngine(settings);
+    const result = engine.inspect(request);
+    const old = createRecommendationEngine({ ...settings, fineOrder: false }).inspect(request);
     expect(result.names.length).toBe(old.names.length);
     expect(result.names.slice(0, 10)).not.toEqual(old.names.slice(0, 10));
     for (let i = 0; i < old.names.length; i += 10) {
@@ -1372,7 +1494,7 @@ describe('男宝整名风格', () => {
       expect(group(result.names)).toEqual(group(old.names));
     }
     expect(evaluateRecommendations(request, result, filters).violations).toEqual([]);
-    const short = inspectRecommendations({ ...request, limit: 3 });
+    const short = engine.inspect({ ...request, limit: 3 });
     expect(short.names).toEqual(result.names.slice(0, 3));
     expect(evaluateRecommendations({ ...request, limit: 3 }, short, filters).violations).toEqual([]);
     const first = result.diagnostics.rows.find((r) => r.final?.rank === 1)!;

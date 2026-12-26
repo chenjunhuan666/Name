@@ -267,6 +267,24 @@ SOFTWARE.
 
 `docs/recommended-character-remaining-review-2026-09-08.md` 对剩余 10 字记录《重編國語辭典修訂本》（页面标识 2021）及《異體字字典》（页面标识 2024）的必要词义/读音事实摘要、核查日和逐字原站链接，未批量下载数据库、复制完整词条或字图，未导入运行时。来源是教育部词典编纂网站；适名建议是本项目独立判断，不代表发布者背书。其内容不继承 CC-CEDICT 的 CC BY-SA 许可；如进一步使用原站数据库，应单独核对原站授权范围。既有 Unihan/CC-CEDICT 固定证据及授权登记保持不变。
 
+## Wikidata 当代男名用字统计
+
+来源为 [Wikidata Query Service](https://query.wikidata.org/) 的[结构化数据（CC0）](https://www.wikidata.org/wiki/Wikidata:Licensing)。2026 年 12 月 23 日的查询限定中国国籍条目、1985 至 2009 年出生、男性或女性性别声明和中文标签。仅保留男名统计，排除同时存在男女两种声明的条目。按实体合并中文别名，依次优先使用简体中文、中国大陆中文、通用中文标签。公开条目偏向公众人物，标签可能是常用名或译名，未核实法定姓名。
+
+脚本 `scripts/build-male-cohort.mjs` 保存查询和有序输入的 SHA-256，输入摘要为 `d2b68865c91c76023cb4ab700b4c4c23fdaebcb96acfd025cca257162a2830d1`。仅从符合字库的非叠字双字名汇总不同搭配的字位次数，小于四种的字位不输出。对新搭配合并核查前述 Chinese-Names-Corpus 和下述 WCA 当代样本，保留至少两个姓氏支持且性别标注一致的字序。输出 `src/core/recommendation/male-cohort.json` 不含实体编号、原始姓名及出生日期。在线数据可能变化，历史评测固定使用仓库中的统计快照。
+
+另用 `scripts/build-male-sounds.mjs` 从上文 Apache-2.0 授权的 Chinese-Names-Corpus 汇总 537,823 条男名，生成 `src/core/recommendation/male-sounds.json`。仅保留相对于边际频率的平滑声韵分档，不保存个人或姓名的对应记录。
+
+## World Cube Association 公开比赛成绩
+
+This information is based on competition results owned and maintained by the World Cube Association, published at https://worldcubeassociation.org/results as of December 23, 2026.
+
+[公开导出与使用说明](https://www.worldcubeassociation.org/export/results)。脚本 `scripts/build-recent-names.mjs` 固定导出版本 357、人员表散列和前述 Chinese-Names-Corpus 版本。仅在离线构建时解析中国参赛者的中文姓名，按参赛编号去重，保留 2015 至 2026 年首次参赛、符合当前字库的双字名样本。参赛时间不能代替出生时间，样本的年龄、地区与性别分布均有偏差。
+
+`src/core/recommendation/recent-names.json` 保存汇总数量、按性别构成校正的字位分档，以及合并两来源后有至少两个姓氏支持且性别标注一致的双字搭配。连读统计来自原中文姓名语料。未收录个人编号、人员表、完整姓名或姓氏与双字名的对应关系。数据解释及推荐由本项目负责，不能据此推断全国重名率。
+
+另以 2004 至 2014 年首次参赛记录生成 `docs/naming-benchmark/family-fit-v1/earlier.json`，单独测试新搭配的召回。该文件只存汇总数量和跨姓搭配，不加入应用的当代用字统计或推荐库。
+
 ## shunshi-ai/kangxi-mcp 现代字表与字典元数据
 
 | 项目 | 登记值 |

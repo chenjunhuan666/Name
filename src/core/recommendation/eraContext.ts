@@ -10,6 +10,10 @@ function levels(rows: typeof profile.first) {
 const beginnings = levels(profile.first);
 const endings = levels(profile.last);
 
+export function contemporaryRole(char: string, slot: 'first' | 'last') {
+  return ((slot === 'first' ? beginnings : endings).get(char) ?? 0) >= 0.25;
+}
+
 export function contemporarySupport(first: string, last: string) {
   const start = beginnings.get(first) ?? 0;
   const end = endings.get(last) ?? 0;

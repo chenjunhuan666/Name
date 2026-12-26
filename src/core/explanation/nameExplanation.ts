@@ -3,6 +3,7 @@ import { weightsFor } from '../scoreWeights';
 import { fullNameWarning } from '../recommendation/nameUsage';
 import type { NaturalnessAssessment } from '../recommendation/naturalness';
 import { explainWholeName } from './wholeName';
+import { savedNameExplanations } from './savedNameExplanations';
 import type {
   ExplanationBundle,
   ExplanationItem,
@@ -135,9 +136,9 @@ export function createNameExplanationBundle(
 // Keep saved scores and source evidence intact. A word can have a familiar
 // everyday meaning even when both individual characters received high scores.
 export function explainNameForDisplay(name: GeneratedName, warning = fullNameWarning(name)): ExplanationBundle {
-  const saved = name.explanations;
+  const saved = savedNameExplanations(name.explanations);
   const bundle = saved && [saved.ordinary, saved.professional].every((items) =>
-    Array.isArray(items) && items.some((item) => item?.section === 'wholeName'))
+    items.some((item) => item.section === 'wholeName'))
     ? saved : createNameExplanationBundle(name);
   if (!warning) return bundle;
   return {

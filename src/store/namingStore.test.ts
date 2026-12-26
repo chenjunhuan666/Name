@@ -61,13 +61,13 @@ describe('Phase 9 命名状态', () => {
     const favoritePreference = collectFavoritePreference('陈', [item]);
     expect(favoritePreference).toBeDefined();
     const saved = namingReducer({ ...initialNamingState, surname: '陈' }, {
-      type: 'TOGGLE_FAVORITE', payload: item,
+      type: 'SET_FAVORITE', payload: { record: item, saved: true },
     });
     expect(saved.nameFilters.favoritePreference).toBeUndefined();
     const applied = namingReducer(saved, {
       type: 'UPDATE_NAME_FILTERS', payload: { favoritePreference },
     });
-    const changed = namingReducer(applied, { type: 'TOGGLE_FAVORITE', payload: item });
+    const changed = namingReducer(applied, { type: 'SET_FAVORITE', payload: { record: item, saved: false } });
     expect(changed.nameFilters.favoritePreference).toBe(favoritePreference);
     expect(changed.favorites).toEqual([]);
     for (const payload of [{ gender: 'female' }, { mode: 'combined' }, { favoritePreference: undefined }] as const) {
@@ -102,19 +102,18 @@ describe('Phase 9 命名状态', () => {
       .toEqual(initialNamingState.nameFilters);
   });
 
-  it('按姓名标识切换收藏，并保存完整姓名快照', () => {
+  it('按明确的收藏意图更新完整姓名快照', () => {
+    const record = createFavoriteNameRecord(name, '2026-08-20T00:00:00.000Z');
     const saved = namingReducer(initialNamingState, {
-      type: 'TOGGLE_FAVORITE',
-      payload: createFavoriteNameRecord(name, '2026-08-20T00:00:00.000Z'),
+      type: 'SET_FAVORITE',
+      payload: { record, saved: true },
     });
 
-    expect(saved.favorites).toEqual([
-      createFavoriteNameRecord(name, '2026-08-20T00:00:00.000Z'),
-    ]);
+    expect(saved.favorites).toEqual([record]);
     expect(
       namingReducer(saved, {
-        type: 'TOGGLE_FAVORITE',
-        payload: createFavoriteNameRecord(name, '2026-08-20T00:01:00.000Z'),
+        type: 'SET_FAVORITE',
+        payload: { record, saved: false },
       }).favorites,
     ).toEqual([]);
   });

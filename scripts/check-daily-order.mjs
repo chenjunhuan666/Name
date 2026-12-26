@@ -1,7 +1,7 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
-import { digest, loadScenarios } from './lib/recommendation-scenarios.mjs';
+import { digest, loadScenarios, version17Config } from './lib/recommendation-scenarios.mjs';
 import { acceptanceProtocol } from './lib/recommendation-acceptance.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -124,7 +124,7 @@ async function capture(runtime, load, split) {
           preferDistinct: style !== '全部' && i % 4 === 3, warmPreview: style === '温润' && i % 2 === 1 };
         const request = runtime.prepareRecommendation(runtime.library, surname, tendencies, filters);
         // Resolve the live settings without admitting any unreserved candidate.
-        const release = inspectRecommendations({ ...request, surname: '' }).diagnostics.config;
+        const release = version17Config(inspectRecommendations({ ...request, surname: '' }).diagnostics.config);
         const { styleGeneration, fineOrder, ...historical } = release;
         const live = second ? historical : { ...historical, dailyOrder: true };
         const { dailyOrder, ...prior } = live;

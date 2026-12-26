@@ -1,0 +1,471 @@
+{
+  "snapshot": "524be8ba7e8263b1aecf766cf218ac59b1e6cb7b05859012e729190d1c2fb092",
+  "review": "544a7a14d07e60a10ecaffa74353b46508118035ee09a5c291858dbbe6493e74",
+  "count": 1072,
+  "isolated": {
+    "baseline": {
+      "groups": {
+        "male温润": {
+          "candidates": 5008,
+          "returned": 16,
+          "head": 16,
+          "unique": 1,
+          "repeats": 120,
+          "possible": 120,
+          "modern": 1376,
+          "grades": [
+            0,
+            16,
+            0
+          ]
+        },
+        "male儒雅": {
+          "candidates": 15712,
+          "returned": 534,
+          "head": 80,
+          "unique": 27,
+          "repeats": 143,
+          "possible": 600,
+          "modern": 6920,
+          "grades": [
+            8,
+            62,
+            10
+          ]
+        },
+        "female温润": {
+          "candidates": 15280,
+          "returned": 785,
+          "head": 80,
+          "unique": 28,
+          "repeats": 128,
+          "possible": 600,
+          "modern": 7445,
+          "grades": [
+            1,
+            75,
+            4
+          ]
+        },
+        "female儒雅": {
+          "candidates": 2720,
+          "returned": 103,
+          "head": 80,
+          "unique": 16,
+          "repeats": 264,
+          "possible": 600,
+          "modern": 6946,
+          "grades": [
+            0,
+            66,
+            14
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 38720,
+        "returned": 1438,
+        "head": 256,
+        "unique": 72,
+        "repeats": 655,
+        "possible": 1920,
+        "modern": 22687,
+        "grades": [
+          9,
+          219,
+          28
+        ],
+        "meanModern": 88.62
+      }
+    },
+    "catalog": {
+      "groups": {
+        "male温润": {
+          "candidates": 6496,
+          "returned": 111,
+          "head": 80,
+          "unique": 9,
+          "repeats": 488,
+          "possible": 600,
+          "modern": 7022,
+          "grades": [
+            0,
+            80,
+            0
+          ]
+        },
+        "male儒雅": {
+          "candidates": 24144,
+          "returned": 839,
+          "head": 80,
+          "unique": 16,
+          "repeats": 216,
+          "possible": 600,
+          "modern": 7175,
+          "grades": [
+            5,
+            55,
+            20
+          ]
+        },
+        "female温润": {
+          "candidates": 16000,
+          "returned": 759,
+          "head": 80,
+          "unique": 28,
+          "repeats": 158,
+          "possible": 600,
+          "modern": 7425,
+          "grades": [
+            1,
+            68,
+            11
+          ]
+        },
+        "female儒雅": {
+          "candidates": 2880,
+          "returned": 92,
+          "head": 80,
+          "unique": 15,
+          "repeats": 274,
+          "possible": 600,
+          "modern": 6951,
+          "grades": [
+            0,
+            66,
+            14
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 49520,
+        "returned": 1801,
+        "head": 320,
+        "unique": 68,
+        "repeats": 1136,
+        "possible": 2400,
+        "modern": 28573,
+        "grades": [
+          6,
+          269,
+          45
+        ],
+        "meanModern": 89.29
+      }
+    },
+    "trial": {
+      "groups": {
+        "male温润": {
+          "candidates": 6496,
+          "returned": 111,
+          "head": 80,
+          "unique": 10,
+          "repeats": 455,
+          "possible": 600,
+          "modern": 7013,
+          "grades": [
+            0,
+            80,
+            0
+          ]
+        },
+        "male儒雅": {
+          "candidates": 24144,
+          "returned": 853,
+          "head": 80,
+          "unique": 25,
+          "repeats": 170,
+          "possible": 600,
+          "modern": 7161,
+          "grades": [
+            6,
+            55,
+            19
+          ]
+        },
+        "female温润": {
+          "candidates": 16000,
+          "returned": 769,
+          "head": 80,
+          "unique": 29,
+          "repeats": 118,
+          "possible": 600,
+          "modern": 7460,
+          "grades": [
+            0,
+            66,
+            14
+          ]
+        },
+        "female儒雅": {
+          "candidates": 2880,
+          "returned": 93,
+          "head": 80,
+          "unique": 15,
+          "repeats": 301,
+          "possible": 600,
+          "modern": 6951,
+          "grades": [
+            0,
+            65,
+            15
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 49520,
+        "returned": 1826,
+        "head": 320,
+        "unique": 79,
+        "repeats": 1044,
+        "possible": 2400,
+        "modern": 28585,
+        "grades": [
+          6,
+          266,
+          48
+        ],
+        "meanModern": 89.33
+      }
+    },
+    "gate": {
+      "overlap": true,
+      "coverage": true,
+      "excellent": true,
+      "poor": true
+    }
+  },
+  "full": {
+    "baseline": {
+      "groups": {
+        "male温润": {
+          "candidates": 22192,
+          "returned": 880,
+          "head": 80,
+          "unique": 33,
+          "repeats": 117,
+          "possible": 600,
+          "modern": 7261,
+          "grades": [
+            1,
+            42,
+            37
+          ]
+        },
+        "male儒雅": {
+          "candidates": 108064,
+          "returned": 960,
+          "head": 80,
+          "unique": 28,
+          "repeats": 164,
+          "possible": 600,
+          "modern": 7356,
+          "grades": [
+            1,
+            42,
+            37
+          ]
+        },
+        "female温润": {
+          "candidates": 68608,
+          "returned": 960,
+          "head": 80,
+          "unique": 33,
+          "repeats": 91,
+          "possible": 600,
+          "modern": 7670,
+          "grades": [
+            0,
+            36,
+            44
+          ]
+        },
+        "female儒雅": {
+          "candidates": 14080,
+          "returned": 955,
+          "head": 80,
+          "unique": 22,
+          "repeats": 220,
+          "possible": 600,
+          "modern": 7514,
+          "grades": [
+            0,
+            17,
+            63
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 212944,
+        "returned": 3755,
+        "head": 320,
+        "unique": 116,
+        "repeats": 592,
+        "possible": 2400,
+        "modern": 29801,
+        "grades": [
+          2,
+          137,
+          181
+        ],
+        "meanModern": 93.13
+      }
+    },
+    "catalog": {
+      "groups": {
+        "male温润": {
+          "candidates": 25552,
+          "returned": 907,
+          "head": 80,
+          "unique": 34,
+          "repeats": 113,
+          "possible": 600,
+          "modern": 7268,
+          "grades": [
+            1,
+            45,
+            34
+          ]
+        },
+        "male儒雅": {
+          "candidates": 126000,
+          "returned": 960,
+          "head": 80,
+          "unique": 28,
+          "repeats": 173,
+          "possible": 600,
+          "modern": 7357,
+          "grades": [
+            1,
+            42,
+            37
+          ]
+        },
+        "female温润": {
+          "candidates": 69968,
+          "returned": 960,
+          "head": 80,
+          "unique": 33,
+          "repeats": 91,
+          "possible": 600,
+          "modern": 7670,
+          "grades": [
+            0,
+            36,
+            44
+          ]
+        },
+        "female儒雅": {
+          "candidates": 14304,
+          "returned": 939,
+          "head": 80,
+          "unique": 22,
+          "repeats": 220,
+          "possible": 600,
+          "modern": 7514,
+          "grades": [
+            0,
+            17,
+            63
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 235824,
+        "returned": 3766,
+        "head": 320,
+        "unique": 117,
+        "repeats": 597,
+        "possible": 2400,
+        "modern": 29809,
+        "grades": [
+          2,
+          140,
+          178
+        ],
+        "meanModern": 93.15
+      }
+    },
+    "trial": {
+      "groups": {
+        "male温润": {
+          "candidates": 25552,
+          "returned": 898,
+          "head": 80,
+          "unique": 34,
+          "repeats": 135,
+          "possible": 600,
+          "modern": 7289,
+          "grades": [
+            0,
+            50,
+            30
+          ]
+        },
+        "male儒雅": {
+          "candidates": 126000,
+          "returned": 960,
+          "head": 80,
+          "unique": 48,
+          "repeats": 51,
+          "possible": 600,
+          "modern": 7281,
+          "grades": [
+            0,
+            43,
+            37
+          ]
+        },
+        "female温润": {
+          "candidates": 69968,
+          "returned": 960,
+          "head": 80,
+          "unique": 43,
+          "repeats": 76,
+          "possible": 600,
+          "modern": 7675,
+          "grades": [
+            0,
+            42,
+            38
+          ]
+        },
+        "female儒雅": {
+          "candidates": 14304,
+          "returned": 933,
+          "head": 80,
+          "unique": 25,
+          "repeats": 174,
+          "possible": 600,
+          "modern": 7486,
+          "grades": [
+            0,
+            22,
+            58
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 235824,
+        "returned": 3751,
+        "head": 320,
+        "unique": 150,
+        "repeats": 436,
+        "possible": 2400,
+        "modern": 29731,
+        "grades": [
+          0,
+          157,
+          163
+        ],
+        "meanModern": 92.91
+      }
+    },
+    "gate": {
+      "overlap": true,
+      "coverage": true,
+      "excellent": false,
+      "poor": true
+    }
+  }
+}

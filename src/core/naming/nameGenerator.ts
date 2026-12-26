@@ -20,7 +20,8 @@ import { scoreName } from './scorer';
 import { assessSemanticPair } from './semanticPair';
 import { rankNamingCharacters } from './retrieval/buckets';
 import { generateNamesV3 } from './retrieval';
-import { attachNameExplanations } from '../explanation';
+import { attachNameExplanations } from '../explanation/nameExplanation';
+import { isValidSurname } from '../validators/surnameValidator';
 
 export { rankNamingCharacters } from './retrieval/buckets';
 
@@ -91,7 +92,7 @@ export function generateNamesV2({
 }: GenerateNamesOptions): GeneratedName[] {
   const normalizedSurname = surname.trim();
   if (
-    !normalizedSurname ||
+    !isValidSurname(normalizedSurname) ||
     characters.length < GENERATOR_LIMITS.minimumCharacterPool ||
     limit <= 0
   ) {

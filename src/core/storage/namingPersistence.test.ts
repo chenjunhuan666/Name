@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { IDBFactory } from 'fake-indexeddb';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { analyzeBazi } from '../bazi/strengthAnalysis';
+import { canApplyRecordAction, updateNamingRecords } from '../../store/namingStore';
 import {
   createFavoriteNameRecord,
   createNamingHistoryRecord,
@@ -7,10 +9,12 @@ import {
   LEGACY_NAMING_STORAGE_KEY,
   LEGACY_UNVERSIONED,
   loadNamingData,
+  loadStoredNamingData,
   migrateV2ToV3,
   NAMING_STORAGE_KEY,
   restoreNamingDataFromV1,
   saveNamingData,
+  updateNamingData,
 } from './namingPersistence';
 import type {
   Bazi,
@@ -404,5 +408,275 @@ describe('Phase 9 本地数据持久化', () => {
     storage.setItem(LEGACY_NAMING_STORAGE_KEY, '{broken');
     expect(restoreNamingDataFromV1(storage).status).toBe('failed');
     expect(storage.getItem(NAMING_STORAGE_KEY)).toBe(validV2);
+  });
+});
+
+describe('多标签页本地记录', () => {
+  beforeEach(() => vi.stubGlobal('indexedDB', new IDBFactory()));
+  afterEach(() => vi.unstubAllGlobals());
+
+  function applyRecordAction(
+    action: Parameters<typeof updateNamingRecords>[1],
+    legacyStorage?: ReturnType<typeof createMemoryStorage>,
+  ) {
+    return updateNamingData((data) => updateNamingRecords(data, action), legacyStorage);
+  }
+
+  const firstFavorite = createFavoriteNameRecord(name, '2026-08-20T00:00:00.000Z');
+  const otherName = { ...name, id: '674e-9ad8-6797', surname: '李', fullName: '李高林' };
+  const secondFavorite = createFavoriteNameRecord(otherName, '2026-08-20T00:01:00.000Z');
+  const firstHistory = createNamingHistoryRecord({
+    inputMode: 'bazi', surname: '陈', gender: 'male', bazi, analysis,
+  }, '2026-08-20T00:00:00.000Z');
+  const secondHistory = createNamingHistoryRecord({
+    inputMode: 'bazi', surname: '李', gender: 'male', bazi, analysis,
+  }, '2026-08-20T00:01:00.000Z');
+
+  // Exercise the same on-disk format used by existing tabs, including invalid data
+  // which the normal writer intentionally refuses to create.
+  async function storedEnvelope(raw?: string) {
+    await loadStoredNamingData();
+    return new Promise<string>((resolve, reject) => {
+      const open = indexedDB.open('traditional-chinese-naming', 1);
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const db = open.result;
+        const transaction = db.transaction('records', 'readwrite');
+        const store = transaction.objectStore('records');
+        if (raw !== undefined) store.put(raw, NAMING_STORAGE_KEY);
+        const get = store.get(NAMING_STORAGE_KEY);
+        transaction.oncomplete = () => resolve(get.result);
+        transaction.onabort = () => reject(transaction.error);
+        db.close();
+      };
+    });
+  }
+
+  it('逐条隔离三个集合的损坏项，读取不改原文，并发写入和清空后仍保留异常原值', async () => {
+    const view = createRecentNameViewRecord(name);
+    const valid = { favorites: [firstFavorite], namingHistory: [firstHistory], recentViews: [view] };
+    const storage = createMemoryStorage();
+    saveNamingData(valid, storage);
+    const raw = JSON.stringify({
+      ...JSON.parse(storage.getItem(NAMING_STORAGE_KEY)!),
+      favorites: [null, firstFavorite],
+      namingHistory: [firstHistory, { id: 'broken' }],
+      recentViews: [{ viewedAt: 'bad' }, view],
+    });
+    await storedEnvelope(raw);
+    expect(await loadStoredNamingData()).toEqual({ ...valid, quarantinedCount: 3 });
+    expect(await storedEnvelope()).toBe(raw);
+    await Promise.all([
+      applyRecordAction({ type: 'SET_FAVORITE', payload: { record: secondFavorite, saved: true } }),
+      applyRecordAction({ type: 'ADD_NAMING_HISTORY', payload: secondHistory }),
+    ]);
+    expect(await loadStoredNamingData()).toEqual({
+      favorites: [secondFavorite, firstFavorite], namingHistory: [secondHistory, firstHistory],
+      recentViews: [view], quarantinedCount: 3,
+    });
+    await applyRecordAction({ type: 'CLEAR_RECENT_VIEWS' });
+    const saved = JSON.parse(await storedEnvelope());
+    expect(saved.recentViews).toEqual([]);
+    expect(saved.quarantine).toEqual([
+      { category: 'favorites', index: 0, value: null },
+      { category: 'namingHistory', index: 1, value: { id: 'broken' } },
+      { category: 'recentViews', index: 0, value: { viewedAt: 'bad' } },
+    ]);
+    expect((await loadStoredNamingData())?.quarantinedCount).toBe(3);
+  });
+
+  it.each([
+    { characters: [{ ...name.characters[0], radical: { bad: true } }, name.characters[1]] },
+    { characters: [name.characters[0], { ...name.characters[1], strokes: '十' }] },
+    { characters: [{ ...name.characters[0], traditionalStrokes: [] }, name.characters[1]] },
+    { scoreBreakdown: { ...name.scoreBreakdown, modern: {} } },
+    { scoreExplanations: { ...name.scoreExplanations, modern: {} } },
+    { classic: { display: '《诗经》', text: { bad: true } } },
+    { classic: { display: {}, text: '清扬' } },
+  ])('隔离详情字段异常的收藏和浏览记录，兼容缺少可选字段的旧快照 %#', async (fields) => {
+    const storage = createMemoryStorage();
+    const view = createRecentNameViewRecord(name);
+    const valid = { favorites: [firstFavorite], namingHistory: [], recentViews: [view] };
+    saveNamingData(valid, storage);
+    const broken = { ...otherName, ...fields } as GeneratedName;
+    const favorite = { ...secondFavorite, name: broken };
+    const recent = { ...view, name: broken };
+    const raw = JSON.stringify({ ...JSON.parse(storage.getItem(NAMING_STORAGE_KEY)!),
+      favorites: [favorite, firstFavorite], recentViews: [view, recent] });
+    await storedEnvelope(raw);
+    expect(await loadStoredNamingData()).toEqual({ ...valid, quarantinedCount: 2 });
+    expect(await storedEnvelope()).toBe(raw);
+    await applyRecordAction({ type: 'ADD_NAMING_HISTORY', payload: firstHistory });
+    const saved = await storedEnvelope();
+    expect(JSON.parse(saved).quarantine).toEqual([
+      { category: 'favorites', index: 0, value: favorite },
+      { category: 'recentViews', index: 1, value: recent },
+    ]);
+    expect(await updateNamingData((data) => ({ ...data, favorites: [favorite] }))).toBeUndefined();
+    expect(await storedEnvelope()).toBe(saved);
+  });
+
+  it('导入含坏记录的 V2 时保留备份，新增损坏数据仍严格拒写', async () => {
+    const storage = createMemoryStorage();
+    saveNamingData({ favorites: [firstFavorite], namingHistory: [], recentViews: [] }, storage);
+    const raw = JSON.stringify({ ...JSON.parse(storage.getItem(NAMING_STORAGE_KEY)!), recentViews: [{}] });
+    storage.setItem(NAMING_STORAGE_KEY, raw);
+    const snapshot = await loadStoredNamingData(storage);
+    expect(snapshot).toEqual({ favorites: [firstFavorite], namingHistory: [], recentViews: [], quarantinedCount: 1 });
+    expect(storage.getItem(NAMING_STORAGE_KEY)).toBe(raw);
+    const original = await storedEnvelope();
+    expect(await updateNamingData((data) => ({ ...data, favorites: [{ ...firstFavorite, name: {} as GeneratedName }] })))
+      .toBeUndefined();
+    expect(await storedEnvelope()).toBe(original);
+  });
+
+  it.each(['{broken', '{"storageSchemaVersion":99}', '{"favorites":{}}'])(
+    '整体结构不可信时禁止回退、清空或覆盖 %s', async (raw) => {
+      const storage = createMemoryStorage();
+      saveNamingData({ favorites: [firstFavorite], namingHistory: [], recentViews: [] }, storage);
+      await storedEnvelope(raw);
+      expect(await loadStoredNamingData(storage)).toBeUndefined();
+      expect(await applyRecordAction({ type: 'CLEAR_NAMING_HISTORY' }, storage)).toBeUndefined();
+      expect(await storedEnvelope()).toBe(raw);
+    },
+  );
+
+  it('浏览器拒绝打开存储时报告失败，不伪造成功快照', async () => {
+    vi.stubGlobal('indexedDB', { open() { throw new DOMException('denied', 'SecurityError'); } });
+    await expect(loadStoredNamingData()).resolves.toBeUndefined();
+    await expect(applyRecordAction({ type: 'SET_FAVORITE', payload: { record: firstFavorite, saved: true } }))
+      .resolves.toBeUndefined();
+  });
+
+  it('打开超时后关闭迟到的连接，不执行已经报告失败的写入', async () => {
+    vi.useFakeTimers();
+    try {
+      const close = vi.fn();
+      const transaction = vi.fn();
+      const open = { result: { close, transaction }, onsuccess: () => {} };
+      vi.stubGlobal('indexedDB', { open: () => open });
+      const pending = applyRecordAction({ type: 'CLEAR_NAMING_HISTORY' });
+      vi.advanceTimersByTime(5000);
+      await expect(pending).resolves.toBeUndefined();
+      open.onsuccess();
+      expect(transaction).not.toHaveBeenCalled();
+      expect(close).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('多个连接从空快照开始，并发新增历史和最近浏览时保留所有写入', async () => {
+    const snapshots = await Promise.all([loadStoredNamingData(), loadStoredNamingData()]);
+    expect(snapshots.map((snapshot) => snapshot?.namingHistory)).toEqual([[], []]);
+
+    const writes = await Promise.all([
+      applyRecordAction({ type: 'ADD_NAMING_HISTORY', payload: firstHistory }),
+      applyRecordAction({ type: 'ADD_NAMING_HISTORY', payload: secondHistory }),
+      applyRecordAction({ type: 'RECORD_NAME_VIEW', payload: createRecentNameViewRecord(name) }),
+    ]);
+    expect(writes.every(Boolean)).toBe(true);
+
+    const persisted = await loadStoredNamingData();
+    expect(persisted?.namingHistory.map(({ id }) => id)).toEqual([secondHistory.id, firstHistory.id]);
+    expect(persisted?.recentViews.map(({ name: viewed }) => viewed.id)).toEqual([name.id]);
+  });
+
+  it('并发收藏同一个名字只保留一条，取消收藏与新增互不覆盖', async () => {
+    const setFavorite = (record: typeof firstFavorite, saved: boolean) =>
+      applyRecordAction({ type: 'SET_FAVORITE', payload: { record, saved } });
+
+    const additions = await Promise.all([
+      setFavorite(firstFavorite, true),
+      setFavorite(firstFavorite, true),
+    ]);
+    expect(additions.every(Boolean)).toBe(true);
+    expect((await loadStoredNamingData())?.favorites).toEqual([firstFavorite]);
+
+    const changes = await Promise.all([
+      setFavorite(firstFavorite, false),
+      setFavorite(secondFavorite, true),
+      setFavorite(firstFavorite, false),
+    ]);
+    expect(changes.every(Boolean)).toBe(true);
+    expect((await loadStoredNamingData())?.favorites).toEqual([secondFavorite]);
+  });
+
+  it('清空历史和新增记录按顺序生效，清空后的历史不会从旧快照恢复', async () => {
+    const storage = createMemoryStorage();
+    expect(saveNamingData({ favorites: [firstFavorite], namingHistory: [firstHistory], recentViews: [] }, storage)).toBe(true);
+    const source = storage.getItem(NAMING_STORAGE_KEY);
+
+    const writes = await Promise.all([
+      applyRecordAction({ type: 'CLEAR_NAMING_HISTORY' }, storage),
+      applyRecordAction({ type: 'ADD_NAMING_HISTORY', payload: secondHistory }, storage),
+    ]);
+    expect(writes.every(Boolean)).toBe(true);
+
+    const persisted = await loadStoredNamingData(storage);
+    expect(persisted?.namingHistory.map(({ id }) => id)).toEqual([secondHistory.id]);
+    expect(persisted?.favorites).toEqual([firstFavorite]);
+    expect(storage.getItem(NAMING_STORAGE_KEY)).toBe(source);
+  });
+
+  it('清空前在事务内核对页面快照，保留尚未同步到本页的新记录', async () => {
+    const storage = createMemoryStorage();
+    saveNamingData({ favorites: [], namingHistory: [firstHistory], recentViews: [] }, storage);
+    const displayed = await loadStoredNamingData(storage);
+    await applyRecordAction({ type: 'ADD_NAMING_HISTORY', payload: secondHistory }, storage);
+    const clear = { type: 'CLEAR_NAMING_HISTORY' } as const;
+    const result = await updateNamingData((latest) =>
+      canApplyRecordAction(latest, displayed, clear) ? updateNamingRecords(latest, clear) : latest, storage);
+    expect(result?.namingHistory).toEqual([secondHistory, firstHistory]);
+    expect((await loadStoredNamingData(storage))?.namingHistory).toEqual(result?.namingHistory);
+    expect(canApplyRecordAction(result!, undefined, clear)).toBe(false);
+    expect(canApplyRecordAction(result!, await loadStoredNamingData(storage), clear)).toBe(true);
+  });
+
+  it('读取失败时禁止删除，重新收藏、浏览同名记录也不能用旧快照移除', () => {
+    const before = { favorites: [firstFavorite], namingHistory: [], recentViews: [createRecentNameViewRecord(name)] };
+    const latest = { ...before, favorites: [{ ...firstFavorite, savedAt: '2026-09-01T00:00:00.000Z' }],
+      recentViews: [{ ...before.recentViews[0], viewedAt: '2026-09-01T00:00:00.000Z' }] };
+    for (const action of [{ type: 'RESET' }, { type: 'CLEAR_RECENT_VIEWS' },
+      { type: 'SET_FAVORITE', payload: { record: firstFavorite, saved: false } }] as const) {
+      expect(canApplyRecordAction(latest, undefined, action)).toBe(false);
+      expect(canApplyRecordAction(latest, before, action)).toBe(false);
+      expect(canApplyRecordAction(latest, latest, action)).toBe(true);
+    }
+    expect(canApplyRecordAction(latest, before, { type: 'CLEAR_NAMING_HISTORY' })).toBe(true);
+    expect(canApplyRecordAction(latest, undefined, { type: 'ADD_NAMING_HISTORY', payload: firstHistory })).toBe(true);
+  });
+
+  it('多个连接首次打开时只导入一次 V1 记录，并保留并发新增与旧原始值', async () => {
+    const storage = createMemoryStorage();
+    const legacy = JSON.stringify({
+      version: 1, favorites: [withoutVersions(firstFavorite)], namingHistory: [], recentViews: [],
+    });
+    storage.setItem(LEGACY_NAMING_STORAGE_KEY, legacy);
+
+    const writes = await Promise.all([
+      loadStoredNamingData(storage),
+      applyRecordAction({ type: 'ADD_NAMING_HISTORY', payload: firstHistory }, storage),
+      applyRecordAction({ type: 'ADD_NAMING_HISTORY', payload: secondHistory }, storage),
+    ]);
+    expect(writes.every(Boolean)).toBe(true);
+
+    const persisted = await loadStoredNamingData(storage);
+    expect(persisted?.favorites[0]?.namingModelVersion).toBe(LEGACY_UNVERSIONED);
+    expect(persisted?.namingHistory.map(({ id }) => id)).toEqual([secondHistory.id, firstHistory.id]);
+    expect(storage.getItem(LEGACY_NAMING_STORAGE_KEY)).toBe(legacy);
+    expect(storage.getItem(NAMING_STORAGE_KEY)).toBeNull();
+  });
+
+  it('某个连接的事务失败时，后续连接仍能提交且保留已有记录', async () => {
+    await applyRecordAction({ type: 'ADD_NAMING_HISTORY', payload: firstHistory });
+
+    const [failed, saved] = await Promise.all([
+      updateNamingData(() => { throw new Error('写入操作失败'); }),
+      applyRecordAction({ type: 'RECORD_NAME_VIEW', payload: createRecentNameViewRecord(name) }),
+    ]);
+    expect(failed).toBeUndefined();
+    expect(saved?.namingHistory.map(({ id }) => id)).toEqual([firstHistory.id]);
+    expect(saved?.recentViews.map(({ name: viewed }) => viewed.id)).toEqual([name.id]);
   });
 });

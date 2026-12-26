@@ -32,7 +32,8 @@ export function compareModernScores(panels, grades) {
   return { pairs, before: metric(before), after: metric(after) };
 }
 
-export async function loadRecommendationReview(server, scenarios, evaluateJudgments, conversation = false, generation = false) {
+export async function loadRecommendationReview(server, scenarios, evaluateJudgments, conversation = false,
+  generation = false, family = false) {
   const [sample, review, supplement, rankingReview, distinctReview, popularityReview, refillReview, conversationReview,
     previous, config, { createCandidateScorer }] = await Promise.all([
     read('recommendation-sample-v1.json'), read('recommendation-review-v1.json'),
@@ -128,12 +129,15 @@ export async function loadRecommendationReview(server, scenarios, evaluateJudgme
   if (conversation) addReview(conversationReview);
   const generationReview = generation && await read('recommendation-review-generation-v1.json');
   if (generationReview) addReview(generationReview);
+  const familyReview = family && await read('recommendation-review-family-v1.json');
+  if (familyReview) addReview(familyReview);
   return {
     summary: { protocol: review.review, sha256: digest([sample, review]), unique: unique.size, fixed, before,
       supplemental: grades.size - unique.size, supplementSha256: digest(supplement),
       rankingSha256: digest(rankingReview), distinctSha256: digest(distinctReview), popularitySha256: digest(popularityReview),
       refillSha256: digest(refillReview), ...(conversation && { conversationSha256: digest(conversationReview) }),
-      ...(generationReview && { generationSha256: digest(generationReview) }) },
+      ...(generationReview && { generationSha256: digest(generationReview) }),
+      ...(familyReview && { familySha256: digest(familyReview) }) },
     summarize,
     unreviewed: (orders) => [...new Set(Object.entries(orders).flatMap(([id, order]) =>
       sample.cases[id].preview ? [] : order.filter((name) => !labels.has(name))))].sort((a, b) => digest(a).localeCompare(digest(b), 'en')),

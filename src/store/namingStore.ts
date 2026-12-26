@@ -13,11 +13,12 @@ import type {
 import {
   MAX_NAMING_HISTORY,
   MAX_RECENT_VIEWS,
+  type NamingPersistenceData,
 } from '../core/storage/namingPersistence';
 import { initialNameFilters, type NameFilters } from './nameFilters';
 import { canPreviewWarm } from '../core/recommendation/filters';
 
-export interface NamingState {
+export interface NamingState extends NamingPersistenceData {
   inputMode: InputMode;
   surname: string;
   gender: Gender;
@@ -27,10 +28,15 @@ export interface NamingState {
   analysis?: BaziAnalysis;
   nameFilters: NameFilters;
   generatedNames: GeneratedName[];
-  favorites: FavoriteNameRecord[];
-  namingHistory: NamingHistoryRecord[];
-  recentViews: RecentNameViewRecord[];
 }
+
+type NamingRecordAction =
+  | { type: 'SET_FAVORITE'; payload: { record: FavoriteNameRecord; saved: boolean } }
+  | { type: 'RECORD_NAME_VIEW'; payload: RecentNameViewRecord }
+  | { type: 'ADD_NAMING_HISTORY'; payload: NamingHistoryRecord }
+  | { type: 'CLEAR_NAMING_HISTORY' }
+  | { type: 'CLEAR_RECENT_VIEWS' }
+  | { type: 'RESET' };
 
 export type NamingAction =
   | { type: 'SET_INPUT_MODE'; payload: InputMode }
@@ -43,13 +49,15 @@ export type NamingAction =
   | { type: 'SET_ANALYSIS'; payload: BaziAnalysis }
   | { type: 'UPDATE_NAME_FILTERS'; payload: Partial<NameFilters> }
   | { type: 'SET_GENERATED_NAMES'; payload: GeneratedName[] }
-  | { type: 'TOGGLE_FAVORITE'; payload: FavoriteNameRecord }
-  | { type: 'RECORD_NAME_VIEW'; payload: RecentNameViewRecord }
-  | { type: 'ADD_NAMING_HISTORY'; payload: NamingHistoryRecord }
   | { type: 'RESTORE_NAMING_HISTORY'; payload: NamingHistoryRecord }
-  | { type: 'CLEAR_NAMING_HISTORY' }
-  | { type: 'CLEAR_RECENT_VIEWS' }
-  | { type: 'RESET' };
+  | { type: 'SYNC_NAMING_RECORDS'; payload: NamingPersistenceData }
+  | NamingRecordAction;
+
+const emptyNamingRecords: NamingPersistenceData = {
+  favorites: [],
+  namingHistory: [],
+  recentViews: [],
+};
 
 export const initialNamingState: NamingState = {
   inputMode: 'birth',
@@ -57,10 +65,88 @@ export const initialNamingState: NamingState = {
   gender: 'male',
   nameFilters: initialNameFilters,
   generatedNames: [],
-  favorites: [],
-  namingHistory: [],
-  recentViews: [],
+  ...emptyNamingRecords,
 };
+
+export function isNamingRecordAction(action: NamingAction): action is NamingRecordAction {
+  switch (action.type) {
+    case 'SET_FAVORITE':
+    case 'RECORD_NAME_VIEW':
+    case 'ADD_NAMING_HISTORY':
+    case 'CLEAR_NAMING_HISTORY':
+    case 'CLEAR_RECENT_VIEWS':
+    case 'RESET':
+      return true;
+    default:
+      return false;
+  }
+}
+
+// Check the affected records inside the write transaction. A different tab may
+// have committed a change before its notification reaches the visible list.
+export function canApplyRecordAction(
+  data: NamingPersistenceData,
+  displayed: NamingPersistenceData | undefined,
+  action: NamingRecordAction,
+): boolean {
+  const unchanged = (key: keyof NamingPersistenceData) =>
+    !!displayed && JSON.stringify(data[key]) === JSON.stringify(displayed[key]);
+  switch (action.type) {
+    case 'CLEAR_NAMING_HISTORY':
+      return unchanged('namingHistory');
+    case 'CLEAR_RECENT_VIEWS':
+      return unchanged('recentViews');
+    case 'RESET':
+      return unchanged('favorites') && unchanged('namingHistory') && unchanged('recentViews');
+    case 'SET_FAVORITE': {
+      if (action.payload.saved) return true;
+      const id = action.payload.record.name.id;
+      const favorite = (records: NamingPersistenceData) => records.favorites.find((item) => item.name.id === id);
+      return !!displayed && JSON.stringify(favorite(data)) === JSON.stringify(favorite(displayed));
+    }
+    default:
+      return true;
+  }
+}
+
+export function updateNamingRecords(
+  data: NamingPersistenceData,
+  action: NamingRecordAction,
+): NamingPersistenceData {
+  switch (action.type) {
+    case 'SET_FAVORITE': {
+      const { record, saved } = action.payload;
+      const exists = data.favorites.some(({ name }) => name.id === record.name.id);
+      if (exists === saved) return data;
+      const favorites = saved
+        ? [record, ...data.favorites]
+        : data.favorites.filter(({ name }) => name.id !== record.name.id);
+      return { ...data, favorites };
+    }
+    case 'RECORD_NAME_VIEW':
+      return {
+        ...data,
+        recentViews: [
+          action.payload,
+          ...data.recentViews.filter(({ name }) => name.id !== action.payload.name.id),
+        ].slice(0, MAX_RECENT_VIEWS),
+      };
+    case 'ADD_NAMING_HISTORY':
+      return {
+        ...data,
+        namingHistory: [
+          action.payload,
+          ...data.namingHistory.filter(({ id }) => id !== action.payload.id),
+        ].slice(0, MAX_NAMING_HISTORY),
+      };
+    case 'CLEAR_NAMING_HISTORY':
+      return { ...data, namingHistory: [] };
+    case 'CLEAR_RECENT_VIEWS':
+      return { ...data, recentViews: [] };
+    case 'RESET':
+      return emptyNamingRecords;
+  }
+}
 
 export function namingReducer(
   state: NamingState,
@@ -107,42 +193,14 @@ export function namingReducer(
     }
     case 'SET_GENERATED_NAMES':
       return { ...state, generatedNames: action.payload };
-    case 'TOGGLE_FAVORITE':
-      if (
-        state.favorites.some(
-          ({ name }) => name.id === action.payload.name.id,
-        )
-      ) {
-        return {
-          ...state,
-          favorites: state.favorites.filter(
-            ({ name }) => name.id !== action.payload.name.id,
-          ),
-        };
-      }
-
-      return {
-        ...state,
-        favorites: [action.payload, ...state.favorites],
-      };
+    case 'SET_FAVORITE':
     case 'RECORD_NAME_VIEW':
-      return {
-        ...state,
-        recentViews: [
-          action.payload,
-          ...state.recentViews.filter(
-            ({ name }) => name.id !== action.payload.name.id,
-          ),
-        ].slice(0, MAX_RECENT_VIEWS),
-      };
     case 'ADD_NAMING_HISTORY':
-      return {
-        ...state,
-        namingHistory: [
-          action.payload,
-          ...state.namingHistory.filter(({ id }) => id !== action.payload.id),
-        ].slice(0, MAX_NAMING_HISTORY),
-      };
+    case 'CLEAR_NAMING_HISTORY':
+    case 'CLEAR_RECENT_VIEWS':
+      return { ...state, ...updateNamingRecords(state, action) };
+    case 'SYNC_NAMING_RECORDS':
+      return { ...state, quarantinedCount: 0, ...action.payload };
     case 'RESTORE_NAMING_HISTORY':
       return {
         ...state,
@@ -156,10 +214,6 @@ export function namingReducer(
         nameFilters: initialNameFilters,
         generatedNames: [],
       };
-    case 'CLEAR_NAMING_HISTORY':
-      return { ...state, namingHistory: [] };
-    case 'CLEAR_RECENT_VIEWS':
-      return { ...state, recentViews: [] };
     case 'RESET':
       return initialNamingState;
   }

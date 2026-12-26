@@ -1,0 +1,33 @@
+{
+  "hash": "088b7548a5ca839c17e6fffe2b65827dc1f8287915f4f46893644329f4439ab4",
+  "review": "single-ai",
+  "decisions": "4995efa70cd995ffb18cfc348796ac2d1c06c7157ab7955f4a02269ff0e0bd43",
+  "before": {
+    "head": {
+      "slots": 120,
+      "distinct": 29,
+      "excellent": 80,
+      "poor": 0
+    },
+    "tail": {
+      "slots": 120,
+      "distinct": 31,
+      "excellent": 7,
+      "poor": 37
+    }
+  },
+  "after": {
+    "head": {
+      "slots": 120,
+      "distinct": 28,
+      "excellent": 79,
+      "poor": 0
+    },
+    "tail": {
+      "slots": 120,
+      "distinct": 43,
+      "excellent": 13,
+      "poor": 4
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "snapshots": [
+    "b585e582a54f9c3be491da3e754fd65a2f09076a6dd9c3952c4f7a721f137c66",
+    "c1ba096aecb2d1de6fb0e1a154c2a013a3e96bd429dc46a868db6704e309719e"
+  ],
+  "review": "single-ai",
+  "labels": 199,
+  "decisions": "ad0d9b591ef737ace34a4b15db82fe3f7ed4988f40fa940462be97c73fe6788a",
+  "catalog": {
+    "before": {
+      "lists": 24,
+      "returned": 96,
+      "unique": 5,
+      "strongPhrase": 0,
+      "slots": 120,
+      "filled": 96,
+      "excellent": 0,
+      "distinctExcellent": 0,
+      "poor": 0
+    },
+    "after": {
+      "lists": 24,
+      "returned": 189,
+      "unique": 13,
+      "strongPhrase": 0,
+      "slots": 120,
+      "filled": 120,
+      "excellent": 61,
+      "distinctExcellent": 5,
+      "poor": 0
+    },
+    "fine": {
+      "decisive": 2,
+      "ties": 0,
+      "before": 1,
+      "after": 1,
+      "agreement": 0.5
+    }
+  },
+  "shard": {
+    "before": {
+      "lists": 12,
+      "returned": 6,
+      "unique": 6,
+      "strongPhrase": 0,
+      "slots": 60,
+      "filled": 6,
+      "excellent": 0,
+      "distinctExcellent": 0,
+      "poor": 0
+    },
+    "after": {
+      "lists": 12,
+      "returned": 14,
+      "unique": 14,
+      "strongPhrase": 0,
+      "slots": 60,
+      "filled": 14,
+      "excellent": 5,
+      "distinctExcellent": 5,
+      "poor": 0
+    },
+    "fine": {
+      "decisive": 0,
+      "ties": 0,
+      "before": 0,
+      "after": 0,
+      "agreement": null
+    }
+  },
+  "fine": {
+    "decisive": 2,
+    "ties": 0,
+    "before": 1,
+    "after": 1,
+    "agreement": 0.5
+  },
+  "generationPassed": true,
+  "preferencePassed": false
+}

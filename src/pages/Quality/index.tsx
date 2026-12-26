@@ -4,18 +4,34 @@ import { PageIntro } from '../../components/PageIntro';
 import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
 import { inspectRecommendations } from '../../core/recommendation';
 import { conversationExamples } from '../../core/recommendation/conversation';
+import { prepareRecommendation } from '../../core/recommendation/presentation';
 import { evaluateRecommendations } from '../../core/recommendation/quality';
 import { weightsFor } from '../../core/scoreWeights';
 import { useNaming } from '../../store/useNaming';
-import { useRecommendationInput } from '../Names/useNameRecommendations';
+import { useRecommendationOptions } from '../Names/useNameRecommendations';
 import './quality.css';
 
 const sourceNames = { everyday: '日常搭配', combined: '自由组合' };
+const styleBasis = {
+  tag: '单字风格和整名搭配均符合筛选条件。',
+  peers: '对照了这两个字在其他男名中相同位置的搭配。',
+  recent: '近期参赛样本和其他同位置搭配提供了补充依据。',
+  cohort: '当代公开用名中有记录，并核对了首尾两字的性别和年代倾向。',
+  shared: '两字都没有所选风格标签，但它们常与该风格用字搭配相同的字。',
+  joint: '两字都没有所选风格标签，其他男名中的搭配倾向和字义共同支持这种风格。',
+  network: '首尾两字在其他当代男名中的搭配相互印证，结合字义判断儒雅风格。',
+};
 const sortNames = { recommended: '推荐顺序', score: '综合分', modern: '整名自然度', element: '五行', phonetic: '音律', rarity: '生僻度' };
 
 export function QualityPage() {
   const { state } = useNaming();
-  const { request, mode, sortBy, visibleLimit, isLoading, loadError, classicLoadWarning } = useRecommendationInput('陈');
+  const { input, library, sortBy, visibleLimit, core, isLoadingClassics, loadError, classicLoadWarning } = useRecommendationOptions('陈');
+  const isLoading = !core || isLoadingClassics;
+  const { mode } = input;
+  const request = useMemo(
+    () => prepareRecommendation(library, input.surname, input.tendencies, input.filters),
+    [library, input],
+  );
   const result = useMemo(() => inspectRecommendations(request, mode), [request, mode]);
   const { rows, top10, violations } = useMemo(
     () => evaluateRecommendations(request, result, { sortBy, visibleLimit }),
@@ -75,11 +91,19 @@ export function QualityPage() {
                         重复与间隔 {trace.spacingCost.toFixed(2)} 得出。各项显示值保留两位小数。</p>
                       {trace.gentle && (
                         <p>{trace.gentle.additional && '补充搭配样本较少，首尾字另有同类人名搭配支持。'}
-                          {trace.gentle.inferred && '两个字均未标为温润，根据真实男名的首尾搭配和字义推断整名风格。'}
+                          {'basis' in trace.gentle && trace.gentle.basis ? styleBasis[trace.gentle.basis]
+                            : trace.gentle.inferred ? '两字都没有所选风格标签，根据真实男名中的同位搭配和字义判断整名风格。'
+                            : 'indirect' in trace.gentle && trace.gentle.indirect !== undefined &&
+                              '这组名字在样本中有记录，另参考了两个字在相同位置搭配其他当代用字的情况。'}
+                          {'transition' in trace.gentle && trace.gentle.transition !== undefined &&
+                            <>连姓搭配倾向 {trace.gentle.transition.toFixed(2)}，近年字位倾向 {trace.gentle.recentUsage?.toFixed(2)}，
+                              意象或词组重合 {trace.gentle.repetition?.toFixed(2)}。这些信号已计入姓氏搭配。</>}
                           整名风格扣分由风格偏离 {trace.gentle.offStyle.toFixed(2)}
                           {trace.gentle.separationCost > 0 && <>（含更贴近其他风格的扣分 {trace.gentle.separationCost.toFixed(2)}）</>}
                           {trace.gentle.cadence > 0 && <>、整名连读 {trace.gentle.cadence.toFixed(2)}</>}
-                          {trace.gentle.family > 0 && <>、姓氏搭配 {trace.gentle.family.toFixed(2)}</>}
+                          {trace.gentle.family > 0 && <>、姓氏搭配 {trace.gentle.family.toFixed(2)}
+                            {'familyWeight' in trace.gentle && trace.gentle.familyWeight && <> × {trace.gentle.familyWeight}</>}</>}
+                          {'emphasis' in trace.gentle && !!trace.gentle.emphasis && <>、风格过强 {trace.gentle.emphasis.toFixed(2)}</>}
                           {trace.gentle.imbalance > 0 && <>、首尾搭配数量差异 {trace.gentle.imbalance.toFixed(2)}</>}
                           加上以下四项的最大值计算。
                           性别倾向不明确 {trace.gentle.uncertain.toFixed(2)}、日常用语 {trace.gentle.phrase.toFixed(2)}、

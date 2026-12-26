@@ -1,16 +1,14 @@
-import { fullNameWarning } from '../core/recommendation/nameUsage';
 import type { GeneratedName } from '../types';
 
 interface NameUsageNoticeProps {
   name: GeneratedName;
+  usage?: string;
   summary?: 'modern' | 'combined';
   onKeep?: (keep: string, exclude: string) => void;
 }
 
-export function NameUsageNotice({ name, summary, onKeep }: NameUsageNoticeProps) {
-  // Recheck older favorites, which may predate whole-name screening.
-  const reading = name.explanations?.ordinary.find((item) => item.id === 'name-naturalness');
-  const usage = fullNameWarning(name);
+export function NameUsageNotice({ name, usage, summary, onKeep }: NameUsageNoticeProps) {
+  const reading = name.explanations?.ordinary?.find((item) => item.id === 'name-naturalness');
   const warning = usage || (reading?.level === 'warning' && reading.summary);
   if (!warning) {
     if (!summary) return null;

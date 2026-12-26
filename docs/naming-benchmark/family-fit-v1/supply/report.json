@@ -1,0 +1,79 @@
+{
+  "snapshot": "adfb4b248674c08dd3125c3ddda5ad708bd74a2d5673e2ea5682d72628936984",
+  "review": "d15975e943ec81b1cec1b12b5d9676bb0e021325d8b0cd8afe2912ed460c6c04",
+  "count": 16,
+  "isolated": {
+    "catalog": {
+      "groups": {
+        "male温润": {
+          "candidates": 144,
+          "returned": 16,
+          "head": 16,
+          "unique": 1,
+          "repeats": 120,
+          "possible": 120,
+          "modern": 1346,
+          "grades": [
+            0,
+            16,
+            0
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 144,
+        "returned": 16,
+        "head": 16,
+        "unique": 1,
+        "repeats": 120,
+        "possible": 120,
+        "modern": 1346,
+        "grades": [
+          0,
+          16,
+          0
+        ],
+        "meanModern": 84.13
+      }
+    },
+    "trial": {
+      "groups": {
+        "male温润": {
+          "candidates": 144,
+          "returned": 16,
+          "head": 16,
+          "unique": 1,
+          "repeats": 120,
+          "possible": 120,
+          "modern": 1346,
+          "grades": [
+            0,
+            16,
+            0
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 144,
+        "returned": 16,
+        "head": 16,
+        "unique": 1,
+        "repeats": 120,
+        "possible": 120,
+        "modern": 1346,
+        "grades": [
+          0,
+          16,
+          0
+        ],
+        "meanModern": 84.13
+      }
+    },
+    "gate": {
+      "overlap": false,
+      "coverage": true,
+      "excellent": true,
+      "poor": true
+    }
+  }
+}

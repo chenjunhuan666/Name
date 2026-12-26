@@ -10,7 +10,11 @@ import { surnameFit } from './surnameUsage';
 import counts from './partner-gender.json';
 import { hasSparsePair, stylePairs, supportedPairs } from './stylePairs';
 import { gentleStyles, styleContrast, styleProfile, type StyleGender } from './styleEvidence';
-import { styleAdmission } from './styleAdmission';
+import { matchStyle, styleAdmission } from './styleAdmission';
+import { warmPeers } from './warmPeers';
+import { familyAdjustment, familyReading, recentPair, recentPairs } from './familyFit';
+import { malePairs, wholeMaleStyle } from './maleCohort';
+import { literaryStyle } from './literaryStyle';
 
 export { gentleStyles };
 
@@ -73,6 +77,11 @@ export function everydayConflict(reading: LanguageReading) {
 export interface StyleOptions {
   gentleStyle?: boolean | readonly NamingStyle[];
   styleGeneration?: true | 'supported';
+  warmPeers?: boolean;
+  familyFit?: 'catalog' | 'matched' | 'guarded';
+  maleCohort?: 'catalog' | 'balanced';
+  partnerModel?: 'supply' | 'contrast';
+  literary?: 'supply' | 'matched';
   warmBalance?: boolean;
   warmInference?: boolean;
   styleContrast?: boolean;
@@ -119,8 +128,11 @@ function build(library: NamingCharacter[], style: NamingStyle, options: StyleOpt
   const warm = (warmBalance || infer) && style === '温润';
   const separation = gender || infer || (compare && style !== '温润') ? styleContrast(library, style, gender) : undefined;
   const sparse = gender && options.styleGeneration === 'supported';
+  const modern = sparse && options.styleSupply && options.familyFit;
+  const cohort = modern && gender === 'masculine' && options.maleCohort;
   const extra = !options.styleSupply || !separation ? undefined :
-    sparse ? supportedPairs[gender] : gender === 'feminine' ? undefined : stylePairs;
+    cohort ? malePairs() : modern && gender ? recentPairs(gender) : sparse ? supportedPairs[gender] :
+      gender === 'feminine' ? undefined : stylePairs;
   const isExtra = (a: string, b: string) => !!extra?.get(a)?.includes(b);
   const byChar = new Map(library.map((c) => [c.char, c]));
   const profile = styleProfile(library, style, gender);
@@ -128,6 +140,9 @@ function build(library: NamingCharacter[], style: NamingStyle, options: StyleOpt
   const related = new Set(library.filter((c) => gentleStyles.some((tag) => c.styleTags.includes(tag))).map((c) => c.char));
   const strong = new Set(library.filter((c) => c.styleTags.includes('大气')).map((c) => c.char));
   const admission = gender && styleAdmission(gender, profile, related, strong);
+  const whole = cohort ? wholeMaleStyle(style, profile, strong, !!options.partnerModel) : undefined;
+  const peers = options.warmPeers && style === '温润' && gender === 'masculine' && sparse && extra
+    ? warmPeers(anchors, strong) : undefined;
   // A complete gloss is stronger than a substring. A different spelling
   // must retain a character in the same position and both Mandarin tones.
   const definitions = new Set(library.flatMap(meaningTerms).filter((term) => term.length === 2));
@@ -139,9 +154,10 @@ function build(library: NamingCharacter[], style: NamingStyle, options: StyleOpt
     readings.set(key, words);
   }
 
-  function accepts(a: string, b: string) {
+  function directMatch(a: string, b: string) {
     const first = anchors.has(a), last = anchors.has(b);
     const additional = isExtra(a, b);
+    if (modern && additional && gender && !supportedPairs[gender].get(a)?.includes(b)) return false;
     const small = !!(additional && sparse && hasSparsePair(a, b));
     if (additional && !small && !corroborated(a, b)) return false;
     if (admission) {
@@ -180,6 +196,12 @@ function build(library: NamingCharacter[], style: NamingStyle, options: StyleOpt
       pairContext.tendency(b, 'last', 'masculine', a) > 0;
   }
 
+  const literary = cohort && style === '儒雅' && options.literary ? literaryStyle(profile, strong) : undefined;
+  const evidence = peers || modern ? matchStyle(directMatch, isExtra, anchors, modern ? gender : undefined, peers, whole, literary)
+    : undefined;
+  function accepts(a: string, b: string) {
+    return evidence ? !!evidence.match(a, b) : directMatch(a, b);
+  }
   function assess(surname: string, a: string, b: string, reading = readLanguage(surname, a + b), ending?: PhoneticSyllable) {
     const history = pairContext.genderHistory(a, b);
     const additional = isExtra(a, b);
@@ -190,14 +212,47 @@ function build(library: NamingCharacter[], style: NamingStyle, options: StyleOpt
     const phrase = (experimental ? 1.5 : 1) * Math.max(definitions.has(a + b) ? 6 : soundsLike ? 3 : 0,
       reading.independent && reading.link >= 2 ? Math.min(4, reading.link) : 0, 1.5 * slotPressure);
     if (admission && gender) {
-      const gap = separation?.(a, b, history.direct === gender) ?? 0;
-      const fit = admission.assess(a, b, gap, phrase);
+      const match = evidence?.match(a, b);
+      const indirect = match?.support;
+      const network = match?.basis === 'network';
+      const inferred = match?.basis === 'shared' || match?.basis === 'joint' || (network && !anchors.has(a) && !anchors.has(b));
+      const mismatch = separation?.(a, b, history.direct === gender, inferred) ?? 0;
+      // Compare evidence on the same scale for both inferred registers.
+      // A direct tag in another register is still a reason to lower it.
+      // Overlap with a related style can affect preference, but the
+      // matched partners already establish an independent style signal.
+      const gap = network ? mismatch / 4 : options.partnerModel && inferred && style === '儒雅' ? mismatch / 2 : mismatch;
+      const fit = admission.assess(a, b, gap, phrase, indirect, inferred || network);
+      const expression = (!!peers || !!modern) && (definitions.has(a + b) ||
+        (reading.independent && reading.link >= 2 &&
+          (phrase >= 3 || reading.link > reading.usage || reading.dialogue.expression >= 1)));
       // A single light echo is not a fault. Penalise accumulated echoes
       // only, with the actual last syllable of this request's surname.
       const left = byChar.get(a), right = byChar.get(b);
-      const cadence = ending && left && right ? Math.max(0, cadenceCost(ending, left, right) - 1) / 2 : 0;
-      return { ...fit, cost: fit.cost + cadence, inferred: false, additional, imbalance: 0, cadence, family: 0,
-        conflict: everydayConflict(reading) && (!anchors.has(a) || !anchors.has(b) || additional) };
+      const balanced = cohort === 'balanced';
+      const contrast = balanced && options.partnerModel === 'contrast';
+      const calibrated = !!literary && options.literary === 'matched';
+      const echoes = ending && left && right ? cadenceCost(ending, left, right) : 0;
+      const cadence = Math.max(0, echoes - 1) * (contrast ? 1 : 0.5);
+      const matchFit = (modern === 'matched' || modern === 'guarded') && left && right
+        ? familyReading(surname, ending, byChar.get(surname), left, right, reading, contrast, calibrated)
+        : undefined;
+      const { family, emphasis } = familyAdjustment(matchFit, fit.pairing,
+        contrast ? 'contrast' : balanced ? 'balanced' : modern === 'guarded' ? 'guarded' : 'matched');
+      const familyWeight = calibrated ? 2 : 1;
+      return { ...fit, ...(indirect !== undefined && { indirect }), cost: fit.cost + cadence + familyWeight * family + emphasis,
+        ...(cohort && match && { basis: match.basis }),
+        ...(network && { breadth: match.breadth }),
+        ...(contrast && { emphasis }),
+        ...(calibrated && { familyWeight }),
+        ...(matchFit && { transition: balanced ? matchFit.relative : matchFit.fit,
+          recentUsage: matchFit.period, repetition: matchFit.repetition }),
+        ...(modern === 'guarded' && { guarded: true }),
+        ...(modern && { contemporary: recentPair(a, b, gender) }),
+        inferred, additional, imbalance: 0, cadence, family,
+        conflict: expression || ((inferred || network) && fit.pairing > 1.1) ||
+          (indirect !== undefined && (phrase >= 2 || fit.pairing > 2 || fit.offStyle > 2)) ||
+          (everydayConflict(reading) && (!anchors.has(a) || !anchors.has(b) || additional)) };
     }
     const partner = anchors.has(a) ? 1 : 0;
     const male = history.direct === 'masculine';
@@ -267,31 +322,40 @@ function build(library: NamingCharacter[], style: NamingStyle, options: StyleOpt
     const gap = separation?.(a, b, pairContext.expression(a, b) === (gender ?? 'masculine')) ?? 0;
     return Math.min(2, NATURAL_REFERENCE + 1 - naturalness, Math.max(0, gap - 0.8));
   }
-  return { accepts, assess, infer, extra, isExtra, tailCost };
+  return { accepts, assess, infer: infer || !!whole, extra, isExtra, tailCost, minimum: evidence?.minimum };
 }
 
 type Profile = ReturnType<typeof build>;
 export type GentleContext = ReturnType<typeof gentleContext>;
 const cache = new WeakMap<NamingCharacter[], Map<string, Profile>>();
 
-export function gentleContext(library: NamingCharacter[], style: NamingStyle, options: StyleOptions = {}, ending?: PhoneticSyllable,
-  gender?: StyleGender) {
+export function gentleContext(library: NamingCharacter[], style: NamingStyle, settings: StyleOptions = {}, ending?: PhoneticSyllable,
+  gender?: StyleGender, personalized = false) {
+  const options = personalized ? { ...settings, familyFit: undefined } : settings;
   const styles = cache.get(library) ?? new Map<string, Profile>();
   const variant = style === '温润' ? options.warmInference ? 'inferred' : options.warmBalance ? 'warm' : style
     : options.styleContrast ? style + '-contrast' : style;
   const model = style === '温润' ? options.warmModel : undefined;
   const key = variant + (options.styleSupply ? '-extended' : '') + (model ? '-' + model : '') +
-    (gender ? gender + options.styleGeneration : '');
+    (gender ? gender + options.styleGeneration + (options.familyFit ?? '') +
+      (options.maleCohort ?? '') + (options.partnerModel ?? '') + (options.literary ?? '') : '') +
+    (options.warmPeers && style === '温润' && gender === 'masculine' ? '-peers' : '');
   const context = styles.get(key) ?? build(library, style, options, gender);
   styles.set(key, context);
   cache.set(library, styles);
   // Only the corpus belongs in the cache. Bind the current pronunciation
   // and release policy separately for each request.
+  const assess = (surname: string, a: string, b: string, reading?: LanguageReading) =>
+    context.assess(surname, a, b, reading,
+      (model && context.infer) || (gender && options.styleGeneration === 'supported') ? ending : undefined);
+  const minimum = context.minimum;
   return {
     ...context,
-    assess: (surname: string, a: string, b: string, reading?: LanguageReading) =>
-      context.assess(surname, a, b, reading,
-        (model && context.infer) || (gender && options.styleGeneration === 'supported') ? ending : undefined),
+    assess,
+    allowFallback: minimum && ((name: GeneratedName) => {
+      const [a, b] = name.givenName;
+      return (name.scoreBreakdown.modern ?? 0) >= minimum(a, b) && !assess(name.surname, a, b).conflict;
+    }),
     tailCost: options.styleTail && options.styleContrast && style !== '温润' ? context.tailCost : undefined,
   };
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommitAtGeneration": "531fa140249b48430bb8a2cd4f4d56bfd60c0d21",
+  "sourceCommitAtGeneration": "f04edb9c5d93f1d160930d7994fc769d1b1d45b8",
   "provenance": "Commit identifies the checkout base, not a claim that working-tree changes are committed. Artifact hashes identify the release data. Check does not require HEAD equality.",
   "versions": {
     "STORAGE_SCHEMA_VERSION": 2,
@@ -12,8 +12,8 @@
   "artifacts": [
     {
       "path": "pnpm-lock.yaml",
-      "bytes": 64919,
-      "sha256": "434dc78d2b56c2fd777496e4cf9ddfa45ec6476e517a13033cc3225d33ae6e48"
+      "bytes": 65195,
+      "sha256": "3959979eb318e52b949073fb7c06d392e988548c8bbeaa006e141842edea2055"
     },
     {
       "path": "public/data/bazi/classical/di-tian-sui.json",

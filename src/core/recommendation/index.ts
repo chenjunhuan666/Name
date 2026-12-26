@@ -1,9 +1,11 @@
 import { FEATURES } from '../../config/featureFlags';
 import { GENERATOR_LIMITS } from '../../config/namingScore';
-import { attachNameExplanations } from '../explanation';
+import { matchesClassicSource, type ClassicPreference } from '../classics/classicRepository';
+import { attachNameExplanations } from '../explanation/nameExplanation';
 import { isDefaultWeights, normalizeWeights } from '../scoreWeights';
+import { isValidSurname } from '../validators/surnameValidator';
 import type { GenerateNamesOptions } from '../naming/nameGenerator';
-import type { ClassicSource, ClassicWork, GeneratedName, NamingPreference, NamingStyle } from '../../types';
+import type { ClassicWork, GeneratedName, NamingStyle } from '../../types';
 import { selectRetrievalCandidates } from '../naming/retrieval/candidateSelector';
 import { combinedSelection, compareScores, prepareCombinations } from './combinedNames';
 import type { DailyOrder } from './dailyOrder';
@@ -25,12 +27,6 @@ export interface RecommendationResult {
   matchedStyle?: NamingStyle;
 }
 
-type ClassicPreference = Exclude<NamingPreference['classicPreference'], 'none' | undefined>;
-const classicGroups: Record<ClassicSource, ClassicPreference> = {
-  shijing: 'shijing', chuci: 'chuci', tang: 'tang', songci: 'song',
-  lunyu: 'confucian', mengzi: 'confucian', zhouyi: 'confucian', zhuangzi: 'taoist',
-};
-
 // The classic repository caches phrase indexes by array identity. Keep a
 // single scoped array per source snapshot, never across library reloads.
 const scopedWorks = new WeakMap<ClassicWork[], Map<ClassicPreference, ClassicWork[]>>();
@@ -41,7 +37,7 @@ function selectWorks({ classicWorks, preference }: GenerateNamesOptions) {
   const groups = scopedWorks.get(classicWorks) ?? new Map<ClassicPreference, ClassicWork[]>();
   const cached = groups.get(selected);
   if (cached) return cached;
-  const works = classicWorks.filter(({ source }) => classicGroups[source] === selected);
+  const works = classicWorks.filter(({ source }) => matchesClassicSource(source, selected));
   groups.set(selected, works);
   scopedWorks.set(classicWorks, groups);
   return works;
@@ -96,8 +92,9 @@ function run(
   const scoreWeights = weights && !isDefaultWeights(weights) ? weights : undefined;
   const expand = config.masculineFit && mode === 'everyday' && !scoreWeights
     ? selectStyleSource(styleSource, options.preference, config) : undefined;
-  const infer = config.warmInference && expand?.style === '温润';
-  if (!surname || (infer ? expand.eligible.length < 2 : options.characters.length < (expand ? 1 : 2)) || limit <= 0) {
+  const infer = (config.warmInference && expand?.style === '温润') ||
+    (config.maleCohort && config.familyFit && expand?.gender === 'masculine' && !reference && !options.preferDistinct);
+  if (!isValidSurname(surname) || (infer ? expand.eligible.length < 2 : options.characters.length < (expand ? 1 : 2)) || limit <= 0) {
     return { names: [], source: mode };
   }
   // Scope works before the phrase index keeps only the strongest reference.
@@ -115,9 +112,11 @@ function run(
     diagnostics.retrieval = { input: request.characters.length, selected: shortlist.length, expanded: false };
   }
 
+  const styleContext = expand &&
+    gentleContext(expand.library, expand.style, config, pronunciations?.find((c) => c.char === ending), expand.gender,
+      !!reference || !!request.preferDistinct);
   function select(source: RecommendationMode) {
-    const gentle = source === 'everyday' && expand
-      ? gentleContext(expand.library, expand.style, config, pronunciations?.find((c) => c.char === ending), expand.gender) : undefined;
+    const gentle = source === 'everyday' ? styleContext : undefined;
     // Keep the completion policy for a requested character. Charging its
     // naturalness or repeated tone here would penalize the user's choice.
     const rerank = source === 'everyday' && !scoreWeights && required === 0 && usesContemporaryStyle(request.preference);
@@ -130,6 +129,12 @@ function run(
     const everydayLimit = rerank ? Math.max(limit, GENERATOR_LIMITS.defaultResultLimit) : limit;
     const { target, policy } = source === 'combined'
       ? combinedSelection(required, limit) : { target: everydayLimit, policy: undefined };
+    // An automatic fallback must not bring back rejected phrases.
+    const allow = styleContext?.allowFallback;
+    if (policy && allow) {
+      const accept = policy.accept;
+      policy.accept = (names, name) => allow(name) && accept(names, name);
+    }
     function choose(input: PairRequest) {
       const pool = source === 'everyday' ? prepareEverydayPairs(input, reference, scorer, masculine && config.masculineAdmission, config.candidateSubset)
         : prepareCombinations(expand?.gender ? { ...input, fallbackGender: expand.gender } : input, scorer, replay);
@@ -243,6 +248,11 @@ const defaults: EngineConfig = {
   dailyOrder: 'supported',
   styleGeneration: 'supported',
   fineOrder: true,
+  warmPeers: true,
+  familyFit: 'guarded',
+  maleCohort: 'balanced',
+  partnerModel: 'contrast',
+  literary: 'matched',
 };
 const production = createRecommendationEngine(defaults);
 const warmPreview = createRecommendationEngine({ ...defaults, gentleStyle: true, warmInference: true });

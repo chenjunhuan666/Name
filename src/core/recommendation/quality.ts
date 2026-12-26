@@ -47,8 +47,11 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
     ? selectStyleSource(request.styleSource, request.preference, config) : undefined;
   const scope = source === 'everyday' ? styleRequest : undefined;
   const ending = [...request.surname.trim()].at(-1);
-  const gentle = scope && gentleContext(scope.library, scope.style, diagnostics.config,
-    request.pronunciations?.find((c) => c.char === ending), scope.gender);
+  const context = styleRequest && diagnostics.stages[0]?.source === 'everyday'
+    ? gentleContext(styleRequest.library, styleRequest.style, config,
+      request.pronunciations?.find((c) => c.char === ending), styleRequest.gender,
+      request.favoritePreference?.surname === request.surname.trim() || !!request.preferDistinct) : undefined;
+  const gentle = scope && context;
   const allowed = new Set((scope ? scope.eligible : request.characters).map(({ char }) => char));
   const violations: string[] = [];
   const fine = gentle && scope?.gender && config.dailyOrder === 'supported' && !request.preferDistinct &&
@@ -69,6 +72,7 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
         required.some((char) => !givenName.includes(char)) ||
         [first, last].some((char) => excluded.has(char) || !allowed.has(char))) fail('违反用字条件');
     if (!name.homophoneAssessment.safe) fail('命中负面谐音');
+    if (!scope && context?.allowFallback && !context.allowFallback(name)) fail('自动回退绕过温润男名筛选');
     if (diagnostics.config.dailyOrder && required.length < 2 && wordReading(...characters)?.fixed) fail('固定词语占据自动推荐');
     if (required.length < 2 && pairUsage().popularity(givenName, request.preferDistinct, required.length === 1).reason) {
       fail('命中高频搭配或读音');
@@ -106,8 +110,9 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
     const assessment = gentle?.assess(name.surname, first, last);
     if (gentle && scope && assessment) {
       const anchored = characters.some((c) => c.styleTags.includes(scope.style));
-      if (assessment.conflict || !gentle.accepts(first, last) ||
-          (!anchored && (!gentle.infer || (!additional && pairContext.expression(first, last) !== 'masculine'))) ||
+      if (assessment.conflict || !gentle.accepts(first, last) || row.naturalness.score < (gentle.minimum?.(first, last) ?? 0) ||
+          (!anchored && (!gentle.infer || !assessment.inferred ||
+            (!additional && pairContext.expression(first, last) !== 'masculine'))) ||
           (Object.keys(assessment) as (keyof typeof assessment)[]).some((k) => row.gentle?.[k] !== assessment[k])) {
         fail('整名风格校验失败');
       }

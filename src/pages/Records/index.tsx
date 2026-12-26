@@ -19,8 +19,9 @@ function formatLocalDateTime(value: string): string {
 }
 
 export function RecordsPage() {
-  const { state, dispatch } = useNaming();
+  const { state, dispatch, loadingRecords, recordsReady } = useNaming();
   const navigate = useNavigate();
+  if (loadingRecords) return <p className="pageWidth innerPage" role="status">正在读取本地记录…</p>;
 
   return (
     <div className="pageWidth innerPage">
@@ -30,6 +31,11 @@ export function RecordsPage() {
         description="在这里查看收藏的姓名、最近浏览和起名记录。所有记录只保存在当前浏览器。"
       />
 
+      {!!state.quarantinedCount && (
+        <p className="libraryMessage libraryMessageWarning" role="status">
+          已隔离 {state.quarantinedCount} 条异常记录，原始内容保留在本机。其余记录可正常查看和保存。
+        </p>
+      )}
       <section className="localRecordSummary" aria-label="本地记录统计">
         <article>
           <strong>{state.favorites.length}</strong>
@@ -69,10 +75,11 @@ export function RecordsPage() {
                 <footer>
                   <button
                     className="favoriteButton"
+                    disabled={!recordsReady}
                     onClick={() =>
                       dispatch({
-                        type: 'TOGGLE_FAVORITE',
-                        payload: favorite,
+                        type: 'SET_FAVORITE',
+                        payload: { record: favorite, saved: false },
                       })
                     }
                     type="button"
@@ -106,6 +113,7 @@ export function RecordsPage() {
           {state.namingHistory.length ? (
             <button
               className="quietButton"
+              disabled={!recordsReady}
               onClick={() => dispatch({ type: 'CLEAR_NAMING_HISTORY' })}
               type="button"
             >
@@ -170,6 +178,7 @@ export function RecordsPage() {
           {state.recentViews.length ? (
             <button
               className="quietButton"
+              disabled={!recordsReady}
               onClick={() => dispatch({ type: 'CLEAR_RECENT_VIEWS' })}
               type="button"
             >

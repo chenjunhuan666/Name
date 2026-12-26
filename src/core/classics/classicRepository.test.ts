@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ClassicWork } from '../../types';
 import {
   createClassicPhraseIndex,
+  createClassicLibraryLoader,
+  sourcesForPreference,
   findClassicReference,
   loadClassicCharacterSources,
   loadClassicLibrary,
@@ -304,6 +306,140 @@ describe('Phase 6 典籍标签与 D 级单字来源', () => {
 });
 
 describe('典籍资源降级加载', () => {
+  it.each([404, 410, 503])('分包 HTTP %i 时按需重查索引，复用正常分包', async (status) => {
+    let repaired = false;
+    const fetch = vi.fn(async (url: string) => {
+      if (url.endsWith('index.json')) return { ok: true, json: async () => ({ packages: [
+        { source: 'shijing', path: repaired && status !== 503 ? 'new.json' : 'old.json', workCount: 1, available: true },
+        { source: 'chuci', path: 'good.json', workCount: 1, available: true },
+      ] }) };
+      if (url.endsWith('old.json') && (!repaired || status !== 503)) return { ok: false, status };
+      return { ok: true, json: async () => url.endsWith('good.json') ? [{ ...sampleWorks[0], source: 'chuci' }] : sampleWorks };
+    });
+    vi.stubGlobal('fetch', fetch);
+    const load = createClassicLibraryLoader();
+    expect((await load()).warnings).toEqual([`shijing 典籍分包加载失败（HTTP ${status}）`]);
+    repaired = true;
+    const [all, selected] = await Promise.all([load(), load(['shijing'])]);
+    expect(all.warnings).toEqual([]);
+    expect(selected.works).toEqual(sampleWorks);
+    const count = (file: string) => fetch.mock.calls.filter(([url]) => url.endsWith(file)).length;
+    expect(count('index.json')).toBe(status === 503 ? 1 : 2);
+    expect(count('good.json')).toBe(1);
+    expect(count('old.json')).toBe(status === 503 ? 2 : 1);
+  });
+
+  it.each(['缺失', '禁用', '数量不符'])('所选来源索引%s时重新校验索引，只下载需要恢复的分包', async (issue) => {
+    let indexes = 0;
+    const fetch = vi.fn(async (url: string) => {
+      if (url.endsWith('index.json')) {
+        const first = ++indexes === 1;
+        const packages = [
+          { source: 'shijing', path: 'a.json', workCount: 1, available: true },
+          ...(!first || issue !== '缺失' ? [{ source: 'songci', path: 'b.json',
+            workCount: first && issue === '数量不符' ? 2 : 1, available: !first || issue !== '禁用' }] : []),
+        ];
+        return { ok: true, json: async () => ({ packages }) };
+      }
+      return { ok: true, json: async () => url.endsWith('a.json') ? sampleWorks : [{ ...sampleWorks[0], source: 'songci' }] };
+    });
+    vi.stubGlobal('fetch', fetch);
+    const load = createClassicLibraryLoader();
+    const partial = await load(['shijing', 'songci']);
+    expect(partial.works).toEqual(sampleWorks);
+    expect(partial.warnings[0]).toContain('songci');
+    const [full, strict] = await Promise.all([load(['shijing', 'songci']), load(['songci'])]);
+    expect(full.warnings).toEqual([]);
+    expect(full.works.map(({ source }) => source)).toEqual(['shijing', 'songci']);
+    expect(strict.works.map(({ source }) => source)).toEqual(['songci']);
+    expect(indexes).toBe(2);
+    expect(fetch.mock.calls.filter(([url]) => url.endsWith('a.json'))).toHaveLength(1);
+    expect(fetch.mock.calls.filter(([url]) => url.endsWith('b.json'))).toHaveLength(issue === '数量不符' ? 2 : 1);
+  });
+
+  it('索引条目异常仅影响对应来源，索引修复后保留可用分包缓存', async () => {
+    let repaired = false;
+    const fetch = vi.fn(async (url: string) => {
+      const packages = [
+        { source: 'shijing', path: 'a.json', workCount: 1, available: true },
+        { source: 'songci', path: repaired ? 'b.json' : undefined, workCount: 1, available: true },
+        ...(repaired ? [] : [null, { source: 'unknown', available: false }]),
+      ];
+      const data = url.endsWith('index.json') ? { packages } : url.endsWith('a.json') ? sampleWorks
+        : [{ ...sampleWorks[0], source: 'songci' }];
+      return { ok: true, json: async () => data };
+    });
+    vi.stubGlobal('fetch', fetch);
+    const load = createClassicLibraryLoader();
+    const partial = await load();
+    expect(partial.works).toEqual(sampleWorks);
+    expect(partial.warnings).toEqual(['songci 典籍索引条目格式错误', '典籍索引条目格式错误']);
+    expect(await load(['shijing'])).toEqual({ works: sampleWorks, warnings: [] });
+    expect(await load(['songci'])).toEqual({ works: [], warnings: ['songci 典籍索引条目格式错误'] });
+    repaired = true;
+    expect((await load()).works.map(({ source }) => source)).toEqual(['shijing', 'songci']);
+    expect(fetch.mock.calls.filter(([url]) => !url.endsWith('index.json')).map(([url]) => url.split('/').pop()))
+      .toEqual(['a.json', 'b.json']);
+  });
+
+  it('按典籍分组等待，慢分包不拖住已完成的作品，缓存并发请求', async () => {
+    const packages = [
+      { source: 'shijing', path: 'a.json', workCount: 1, available: true },
+      { source: 'songci', path: 'b.json', workCount: 1, available: true },
+    ];
+    let release!: () => void;
+    const blocked = new Promise<void>((resolve) => { release = resolve; });
+    const fetch = vi.fn(async (url: string) => {
+      if (url.endsWith('b.json')) await blocked;
+      const data = url.endsWith('index.json') ? { packages } : url.endsWith('a.json') ? sampleWorks
+        : [{ ...sampleWorks[0], source: 'songci' }];
+      return { ok: true, json: async () => data };
+    });
+    vi.stubGlobal('fetch', fetch);
+    const load = createClassicLibraryLoader();
+    const all = load();
+    expect((await load(sourcesForPreference('shijing'))).works).toEqual(sampleWorks);
+    expect(sourcesForPreference('confucian')).toEqual(['lunyu', 'mengzi', 'zhouyi']);
+    release();
+    expect((await all).works.map((item) => item.source)).toEqual(['shijing', 'songci']);
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
+  it.each([{ lines: undefined }, { lines: [12] }, { source: 'tang' }, { imageryNames: [{}] }])(
+    '隔离内容异常但条数正确的分包并仅重试失败文件 %j', async (bad) => {
+      const packages = [
+        { source: 'shijing', path: 'a.json', workCount: 1, available: true },
+        { source: 'chuci', path: 'b.json', workCount: 1, available: true },
+      ];
+      let failed = true;
+      const fetch = vi.fn(async (url: string) => ({
+        ok: true,
+        json: async () => url.endsWith('index.json') ? { packages } : url.endsWith('a.json') ? sampleWorks
+          : [{ ...sampleWorks[0], source: 'chuci', ...(failed ? bad : {}) }],
+      }));
+      vi.stubGlobal('fetch', fetch);
+      const load = createClassicLibraryLoader();
+      const partial = await load();
+      expect(partial.works).toEqual(sampleWorks);
+      expect(partial.warnings[0]).toContain('chuci');
+      failed = false;
+      expect((await load()).works).toHaveLength(2);
+      expect(fetch).toHaveBeenCalledTimes(4);
+    },
+  );
+
+  it('索引首次返回 503 后允许重新获取', async () => {
+    const fetch = vi.fn().mockResolvedValueOnce({ ok: false, status: 503 })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({
+        packages: [{ source: 'shijing', path: 'a.json', workCount: 1, available: true }],
+      }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => sampleWorks });
+    vi.stubGlobal('fetch', fetch);
+    const load = createClassicLibraryLoader();
+    expect((await load()).warnings[0]).toContain('503');
+    expect((await load()).works).toEqual(sampleWorks);
+  });
+
   it('单个典籍分包失败时保留已成功分包并返回诊断', async () => {
     const availableWork = sampleWorks[0];
     vi.stubGlobal(

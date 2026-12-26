@@ -168,6 +168,7 @@ export function selectNames(
     const { first, last } = pair;
     const result = proposal.verified ?? scorer.verify(first, last);
     if (!result) continue;
+    if (request.gentle?.minimum && result.naturalness.score < request.gentle.minimum(first.char, last.char)) continue;
     const { name, cost } = result;
     // Keep the first sound window intact. Changing its first choices
     // reserves syllables and removes entire families of later candidates.

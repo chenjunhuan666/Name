@@ -6,6 +6,37 @@ export function digest(value) {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex');
 }
 
+// Continue checking the release defaults while replaying the exact
+// earlier configuration. Never run a new generator on a frozen subset.
+export function version21Config({ literary, ...prior }) {
+  if (literary !== 'matched') throw new Error('儒雅男名搭配配置漂移');
+  return prior;
+}
+
+export function version20Config(config) {
+  const { partnerModel, ...prior } = version21Config(config);
+  if (partnerModel !== 'contrast') throw new Error('男名同位搭配配置漂移');
+  return prior;
+}
+
+export function version19Config(config) {
+  const { maleCohort, ...prior } = version20Config(config);
+  if (maleCohort !== 'balanced') throw new Error('整名风格配置漂移');
+  return prior;
+}
+
+export function version18Config(config) {
+  const { familyFit, ...prior } = version19Config(config);
+  if (familyFit !== 'guarded') throw new Error('整名匹配默认配置漂移');
+  return prior;
+}
+
+export function version17Config(config) {
+  const { warmPeers, ...prior } = version18Config(config);
+  if (warmPeers !== true) throw new Error('温润男名默认配置漂移');
+  return prior;
+}
+
 // Never read the sealed evaluation sets. The validation labels are joined
 // after ranking, not supplied to the generators.
 export async function loadScenarios(root, server) {

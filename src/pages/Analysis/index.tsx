@@ -5,7 +5,7 @@ import { ExplanationPanel } from '../../components/ExplanationPanel';
 import { PageIntro } from '../../components/PageIntro';
 import { PhaseNotice } from '../../components/PhaseNotice';
 import { FEATURES } from '../../config/featureFlags';
-import { createBaziExplanationBundle } from '../../core/explanation';
+import { createBaziExplanationBundle } from '../../core/explanation/baziExplanation';
 import { explainTenGodOccurrence } from '../../core/bazi/tenGods';
 import { FIVE_ELEMENTS } from '../../data/fiveElements';
 import { findBaziRule } from '../../data/baziRules';
@@ -27,10 +27,11 @@ const hiddenRoleLabels = {
 } as const;
 
 export function AnalysisPage() {
-  const { state, dispatch } = useNaming();
+  const { state, dispatch, loadingRecords } = useNaming();
   const navigate = useNavigate();
   const [selectedElement, setSelectedElement] = useState<FiveElement | null>(null);
   const { analysis, bazi, birthInfo, calendarResult } = state;
+  if (!analysis && loadingRecords) return <p className="pageWidth innerPage" role="status">正在读取本地排盘记录…</p>;
 
   const filterNamesByElement = (element: FiveElement) => {
     dispatch({ type: 'UPDATE_NAME_FILTERS', payload: { element } });

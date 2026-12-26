@@ -1,0 +1,336 @@
+{
+  "snapshot": "064bab0c536a9d36cf22d6c03bf0efb6d81f31e65f3f6a3c5807e4a11375fd27",
+  "review": "c80481f0ee2d28af896af50e84151d74ba79abcd4ea16b758401ab7e790ba3d0",
+  "count": 390,
+  "isolated": {
+    "baseline": {
+      "groups": {
+        "male温润": {
+          "candidates": 6192,
+          "returned": 0,
+          "head": 0,
+          "unique": 0,
+          "repeats": 0,
+          "possible": 0,
+          "modern": 0,
+          "grades": [
+            0,
+            0,
+            0
+          ]
+        },
+        "male儒雅": {
+          "candidates": 21472,
+          "returned": 16,
+          "head": 16,
+          "unique": 1,
+          "repeats": 120,
+          "possible": 120,
+          "modern": 1345,
+          "grades": [
+            0,
+            16,
+            0
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 27664,
+        "returned": 16,
+        "head": 16,
+        "unique": 1,
+        "repeats": 120,
+        "possible": 120,
+        "modern": 1345,
+        "grades": [
+          0,
+          16,
+          0
+        ],
+        "meanModern": 84.06
+      },
+      "inferred": 0,
+      "inferredHead": [
+        0,
+        0,
+        0
+      ]
+    },
+    "catalog": {
+      "groups": {
+        "male温润": {
+          "candidates": 7424,
+          "returned": 80,
+          "head": 80,
+          "unique": 6,
+          "repeats": 561,
+          "possible": 600,
+          "modern": 7099,
+          "grades": [
+            0,
+            64,
+            16
+          ]
+        },
+        "male儒雅": {
+          "candidates": 22144,
+          "returned": 32,
+          "head": 32,
+          "unique": 2,
+          "repeats": 240,
+          "possible": 240,
+          "modern": 2801,
+          "grades": [
+            0,
+            32,
+            0
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 29568,
+        "returned": 112,
+        "head": 112,
+        "unique": 8,
+        "repeats": 801,
+        "possible": 840,
+        "modern": 9900,
+        "grades": [
+          0,
+          96,
+          16
+        ],
+        "meanModern": 88.39
+      },
+      "inferred": 96,
+      "inferredHead": [
+        0,
+        80,
+        16
+      ]
+    },
+    "trial": {
+      "groups": {
+        "male温润": {
+          "candidates": 7424,
+          "returned": 80,
+          "head": 80,
+          "unique": 6,
+          "repeats": 545,
+          "possible": 600,
+          "modern": 7095,
+          "grades": [
+            0,
+            64,
+            16
+          ]
+        },
+        "male儒雅": {
+          "candidates": 22144,
+          "returned": 32,
+          "head": 32,
+          "unique": 2,
+          "repeats": 240,
+          "possible": 240,
+          "modern": 2801,
+          "grades": [
+            0,
+            32,
+            0
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 29568,
+        "returned": 112,
+        "head": 112,
+        "unique": 8,
+        "repeats": 785,
+        "possible": 840,
+        "modern": 9896,
+        "grades": [
+          0,
+          96,
+          16
+        ],
+        "meanModern": 88.36
+      },
+      "inferred": 96,
+      "inferredHead": [
+        0,
+        80,
+        16
+      ]
+    },
+    "gate": {
+      "variety": false,
+      "excellent": true
+    }
+  },
+  "full": {
+    "baseline": {
+      "groups": {
+        "male温润": {
+          "candidates": 25552,
+          "returned": 904,
+          "head": 80,
+          "unique": 29,
+          "repeats": 160,
+          "possible": 600,
+          "modern": 7331,
+          "grades": [
+            0,
+            57,
+            23
+          ]
+        },
+        "male儒雅": {
+          "candidates": 126000,
+          "returned": 960,
+          "head": 80,
+          "unique": 35,
+          "repeats": 113,
+          "possible": 600,
+          "modern": 7329,
+          "grades": [
+            0,
+            41,
+            39
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 151552,
+        "returned": 1864,
+        "head": 160,
+        "unique": 64,
+        "repeats": 273,
+        "possible": 1200,
+        "modern": 14660,
+        "grades": [
+          0,
+          98,
+          62
+        ],
+        "meanModern": 91.63
+      },
+      "inferred": 0,
+      "inferredHead": [
+        0,
+        0,
+        0
+      ]
+    },
+    "catalog": {
+      "groups": {
+        "male温润": {
+          "candidates": 30944,
+          "returned": 960,
+          "head": 80,
+          "unique": 35,
+          "repeats": 99,
+          "possible": 600,
+          "modern": 7295,
+          "grades": [
+            0,
+            38,
+            42
+          ]
+        },
+        "male儒雅": {
+          "candidates": 128496,
+          "returned": 960,
+          "head": 80,
+          "unique": 30,
+          "repeats": 135,
+          "possible": 600,
+          "modern": 7348,
+          "grades": [
+            0,
+            44,
+            36
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 159440,
+        "returned": 1920,
+        "head": 160,
+        "unique": 65,
+        "repeats": 234,
+        "possible": 1200,
+        "modern": 14643,
+        "grades": [
+          0,
+          82,
+          78
+        ],
+        "meanModern": 91.52
+      },
+      "inferred": 378,
+      "inferredHead": [
+        0,
+        21,
+        30
+      ]
+    },
+    "trial": {
+      "groups": {
+        "male温润": {
+          "candidates": 30944,
+          "returned": 960,
+          "head": 80,
+          "unique": 32,
+          "repeats": 99,
+          "possible": 600,
+          "modern": 7302,
+          "grades": [
+            0,
+            41,
+            39
+          ]
+        },
+        "male儒雅": {
+          "candidates": 128496,
+          "returned": 960,
+          "head": 80,
+          "unique": 38,
+          "repeats": 93,
+          "possible": 600,
+          "modern": 7335,
+          "grades": [
+            0,
+            41,
+            39
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 159440,
+        "returned": 1920,
+        "head": 160,
+        "unique": 70,
+        "repeats": 192,
+        "possible": 1200,
+        "modern": 14637,
+        "grades": [
+          0,
+          82,
+          78
+        ],
+        "meanModern": 91.48
+      },
+      "inferred": 349,
+      "inferredHead": [
+        0,
+        18,
+        31
+      ]
+    },
+    "gate": {
+      "overlap": true,
+      "excellent": true,
+      "poor": true
+    }
+  }
+}

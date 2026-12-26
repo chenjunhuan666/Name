@@ -1,7 +1,7 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
-import { digest, loadScenarios } from './lib/recommendation-scenarios.mjs';
+import { digest, loadScenarios, version17Config } from './lib/recommendation-scenarios.mjs';
 import { acceptanceProtocol } from './lib/recommendation-acceptance.mjs';
 import { protocol as original, expandedProtocol, cadenceProtocol, supportProtocol, queueFor, reviewStyles } from './lib/style-review.mjs';
 
@@ -140,8 +140,8 @@ async function capture(stage, split, pass) {
     const config = stage === 'before' ? (cadence ? preview : v11) : stage === 'trial' ? trial : v12;
     if (stage === 'release' && version === 4) {
       const input = prepareRecommendation(library, '', undefined, { ...defaults, style: '温润', warmPreview: true });
-      const release = inspectRecommendations({ characters: [], surname: '' }).diagnostics.config;
-      const actual = inspectRecommendations(input).diagnostics.config;
+      const release = version17Config(inspectRecommendations({ characters: [], surname: '' }).diagnostics.config);
+      const actual = version17Config(inspectRecommendations(input).diagnostics.config);
       const expected = { ...v12, ...(pass.literary && { styleTail: 'guarded' }) };
       const warm = { ...expected, gentleStyle: true, warmInference: true, ...(pass.warm && { warmModel: 'support' }) };
       // Replay the exact historical ranking. The subsequent ordering layer

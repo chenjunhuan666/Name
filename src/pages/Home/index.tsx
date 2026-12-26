@@ -14,6 +14,7 @@ import { analyzeBazi } from '../../core/bazi/strengthAnalysis';
 import { useLiveCelestialTime } from '../../core/calendar/liveCelestialTime';
 import { createNamingHistoryRecord } from '../../core/storage/namingPersistence';
 import { validateBaziInput } from '../../core/validators/baziValidator';
+import { isValidSurname, surnameError } from '../../core/validators/surnameValidator';
 import type { BaziInputErrors } from '../../core/validators/baziValidator';
 import { useNaming } from '../../store/useNaming';
 import type { Bazi, BaziAnalysis, BirthInfo, Gender, InputMode, PillarKey } from '../../types';
@@ -32,12 +33,11 @@ const processSteps = [
 ] as const;
 
 export function HomePage() {
-  const { state, dispatch } = useNaming();
+  const { state, dispatch, markInputEdited } = useNaming();
   const surnameId = useId();
   const navigate = useNavigate();
-  const [baziValues, setBaziValues] = useState(() =>
-    baziToInputValues(state.bazi),
-  );
+  const [draft, setBaziValues] = useState<ReturnType<typeof baziToInputValues>>();
+  const baziValues = draft ?? baziToInputValues(state.bazi);
   const [baziErrors, setBaziErrors] = useState<BaziInputErrors>({});
   const [formMessage, setFormMessage] = useState('');
   const [ritualPayload, setRitualPayload] = useState<{
@@ -62,7 +62,8 @@ export function HomePage() {
   };
 
   const updateBaziValue = (key: PillarKey, value: string) => {
-    setBaziValues((current) => ({ ...current, [key]: value }));
+    markInputEdited();
+    setBaziValues({ ...baziValues, [key]: value });
     setBaziErrors((current) => {
       const nextErrors = { ...current };
       delete nextErrors[key];
@@ -77,8 +78,8 @@ export function HomePage() {
     const normalizedSurname = state.surname.trim();
     const validation = validateBaziInput(baziValues);
 
-    if (!/^[\u3400-\u9fff]{1,2}$/u.test(normalizedSurname)) {
-      setFormMessage('请输入 1～2 个汉字作为姓氏');
+    if (!isValidSurname(normalizedSurname)) {
+      setFormMessage(surnameError);
       setBaziErrors(validation.isValid ? {} : validation.errors);
       return;
     }
@@ -119,8 +120,8 @@ export function HomePage() {
   const submitBirthInfo = async (birthInfo: BirthInfo) => {
     const normalizedSurname = state.surname.trim();
 
-    if (!/^[\u3400-\u9fff]{1,2}$/u.test(normalizedSurname)) {
-      setFormMessage('请输入 1～2 个汉字作为姓氏');
+    if (!isValidSurname(normalizedSurname)) {
+      setFormMessage(surnameError);
       return;
     }
 
@@ -256,7 +257,6 @@ export function HomePage() {
               <span>姓氏</span>
               <input
                 id={surnameId}
-                maxLength={2}
                 onChange={(event) =>
                   dispatch({ type: 'SET_SURNAME', payload: event.target.value })
                 }
@@ -297,8 +297,9 @@ export function HomePage() {
               )}
             >
               <BirthForm
+                key={state.birthInfo ? 'restored' : 'new'}
                 initialValue={state.birthInfo}
-                onChange={() => setFormMessage('')}
+                onChange={() => { markInputEdited(); setFormMessage(''); }}
                 onSubmit={submitBirthInfo}
                 submitError={formMessage}
               />

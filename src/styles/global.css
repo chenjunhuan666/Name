@@ -290,6 +290,28 @@ select:focus-visible {
   letter-spacing: 0.16em;
 }
 
+.storageNotice {
+  position: fixed;
+  z-index: 100;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.8rem 1rem;
+  background: var(--paper-elevated);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: 0.6rem;
+  box-shadow: 0 4px 24px #0003;
+}
+
+.storageNotice button {
+  margin-left: 1em;
+  color: var(--gold-dark);
+  text-decoration: underline;
+}
+
 .pageWidth {
   position: relative;
   width: min(1180px, calc(100% - 48px));

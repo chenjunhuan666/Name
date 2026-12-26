@@ -1,0 +1,171 @@
+{
+  "config": {
+    "dynamicRetrieval": false,
+    "rankingModel": "v2",
+    "pairedRanking": true,
+    "refineOrder": true,
+    "masculineFit": true,
+    "gentleStyle": [
+      "清雅",
+      "书卷",
+      "儒雅"
+    ],
+    "styleContrast": true,
+    "styleSupply": true,
+    "styleTail": "guarded",
+    "dailyOrder": "supported",
+    "styleGeneration": "supported",
+    "fineOrder": true,
+    "warmPeers": true,
+    "familyFit": "guarded",
+    "maleCohort": "balanced",
+    "partnerModel": "contrast"
+  },
+  "split": "06aa22c2091adf5f9d80298c3f1155350d2ed705d5185328ebe396f46022a084",
+  "rows": [
+    {
+      "surname": "赫",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "初",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "栗",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "况",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "畅",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "漆",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "伦",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "融",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "揭",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "丛",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "弋",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "英",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "须",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "由",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "暴",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    },
+    {
+      "surname": "钦",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [],
+      "inferred": [],
+      "candidates": 1203,
+      "modern": []
+    }
+  ]
+}

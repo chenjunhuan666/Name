@@ -24,6 +24,10 @@ export interface NameFilters {
   visibleLimit: 30 | 60;
 }
 
+export function parseCharacterInput(value: string) {
+  return [...new Set(Array.from(value).filter((char) => /\p{Script=Han}/u.test(char)))];
+}
+
 export function canPreviewWarm(filters: Pick<NameFilters, 'mode' | 'style' | 'classicPreference' | 'scoreWeights' | 'includeCharacters'>,
   gender: Gender | 'all') {
   return filters.mode === 'everyday' && gender === 'male' && filters.style === '温润' &&

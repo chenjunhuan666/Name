@@ -1,10 +1,11 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { NamePairUsage } from '../../components/NamePairUsage';
 import { NameUsageNotice } from '../../components/NameUsageNotice';
 import { PageIntro } from '../../components/PageIntro';
 import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
 import { createFavoriteNameRecord } from '../../core/storage/namingPersistence';
+import { isValidSurname, surnameError } from '../../core/validators/surnameValidator';
 import type { NameFilters } from '../../store/nameFilters';
 import { useNaming } from '../../store/useNaming';
 import { NameFiltersPanel } from './NameFiltersPanel';
@@ -19,32 +20,68 @@ const sortOptions = [
   { label: '常用程度', value: 'rarity' },
 ] as const;
 type SortKey = NameFilters['sortBy'];
+// Browser Back restores the original history entry, without the detail link's return state.
+let lastOpened: { key: string; id: string } | undefined;
 
 export function NamesPage() {
-  const { state, dispatch } = useNaming();
+  const { state, loadingRecords } = useNaming();
+  if (isValidSurname(state.surname)) return <Recommendations />;
+  return (
+    <div className="pageWidth innerPage">
+      <PageIntro eyebrow="姓名推荐" title="请先填写姓氏"
+        description={loadingRecords && !state.surname ? '正在读取本地起名记录…' : surnameError + '，也可以只填姓氏直接查看推荐。'}
+        aside={<Link to="/" className="secondaryButton">返回首页填写</Link>} />
+    </div>
+  );
+}
+
+function Recommendations() {
+  const { state, dispatch, recordsReady } = useNaming();
   const gender = state.nameFilters.gender ?? state.gender;
   const location = useLocation();
   const { mode, classicPreference, sortBy, visibleLimit, favoritePreference, preferDistinct, scoreWeights } = state.nameFilters;
   const {
-    isLoading, loadError, classicLoadWarning,
-    libraryCharacters, filteredCharacters, visibleCharacters,
-    source, matchedStyle, generatedNames, visibleNames, everydayOrder, bothSpecified, showGenderHint,
+    isLoading, isUpdatingView, displayedSort, provisional, loadError, classicLoadWarning, retry, retryClassics, refreshing,
+    classicProgress, classicUnavailable, waitingForSelectedClassic,
+    libraryCharacters, filteredCharacterCount, visibleCharacters,
+    source, matchedStyle, generatedNames, visibleNames, notices, everydayOrder, bothSpecified, showGenderHint,
   } = useNameRecommendations();
   const favoriteIds = useMemo(() => new Set(state.favorites.map(({ name }) => name.id)), [state.favorites]);
+  const positionedLocation = useRef<string | undefined>(undefined);
 
-  // Wait for the cards once on return. Later filter and sort changes should
-  // leave the user at the control they are using.
+  // A target missing from the ordinary batch can still appear after enrichment.
+  // Once the user takes control, a delayed response must not move the page.
   useEffect(() => {
-    if (isLoading) return;
-    const id: unknown = location.state?.returnNameId;
-    const card = typeof id === 'string' && document.getElementById(`candidate-${id}`);
-    if (card) {
-      card.scrollIntoView({ block: 'center' });
-      card.focus({ preventScroll: true });
-    } else {
+    if (positionedLocation.current === location.key) return;
+    const id: unknown = lastOpened?.key === location.key ? lastOpened.id : location.state?.returnNameId;
+    const done = () => { positionedLocation.current = location.key; };
+    if (typeof id !== 'string') {
+      done();
       window.scrollTo(0, 0);
+      return;
     }
-  }, [isLoading, location]);
+    const events = ['wheel', 'touchmove', 'pointerdown', 'keydown'];
+    const stop = () => events.forEach((event) => window.removeEventListener(event, cancel));
+    function cancel() {
+      done();
+      stop();
+    }
+    events.forEach((event) => window.addEventListener(event, cancel, { passive: true }));
+    const frame = requestAnimationFrame(() => {
+      if (positionedLocation.current === location.key || isLoading || isUpdatingView) return;
+      const card = document.getElementById(`candidate-${id}`);
+      if (!card && provisional) return;
+      cancel();
+      if (card) {
+        card.scrollIntoView({ block: 'center' });
+        card.focus({ preventScroll: true });
+      } else window.scrollTo(0, 0);
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      stop();
+    };
+  }, [isLoading, isUpdatingView, provisional, location, visibleNames]);
 
   function updateFilters(payload: Partial<NameFilters>) {
     dispatch({ type: 'UPDATE_NAME_FILTERS', payload });
@@ -66,7 +103,7 @@ export function NamesPage() {
       <NameFiltersPanel libraryCharacters={libraryCharacters} bothSpecified={bothSpecified} />
       {import.meta.env.DEV && state.surname && <Link to="/dev/quality">查看本次推荐评测</Link>}
 
-      <section className="generatedNamesPanel" aria-busy={isLoading}>
+      <section className="generatedNamesPanel" aria-busy={isLoading || isUpdatingView}>
         <div className="generatedNamesHeading">
           <div>
             <p className="eyebrow">双字姓名</p>
@@ -74,8 +111,8 @@ export function NamesPage() {
               {!state.surname ? '等待姓氏信息' : bothSpecified ? '指定用字预览' : `为${state.surname}姓宝宝精选`}
             </h2>
             <p aria-live="polite">
-              {isLoading
-                ? '正在组合候选名…'
+              {isUpdatingView ? '正在更新排序和显示数量，暂时显示上次结果。' : isLoading
+                ? waitingForSelectedClassic ? '正在加载所选典籍…' : '正在组合候选名…'
                 : loadError
                   ? '姓名生成暂不可用'
                   : `共 ${generatedNames.length} 个候选名${scoreWeights ? ' · 自定义权重' : ''}`}
@@ -110,15 +147,16 @@ export function NamesPage() {
           </label>
         </div>
 
-        {sortBy === 'modern' && visibleNames.length > 0 && (
+        {displayedSort === 'modern' && visibleNames.length > 0 && (
           <p className="libraryMessage">
             按「现代审美」分重排当前候选，连姓考虑日常读法、用字搭配和年代感。分数相同时优先展示综合分高的名字。
           </p>
         )}
         {matchedStyle && visibleNames.length > 0 && (
           <p className="libraryMessage">
-            「{matchedStyle}」按整名匹配。{matchedStyle === '温润' && state.nameFilters.warmPreview && gender === 'male'
-              ? '结合真实男名的首尾搭配和字义判断，部分名字的单字没有温润标签。'
+            「{matchedStyle}」按整名匹配。{gender === 'male' &&
+              visibleNames.some((name) => !name.characters.some((c) => c.styleTags.includes(matchedStyle)))
+              ? '部分名字的两个字都没有该风格标签。推荐时参考了真实男名中的搭配习惯、字义和连姓读音。'
               : '至少一个字体现该风格，另一个字参考同类人名中首字和尾字的实际搭配。'}
           </p>
         )}
@@ -146,15 +184,20 @@ export function NamesPage() {
         {classicLoadWarning ? (
           <p className="libraryMessage libraryMessageWarning" role="status">
             {classicLoadWarning}
+            <button className="quietButton" type="button" onClick={retryClassics} disabled={refreshing}>
+              {refreshing ? '正在重试典籍…' : '重试典籍'}
+            </button>
           </p>
         ) : null}
+        {classicProgress && <p className="libraryMessage" role="status">{classicProgress}</p>}
 
         {loadError ? (
           <p className="libraryMessage" role="alert">
             {loadError}
+            <button className="quietButton" type="button" onClick={retry}>重新生成</button>
           </p>
         ) : visibleNames.length ? (
-          <div className="nameResultGrid">
+          <div className="nameResultGrid" inert={isUpdatingView}>
             {visibleNames.map((name) => (
               <article className="nameResultCard" id={`candidate-${name.id}`} key={name.id} tabIndex={-1}>
                 <header>
@@ -162,7 +205,7 @@ export function NamesPage() {
                     <p>{name.pinyin}</p>
                     <h3>{name.fullName}</h3>
                   </div>
-                  {sortBy === 'modern' ? (
+                  {displayedSort === 'modern' ? (
                     <strong aria-label={`整名自然度 ${name.scoreBreakdown.modern} 分`}>
                       {name.scoreBreakdown.modern}
                       <small>自然度</small>
@@ -178,13 +221,14 @@ export function NamesPage() {
                 <p className="nameToneLine">
                   声调 {name.tones.join(' - ')}
                   {!everydayOrder && ` · 音律 ${name.scoreBreakdown.phonetic}`}
-                  {sortBy === 'modern' && ` · 综合分 ${name.score}`}
+                  {displayedSort === 'modern' && ` · 综合分 ${name.score}`}
                   {name.homophoneAssessment.matches.length > 0 && ' · 有近音提示，请查看详情'}
                 </p>
-                {(preferDistinct || bothSpecified) && <NamePairUsage given={name.givenName} compact />}
+                {(preferDistinct || bothSpecified) && <NamePairUsage given={name.givenName} usage={notices?.[name.id]?.usage} compact />}
                 <NameUsageNotice
                   name={name}
-                  summary={sortBy === 'modern' ? 'modern' : source === 'combined' ? 'combined' : undefined}
+                  usage={notices?.[name.id]?.warning}
+                  summary={displayedSort === 'modern' ? 'modern' : source === 'combined' ? 'combined' : undefined}
                   onKeep={bothSpecified ? (keep, exclude) => updateFilters({
                     includeCharacters: keep,
                     excludeCharacters: state.nameFilters.excludeCharacters + exclude,
@@ -235,18 +279,20 @@ export function NamesPage() {
                   <div className="nameCardActions">
                     <button
                       aria-pressed={favoriteIds.has(name.id)}
+                      disabled={!recordsReady && favoriteIds.has(name.id)}
                       className="favoriteButton"
                       onClick={() =>
                         dispatch({
-                          type: 'TOGGLE_FAVORITE',
-                          payload: createFavoriteNameRecord(name),
+                          type: 'SET_FAVORITE',
+                          payload: { record: createFavoriteNameRecord(name), saved: !favoriteIds.has(name.id) },
                         })
                       }
                       type="button"
                     >
                       {favoriteIds.has(name.id) ? '已收藏' : '收藏'}
                     </button>
-                    <Link className="textLink" to={`/names/${name.id}`}>
+                    <Link className="textLink" to={`/names/${name.id}`}
+                      onClick={() => { lastOpened = { key: location.key, id: name.id }; }}>
                       查看详情 →
                     </Link>
                   </div>
@@ -255,7 +301,9 @@ export function NamesPage() {
             ))}
           </div>
         ) : isLoading ? (
-          <p className="libraryMessage">正在读取本地字库与读音索引…</p>
+          <p className="libraryMessage">{waitingForSelectedClassic ? '正在等待所选典籍的出处数据…' : '正在生成当前条件下的候选…'}</p>
+        ) : classicUnavailable ? (
+          <p className="libraryMessage" role="status">所选典籍暂不可用。可将典籍筛选切换到「不限典籍」，查看普通推荐。</p>
         ) : (
           <p className="libraryMessage">
             {state.surname.trim()
@@ -283,7 +331,7 @@ export function NamesPage() {
                 ? '正在加载…'
                 : loadError
                   ? '加载失败'
-                  : `${filteredCharacters.length} / ${libraryCharacters.length} 字`}
+                  : `${filteredCharacterCount} / ${libraryCharacters.length} 字`}
             </p>
           </div>
 
@@ -319,14 +367,14 @@ export function NamesPage() {
               })}
             </div>
           ) : isLoading ? (
-            <p className="libraryMessage">正在读取本地汉字数据…</p>
+            <p className="libraryMessage">{waitingForSelectedClassic ? '正在等待所选典籍…' : '正在准备当前条件下的候选用字…'}</p>
           ) : (
             <p className="libraryMessage">
               当前条件没有匹配字符，请放宽五行、风格或生僻度条件。
             </p>
           )}
 
-          {filteredCharacters.length > visibleCharacters.length ? (
+          {filteredCharacterCount > visibleCharacters.length ? (
             <p className="libraryFootnote">
               这里只展示前 {visibleCharacters.length} 个字，推荐时会使用所有符合筛选条件的字。
             </p>
@@ -339,6 +387,7 @@ export function NamesPage() {
           <p>
             每批推荐中，名的第一个字只出现一次，指定的包含字除外。「现代审美」会连姓考虑年代感、搭配习惯和日常用语。可在上方「评分权重」调整八项占比。
           </p>
+          <p>部分姓名统计基于世界魔方协会（WCA）拥有并维护的<a href="https://worldcubeassociation.org/results">公开比赛成绩</a>，截至 2026 年 12 月 23 日。参赛年份不代表出生年份，样本不能用于估算全国重名率。</p>
           <ul>
             {NAMING_SCORE_DIMENSIONS.map((dimension) => (
               <li key={dimension.key}>

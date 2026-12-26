@@ -16,7 +16,7 @@ import { createSeasonalEvidence } from './seasonalStrength';
 import { resolveStrength } from './strengthResolver';
 import { createSupportEvidence } from './support';
 import { analyzeBasicTiaohou } from './tiaohou';
-import { createBaziExplanationBundle } from '../../explanation';
+import { createBaziExplanationBundle } from '../../explanation/baziExplanation';
 
 function summarizeEvidence(
   evidence: readonly StrengthEvidence[],

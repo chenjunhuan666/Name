@@ -1,0 +1,308 @@
+{
+  "snapshot": "bd39b4f6edc376b854680771f141830d22f441f53792ffe49b841eef7e977fc5",
+  "review": "23f4abb3fe24c754519398afdb5dcf45fa88110133084a4583b83bc175e6274a",
+  "count": 215,
+  "isolated": {
+    "baseline": {
+      "groups": {
+        "male儒雅": {
+          "candidates": 19248,
+          "returned": 0,
+          "head": 0,
+          "unique": 0,
+          "repeats": 0,
+          "possible": 0,
+          "modern": 0,
+          "grades": [
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 19248,
+        "returned": 0,
+        "head": 0,
+        "unique": 0,
+        "repeats": 0,
+        "possible": 0,
+        "modern": 0,
+        "grades": [
+          0,
+          0,
+          0
+        ],
+        "meanModern": null
+      },
+      "inferred": 0,
+      "inferredHead": [
+        0,
+        0,
+        0
+      ],
+      "uniqueReturned": 0,
+      "network": {
+        "distinct": 0,
+        "head": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "catalog": {
+      "groups": {
+        "male儒雅": {
+          "candidates": 23936,
+          "returned": 709,
+          "head": 80,
+          "unique": 20,
+          "repeats": 217,
+          "possible": 600,
+          "modern": 7243,
+          "grades": [
+            0,
+            59,
+            21
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 23936,
+        "returned": 709,
+        "head": 80,
+        "unique": 20,
+        "repeats": 217,
+        "possible": 600,
+        "modern": 7243,
+        "grades": [
+          0,
+          59,
+          21
+        ],
+        "meanModern": 90.54
+      },
+      "inferred": 231,
+      "inferredHead": [
+        0,
+        25,
+        15
+      ],
+      "uniqueReturned": 81,
+      "network": {
+        "distinct": 81,
+        "head": [
+          0,
+          59,
+          21
+        ]
+      }
+    },
+    "trial": {
+      "groups": {
+        "male儒雅": {
+          "candidates": 23936,
+          "returned": 714,
+          "head": 80,
+          "unique": 20,
+          "repeats": 217,
+          "possible": 600,
+          "modern": 7243,
+          "grades": [
+            0,
+            59,
+            21
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 23936,
+        "returned": 714,
+        "head": 80,
+        "unique": 20,
+        "repeats": 217,
+        "possible": 600,
+        "modern": 7243,
+        "grades": [
+          0,
+          59,
+          21
+        ],
+        "meanModern": 90.54
+      },
+      "inferred": 235,
+      "inferredHead": [
+        0,
+        24,
+        17
+      ],
+      "uniqueReturned": 79,
+      "network": {
+        "distinct": 79,
+        "head": [
+          0,
+          59,
+          21
+        ]
+      }
+    },
+    "gate": {
+      "variety": true,
+      "excellent": true,
+      "filled": true,
+      "poor": true
+    }
+  },
+  "full": {
+    "baseline": {
+      "groups": {
+        "male儒雅": {
+          "candidates": 128496,
+          "returned": 960,
+          "head": 80,
+          "unique": 34,
+          "repeats": 142,
+          "possible": 600,
+          "modern": 7334,
+          "grades": [
+            0,
+            33,
+            47
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 128496,
+        "returned": 960,
+        "head": 80,
+        "unique": 34,
+        "repeats": 142,
+        "possible": 600,
+        "modern": 7334,
+        "grades": [
+          0,
+          33,
+          47
+        ],
+        "meanModern": 91.67
+      },
+      "inferred": 71,
+      "inferredHead": [
+        0,
+        2,
+        2
+      ],
+      "uniqueReturned": 310,
+      "network": {
+        "distinct": 0,
+        "head": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "catalog": {
+      "groups": {
+        "male儒雅": {
+          "candidates": 145184,
+          "returned": 960,
+          "head": 80,
+          "unique": 34,
+          "repeats": 113,
+          "possible": 600,
+          "modern": 7333,
+          "grades": [
+            0,
+            33,
+            47
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 145184,
+        "returned": 960,
+        "head": 80,
+        "unique": 34,
+        "repeats": 113,
+        "possible": 600,
+        "modern": 7333,
+        "grades": [
+          0,
+          33,
+          47
+        ],
+        "meanModern": 91.66
+      },
+      "inferred": 239,
+      "inferredHead": [
+        0,
+        8,
+        8
+      ],
+      "uniqueReturned": 326,
+      "network": {
+        "distinct": 100,
+        "head": [
+          0,
+          7,
+          8
+        ]
+      }
+    },
+    "trial": {
+      "groups": {
+        "male儒雅": {
+          "candidates": 145184,
+          "returned": 960,
+          "head": 80,
+          "unique": 36,
+          "repeats": 95,
+          "possible": 600,
+          "modern": 7333,
+          "grades": [
+            0,
+            29,
+            51
+          ]
+        }
+      },
+      "totals": {
+        "candidates": 145184,
+        "returned": 960,
+        "head": 80,
+        "unique": 36,
+        "repeats": 95,
+        "possible": 600,
+        "modern": 7333,
+        "grades": [
+          0,
+          29,
+          51
+        ],
+        "meanModern": 91.66
+      },
+      "inferred": 240,
+      "inferredHead": [
+        0,
+        5,
+        9
+      ],
+      "uniqueReturned": 329,
+      "network": {
+        "distinct": 100,
+        "head": [
+          0,
+          4,
+          9
+        ]
+      }
+    },
+    "gate": {
+      "overlap": true,
+      "excellent": true,
+      "poor": true
+    }
+  }
+}

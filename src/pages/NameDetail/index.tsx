@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { ExplanationPanel } from '../../components/ExplanationPanel';
 import { NameLookupLink, NamePairUsage } from '../../components/NamePairUsage';
@@ -8,10 +8,9 @@ import { PhaseNotice } from '../../components/PhaseNotice';
 import { FEATURES } from '../../config/featureFlags';
 import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
 import { daoistAudio } from '../../core/audio/daoistAudio';
-import { explainNameForDisplay } from '../../core/explanation';
+import { savedNameExplanations } from '../../core/explanation/savedNameExplanations';
 import { exportDaoistNameScroll } from '../../core/export/nameScrollExporter';
-import { fullNameWarning } from '../../core/recommendation/nameUsage';
-import { conversationExamples } from '../../core/recommendation/conversation';
+import type { NameDetailResponse } from '../../core/recommendation/workerProtocol';
 import { weightsFor } from '../../core/scoreWeights';
 import {
   createFavoriteNameRecord,
@@ -19,12 +18,14 @@ import {
 } from '../../core/storage/namingPersistence';
 import { daoistTheme } from '../../core/theme/daoistTheme';
 import { useNaming } from '../../store/useNaming';
+import { requestNameDetails } from '../Names/recommendationWorkerClient';
 
 export function NameDetailPage() {
   const { nameId } = useParams();
   const { state: navigation } = useLocation();
-  const { state, dispatch } = useNaming();
+  const { state, dispatch, loadingRecords, recordsReady } = useNaming();
   const [exportStatus, setExportStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const recordedNameId = useRef<string | undefined>(undefined);
   const current = state.generatedNames.find(({ id }) => id === nameId);
   const favorite = state.favorites.find(({ name }) => name.id === nameId)?.name;
   const recent = state.recentViews.find(({ name }) => name.id === nameId)?.name;
@@ -34,25 +35,38 @@ export function NameDetailPage() {
   const isFavorite = state.favorites.some(
     ({ name: favorite }) => favorite.id === nameId,
   );
-  const warning = name && fullNameWarning(name);
-  const advancedExplanations =
-    FEATURES.advancedExplanation && name
-      ? explainNameForDisplay(name, warning)
-      : undefined;
+  // IndexedDB creates fresh objects on every sync. Compare only this name's
+  // content, including its saved scores and evidence, not its ID alone.
+  const snapshotKey = useMemo(() => name && JSON.stringify(name), [name]);
+  const getSnapshot = useEffectEvent(() => name);
+  const [response, setResponse] = useState<{ key: string; data: NameDetailResponse }>();
+  const details = response?.key === snapshotKey ? response?.data : undefined;
+  const advancedExplanations = FEATURES.advancedExplanation
+    ? details?.explanations ?? savedNameExplanations(name?.explanations)
+    : undefined;
+
+  useEffect(() => {
+    const target = getSnapshot();
+    if (target && snapshotKey) return requestNameDetails(target, (data) => setResponse({ key: snapshotKey, data }));
+  }, [snapshotKey]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [nameId]);
 
   useEffect(() => {
-    if (name) {
+    if (!recordsReady && name !== current) return;
+    const previous = recordedNameId.current;
+    recordedNameId.current = name?.id;
+    if (name && name.id !== previous) {
       dispatch({
         type: 'RECORD_NAME_VIEW',
         payload: createRecentNameViewRecord(name),
       });
     }
-  }, [dispatch, name]);
+  }, [dispatch, name, current, recordsReady]);
 
+  if (!name && loadingRecords) return <p className="pageWidth innerPage" role="status">正在读取本地姓名记录…</p>;
   if (!name) {
     return (
       <div className="pageWidth innerPage">
@@ -97,11 +111,12 @@ export function NameDetailPage() {
           <div className="detailHeroActions">
             <button
               aria-pressed={isFavorite}
+              disabled={isFavorite && !recordsReady}
               className="favoriteButton favoriteButton--detail"
               onClick={() =>
                 dispatch({
-                  type: 'TOGGLE_FAVORITE',
-                  payload: createFavoriteNameRecord(name),
+                  type: 'SET_FAVORITE',
+                  payload: { record: createFavoriteNameRecord(name), saved: !isFavorite },
                 })
               }
               type="button"
@@ -138,28 +153,31 @@ export function NameDetailPage() {
         </div>
       </section>
 
+      {details?.error && <p className="libraryMessage libraryMessageWarning" role="alert">{details.error}</p>}
       {advancedExplanations ? (
         <ExplanationPanel
+          key={name.id}
           bundle={advancedExplanations}
           description="普通解释看连读和日常使用，专业解释可核对搭配样本、分数和权重。"
           title={`${name.fullName}的用字与读音`}
         />
-      ) : (
+      ) : details && (
         <>
-          <NameUsageNotice name={name} />
-          <NamePairUsage given={name.givenName} />
+          <NameUsageNotice name={name} usage={details?.warning} />
+          <NamePairUsage given={name.givenName} usage={details?.usage} minimumPairSamples={details?.minimumPairSamples} />
         </>
       )}
       <section className="conversationExamples contentCard" aria-label="日常称呼试读">
         <h2>日常称呼试读</h2>
         <dl>
-          {conversationExamples(name).map(({ id, label, text, hint, kind }) => (
+          {details?.examples?.map(({ id, label, text, hint, kind }) => (
             <div key={id}>
               <dt>{label}</dt>
               <dd>{text}{hint && <small>{kind} · {hint}。</small>}</dd>
             </div>
           ))}
         </dl>
+        {!details && <p role="status">正在准备试读和用字提示…</p>}
         {advancedExplanations && <p className="namePairUsage"><NameLookupLink /></p>}
       </section>
       <section className="nameCharacterDetails" aria-label="单字解释">
@@ -205,7 +223,7 @@ export function NameDetailPage() {
         })}
       </section>
 
-      {!advancedExplanations ? (
+      {!advancedExplanations && details ? (
         <>
           <section className="detailGrid">
         <article className="contentCard detailCard">

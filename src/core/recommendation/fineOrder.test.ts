@@ -26,6 +26,16 @@ it('多组连锁同音仍留在各自十名内，后续每项最多位移四位�
   }
 });
 
+it('只有连姓优势时可以打破平局，不能以整名语感、叫法或搭配退步换位', () => {
+  const compare = (change: Partial<typeof head[number]>) => planFineOrder(names.slice(0, 2), [
+    { ...head[0], order: 0, familyCost: 1 },
+    { ...head[1], order: 1, familyCost: 0, ...change },
+  ]);
+  expect(compare({})).toEqual([1, 0]);
+  for (const risk of [{ naturalness: 89 }, { marked: 1 }, { voice: 0.5 }]) expect(compare(risk)).toEqual([0, 1]);
+  expect(compare({ order: 2, voice: 0.5 })).toEqual([1, 0]);
+});
+
 it('轻微的连读特点不构成障碍，明确的性别、听写和整名风险不得靠加分抵消', () => {
   const compare = (change: Partial<typeof head[number]>) =>
     planFineOrder(names.slice(0, 2), [head[0], { ...head[1], ...change }]);

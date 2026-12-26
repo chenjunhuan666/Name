@@ -1,7 +1,7 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
-import { digest, loadScenarios } from './lib/recommendation-scenarios.mjs';
+import { digest, loadScenarios, version17Config } from './lib/recommendation-scenarios.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const archive = new URL('../docs/naming-benchmark/', import.meta.url);
@@ -116,7 +116,8 @@ async function capture(runtime, load, full = false, replayFine = false) {
   for (const { request } of full ? [] : runtime.scenarios) {
     if (!protocol.styles.includes(request.styleSource?.style)) continue;
     if (protocol.surnames.includes(request.surname)) throw new Error('开发姓氏重叠');
-    const regular = second ? inspectRecommendations(request) : createRecommendationEngine(firstTrial).inspect(request);
+    const regular = createRecommendationEngine(second ? { ...v15, styleGeneration: 'supported', fineOrder: true } : firstTrial)
+      .inspect(request);
     for (const n of regular.names) {
       if (candidateSubset.delete(n.givenName)) exposed.add(n.givenName);
     }
@@ -128,7 +129,7 @@ async function capture(runtime, load, full = false, replayFine = false) {
       for (const style of protocol.styles) {
         const filters = { ...runtime.initialNameFilters, gender, style };
         const request = runtime.prepareRecommendation(runtime.library, surname, undefined, filters);
-        const { fineOrder, ...live } = inspectRecommendations({ ...request, surname: '' }).diagnostics.config;
+        const { fineOrder, ...live } = version17Config(inspectRecommendations({ ...request, surname: '' }).diagnostics.config);
         if (!fineOrder || digest(live) !== digest({ ...v15, styleGeneration: 'supported' })) throw new Error('默认配置漂移');
         const run = (config) => {
           const result = createRecommendationEngine({ ...config, candidateSubset }).inspect(request);

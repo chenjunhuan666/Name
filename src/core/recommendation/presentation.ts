@@ -3,7 +3,7 @@ import { filterCharacters } from '../characters/characterRepository';
 import { collectStyleExamples } from './favoritePreference';
 import { gentleStyles } from './gentleStyle';
 import type { RecommendationRequest } from './index';
-import type { NameFilters } from './filters';
+import { parseCharacterInput, type NameFilters } from './filters';
 import type { CharacterPronunciation, ClassicWork, ElementTendency, Gender, GeneratedName, NamingCharacter } from '../../types';
 
 export { defaultSort, initialNameFilters } from './filters';
@@ -16,10 +16,6 @@ export interface RecommendationLibrary {
   characters: NamingCharacter[];
   pronunciations: CharacterPronunciation[];
   classicWorks: ClassicWork[];
-}
-
-function parseCharacterInput(value: string) {
-  return [...new Set(Array.from(value).filter((char) => /\p{Script=Han}/u.test(char)))];
 }
 
 // Production and offline runs must agree on who can enter the candidate pool.

@@ -1,7 +1,8 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
-import { digest, loadScenarios } from './lib/recommendation-scenarios.mjs';
+import { digest, loadScenarios, version17Config } from './lib/recommendation-scenarios.mjs';
+import { labelsFor, previousPool, show } from './lib/style-holdout.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const archive = new URL('../docs/naming-benchmark/', import.meta.url);
@@ -29,37 +30,6 @@ const initial = {
 const protocol = transfer ? { ...initial, genders: ['male'], styles: ['温润'],
   surnames: [...'京戈宦利晁麻弓羊党公韶奉凤扶官修言越植索鹿步智国茹展尧普惠阳幸容'] } : initial;
 
-// Recreate the preceding pool in its original order. Its entire output,
-// including the unrestricted diagnostic and both arms, is now development.
-async function previousPool() {
-  const v1 = await prior('style-generation-v1/frozen');
-  const v2 = await prior('style-generation-v2/frozen');
-  const split = await prior('style-generation-v2/split');
-  const families = new Set([...split.families, ...split.protocol.surnames]);
-  if (transfer) for (const s of initial.surnames) families.add(s);
-  if (protocol.surnames.some((s) => families.has(s)) || new Set(protocol.surnames).size !== protocol.surnames.length) {
-    throw new Error('姓氏已使用');
-  }
-  const used = new Set([...split.removed, ...(await prior('style-generation-v1/split')).removed,
-    ...(await prior('daily-order-v2/split')).removed, ...(await prior('unseen-v1/split')).development,
-    ...(await prior('style-balance-v2/split')).supplement.development, ...v1.exposed, ...v2.exposed]);
-  function discard(snapshot) {
-    for (const { prior, next } of snapshot.rows) {
-      for (const g of [...(prior.order ?? prior), ...(next.order ?? next)]) used.add(g);
-    }
-  }
-  discard(v1);
-  discard(await prior('daily-order-v2/frozen'));
-  const { pairs } = JSON.parse(await readFile(new URL('../src/core/recommendation/style-sparse.json', import.meta.url), 'utf8'));
-  const sparse = Object.values(pairs).flatMap((table) => Object.entries(table)
-    .flatMap(([a, endings]) => [...endings].map((b) => a + b))).sort().filter((g) => digest(['sparse', g])[0] >= '4');
-  const previous = [...(await prior('style-balance-v4/split')).held, ...sparse].filter((g) => !used.has(g));
-  if (digest(previous) !== v2.hash) throw new Error('前序样本来源漂移');
-  discard(v2);
-  for (const g of (await prior('style-generation-v2/full')).exposed) used.add(g);
-  return { catalog: new Set(previous.filter((g) => !used.has(g))), families: [...families].sort() };
-}
-
 // Independently test the ordering function where the catalogue has been
 // exhausted. These invented combinations are never inserted in a library,
 // counted as observations, or pooled with real recommendations.
@@ -85,7 +55,7 @@ async function probes(runtime, load) {
 }
 
 async function splitPool(runtime, load, freeze) {
-  const { catalog, families } = await previousPool();
+  const { catalog, families } = await previousPool(prior, protocol.surnames, transfer ? initial.surnames : []);
   const raw = await probes(runtime, load);
   const probe = new Set(raw.filter((g) => digest(['fine', g])[0] >= '4'));
   let removed;
@@ -153,7 +123,7 @@ async function capture(runtime, load, pools, trial) {
   const { evaluateRecommendations } = await load('quality');
   const { READING_GAP } = await load('selectNames');
   const { normalizePinyin } = await server.ssrLoadModule('/src/core/naming/phonetic.ts');
-  const config = trial ? inspectRecommendations({ surname: '', characters: [] }).diagnostics.config : v16;
+  const config = trial ? version17Config(inspectRecommendations({ surname: '', characters: [] }).diagnostics.config) : v16;
   const engine = createRecommendationEngine({ ...config, candidateSubset: pools?.catalog });
   const rows = [];
   for (const [i, surname] of (pools ? protocol.surnames : ['陈', ...protocol.surnames]).entries()) {
@@ -178,7 +148,7 @@ async function capture(runtime, load, pools, trial) {
           rows.push({ surname, gender, style, source, order, modern: names.slice(0, protocol.depth).map((n) => n.scoreBreakdown.modern),
             scores: digest(members.sort((a, b) => a[0].localeCompare(b[0], 'zh-CN'))) });
         };
-        const result = !pools && trial ? inspectRecommendations(request) : engine.inspect(request);
+        const result = engine.inspect(request);
         const { violations } = evaluateRecommendations(request, result, filters);
         if (result.source !== 'everyday' || violations.length) throw new Error('目录校验失败 ' + violations.join(' '));
         saveRow(result.names, 'catalog', pools?.catalog);
@@ -234,18 +204,6 @@ const headOf = (row) => row.order.slice(0, protocol.depth);
 function gradeQueue(baseline) {
   const items = new Set(baseline.rows.flatMap((row) => headOf(row).map((g) => key(row, g))));
   return [...items].sort((a, b) => a.slice(0, 3).localeCompare(b.slice(0, 3), 'zh-CN') || byHash(a, b));
-}
-
-function show(queue, data) {
-  console.log(digest(data), digest(queue), queue.length);
-  for (let i = 0; i < queue.length; i += 10) console.log(i / 10 + 1, queue.slice(i, i + 10).join(' '));
-}
-
-function labelsFor(queue, review, data, alphabet) {
-  const labels = [...review.labels.join('')];
-  if (review.snapshot !== digest(data) || review.queue !== digest(queue) || labels.length !== queue.length ||
-      labels.some((label) => !alphabet.includes(label))) throw new Error('冻结名单或评阅标签错误');
-  return new Map(queue.map((item, i) => [item, labels[i]]));
 }
 
 // Pair only once, before looking at either order. Changing rank cannot

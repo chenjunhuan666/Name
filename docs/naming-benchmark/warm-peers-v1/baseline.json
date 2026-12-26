@@ -1,0 +1,743 @@
+{
+  "config": {
+    "dynamicRetrieval": false,
+    "rankingModel": "v2",
+    "pairedRanking": true,
+    "refineOrder": true,
+    "masculineFit": true,
+    "gentleStyle": [
+      "清雅",
+      "书卷",
+      "儒雅"
+    ],
+    "styleContrast": true,
+    "styleSupply": true,
+    "styleTail": "guarded",
+    "dailyOrder": "supported",
+    "styleGeneration": "supported",
+    "fineOrder": true
+  },
+  "split": "8711ed2075d898c8e37ab5cd5a41902ead0e65950e052fcb8404fbe25fe711ec",
+  "rows": [
+    {
+      "source": "catalog",
+      "surname": "楼",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "家先",
+        "善浩",
+        "思宝"
+      ],
+      "modern": [
+        84,
+        88,
+        84,
+        83
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "shard",
+      "surname": "楼",
+      "candidates": 23,
+      "order": [
+        "善浩"
+      ],
+      "modern": [
+        84
+      ],
+      "beforeFine": [
+        1
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "胥",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "善浩",
+        "思奎",
+        "家先"
+      ],
+      "modern": [
+        84,
+        84,
+        85,
+        88
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "shard",
+      "surname": "胥",
+      "candidates": 20,
+      "order": [],
+      "modern": [],
+      "beforeFine": [],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "冀",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "家先",
+        "思奎",
+        "善浩"
+      ],
+      "modern": [
+        84,
+        88,
+        85,
+        84
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "shard",
+      "surname": "冀",
+      "candidates": 27,
+      "order": [
+        "思昌"
+      ],
+      "modern": [
+        79
+      ],
+      "beforeFine": [
+        1
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "姬",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "善浩",
+        "家先",
+        "思宝"
+      ],
+      "modern": [
+        84,
+        84,
+        88,
+        83
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "shard",
+      "surname": "姬",
+      "candidates": 17,
+      "order": [],
+      "modern": [],
+      "beforeFine": [],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "佟",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "家先",
+        "善浩",
+        "思宝"
+      ],
+      "modern": [
+        84,
+        88,
+        84,
+        83
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "shard",
+      "surname": "佟",
+      "candidates": 24,
+      "order": [],
+      "modern": [],
+      "beforeFine": [],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "景",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "家先",
+        "善浩",
+        "思宝"
+      ],
+      "modern": [
+        84,
+        88,
+        84,
+        83
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "shard",
+      "surname": "景",
+      "candidates": 10,
+      "order": [],
+      "modern": [],
+      "beforeFine": [],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "廉",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "家先",
+        "善浩",
+        "思宝"
+      ],
+      "modern": [
+        84,
+        88,
+        84,
+        83
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "shard",
+      "surname": "廉",
+      "candidates": 22,
+      "order": [
+        "思奎"
+      ],
+      "modern": [
+        85
+      ],
+      "beforeFine": [
+        1
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "师",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "善浩",
+        "家先",
+        "思宝"
+      ],
+      "modern": [
+        84,
+        84,
+        88,
+        83
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "shard",
+      "surname": "师",
+      "candidates": 19,
+      "order": [],
+      "modern": [],
+      "beforeFine": [],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "商",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "善浩",
+        "思宝",
+        "家先"
+      ],
+      "modern": [
+        84,
+        84,
+        83,
+        88
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "shard",
+      "surname": "商",
+      "candidates": 21,
+      "order": [
+        "家先"
+      ],
+      "modern": [
+        88
+      ],
+      "beforeFine": [
+        1
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "辜",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "善浩",
+        "思奎",
+        "家先"
+      ],
+      "modern": [
+        84,
+        84,
+        85,
+        88
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "shard",
+      "surname": "辜",
+      "candidates": 16,
+      "order": [],
+      "modern": [],
+      "beforeFine": [],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "奚",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "善浩",
+        "家先",
+        "思奎"
+      ],
+      "modern": [
+        84,
+        84,
+        88,
+        85
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "shard",
+      "surname": "奚",
+      "candidates": 16,
+      "order": [
+        "如霖"
+      ],
+      "modern": [
+        84
+      ],
+      "beforeFine": [
+        1
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "冼",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "善浩",
+        "思奎",
+        "家先"
+      ],
+      "modern": [
+        84,
+        84,
+        85,
+        88
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "shard",
+      "surname": "冼",
+      "candidates": 18,
+      "order": [
+        "思宝"
+      ],
+      "modern": [
+        83
+      ],
+      "beforeFine": [
+        1
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "佘",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "家先",
+        "善浩",
+        "思宝"
+      ],
+      "modern": [
+        84,
+        88,
+        84,
+        83
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "吉",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "善浩",
+        "家先",
+        "思宝"
+      ],
+      "modern": [
+        84,
+        84,
+        88,
+        77
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "井",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "家先",
+        "善浩",
+        "思奎"
+      ],
+      "modern": [
+        84,
+        88,
+        84,
+        85
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "湛",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "思奎",
+        "善浩",
+        "家先"
+      ],
+      "modern": [
+        84,
+        85,
+        84,
+        85
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "庾",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "家先",
+        "善浩",
+        "思宝"
+      ],
+      "modern": [
+        84,
+        88,
+        84,
+        83
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "钮",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "家先",
+        "善浩",
+        "思奎"
+      ],
+      "modern": [
+        84,
+        88,
+        84,
+        85
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "印",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "家先",
+        "思宝",
+        "善浩"
+      ],
+      "modern": [
+        84,
+        88,
+        83,
+        84
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "冷",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "家先",
+        "善浩",
+        "思奎"
+      ],
+      "modern": [
+        84,
+        88,
+        84,
+        85
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "慎",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "家先",
+        "思宝",
+        "善浩"
+      ],
+      "modern": [
+        84,
+        88,
+        83,
+        84
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "富",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "家先",
+        "思奎",
+        "善浩"
+      ],
+      "modern": [
+        84,
+        88,
+        85,
+        84
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "鄢",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "善浩",
+        "思宝",
+        "家先"
+      ],
+      "modern": [
+        84,
+        84,
+        83,
+        85
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    },
+    {
+      "source": "catalog",
+      "surname": "嵇",
+      "candidates": 233,
+      "order": [
+        "如霖",
+        "善浩",
+        "家先",
+        "思宝"
+      ],
+      "modern": [
+        84,
+        84,
+        88,
+        83
+      ],
+      "beforeFine": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "phrase": 0
+    }
+  ]
+}

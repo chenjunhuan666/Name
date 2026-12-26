@@ -32,11 +32,15 @@ export interface CandidatePair {
   order: number;
 }
 
+type PairRejection = 'popularity' | 'everyday' | 'reversed' | 'pairFilter' | 'styleConflict';
+
 export interface PairPool {
   candidates: CandidatePair[];
   masculineAdmission?: boolean;
   scorer?: CandidateScorer;
   details?(pair: CandidatePair): PairDetails | undefined;
+  // Exhaustive offline review uses the same first rejection as the lazy search.
+  assess?(pair: CandidatePair): PairDetails | PairRejection;
   evaluate(pair: CandidatePair): number | undefined;
 }
 
@@ -175,19 +179,19 @@ export function createPairPool(
       + pairContext.tendency(item.char, slot, preferred) - spokenPosition(item.char, slot) * 0.35;
   }
 
-  function details({ first, last, upperBound, styleMatch = 0 }: CandidatePair): PairDetails | undefined {
+  function assess({ first, last, upperBound, styleMatch = 0 }: CandidatePair): PairDetails | PairRejection {
     const given = first.char + last.char;
     const popularity = usageIndex?.popularity(given, preferDistinct, required.length === 1);
-    if (popularity?.reason) return undefined;
+    if (popularity?.reason) return 'popularity';
     const reading = readLanguage(surname, given);
     const usage = nameUsagePriority(surname, given, required, [first, last], reading);
-    if (usage === 'skip') return undefined;
+    if (usage === 'skip') return 'everyday';
     // Do not turn a phrase into an unsupported reversal such as 卫生 → 生卫.
     if (required.length < 2 && !pairContext.expression(first.char, last.char) && reversesPhrase(surname, first.char, last.char)) {
-      return undefined;
+      return 'reversed';
     }
     const semantic = scorer.assessSemantic(first, last);
-    if (!passesPairFilter(first, last, semantic, preference)) return undefined;
+    if (!passesPairFilter(first, last, semantic, preference)) return 'pairFilter';
     const context = assessNameContext(surname, first, last, surnameChar, {
       reading, checkEmphasis, ending: surnameEnd?.pinyin, conversationScoring: scorer.conversationScoring,
     });
@@ -219,14 +223,19 @@ export function createPairPool(
         request.scoreWeights?.modern, support === undefined ? undefined : support + balanceCost)
       : 0;
     const gentle = request.gentle?.assess(surname, first.char, last.char, reading);
-    if (gentle?.conflict) return undefined;
+    if (gentle?.conflict) return 'styleConflict';
     return { context, usageCost, styleCost, distinctCost, styleDiscount, naturalnessCost, gentle,
       priority: upperBound - context.penalty - usageCost - styleCost - naturalnessCost - distinctCost - styleDiscount - (gentle?.cost ?? 0) };
   }
 
+  function details(pair: CandidatePair) {
+    const result = assess(pair);
+    return typeof result === 'string' ? undefined : result;
+  }
+
   function finish(): PairPool {
     return { candidates: candidates.sort((a, b) => b.upperBound - a.upperBound),
-      scorer, details, masculineAdmission, evaluate: (pair) => details(pair)?.priority };
+      scorer, details, assess, masculineAdmission, evaluate: (pair) => details(pair)?.priority };
   }
 
   return { byChar, required, classicIndex, add, rank, finish };

@@ -1,0 +1,377 @@
+{
+  "config": {
+    "dynamicRetrieval": false,
+    "rankingModel": "v2",
+    "pairedRanking": true,
+    "refineOrder": true,
+    "masculineFit": true,
+    "gentleStyle": [
+      "清雅",
+      "书卷",
+      "儒雅"
+    ],
+    "styleContrast": true,
+    "styleSupply": true,
+    "styleTail": "guarded",
+    "dailyOrder": "supported",
+    "styleGeneration": "supported",
+    "fineOrder": true,
+    "warmPeers": true,
+    "familyFit": "guarded"
+  },
+  "split": "dd6e73a1d5523b88fc48da8b96ced4c538b9b0324ba4731eca89439b5eda4e4a",
+  "rows": [
+    {
+      "surname": "水",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "水",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        85
+      ]
+    },
+    {
+      "surname": "昝",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "昝",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    },
+    {
+      "surname": "缪",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "缪",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    },
+    {
+      "surname": "滑",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "滑",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    },
+    {
+      "surname": "糜",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "糜",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    },
+    {
+      "surname": "乌",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "乌",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    },
+    {
+      "surname": "仰",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "仰",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    },
+    {
+      "surname": "从",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "从",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    },
+    {
+      "surname": "籍",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "籍",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    },
+    {
+      "surname": "双",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "双",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    },
+    {
+      "surname": "劳",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "劳",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    },
+    {
+      "surname": "通",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "通",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    },
+    {
+      "surname": "暨",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "暨",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    },
+    {
+      "surname": "沃",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "沃",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    },
+    {
+      "surname": "逯",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "逯",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    },
+    {
+      "surname": "帅",
+      "gender": "male",
+      "style": "温润",
+      "order": [],
+      "inferred": [],
+      "candidates": 387,
+      "modern": []
+    },
+    {
+      "surname": "帅",
+      "gender": "male",
+      "style": "儒雅",
+      "order": [
+        "博荣"
+      ],
+      "inferred": [],
+      "candidates": 1342,
+      "modern": [
+        84
+      ]
+    }
+  ]
+}

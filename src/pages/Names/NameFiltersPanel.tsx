@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { NAMING_STYLE_OPTIONS } from '../../config/namingStyles';
-import { collectFavoritePreference, collectStyleExamples, parseStyleExamples } from '../../core/recommendation/favoritePreference';
+import { collectFavoritePreference, collectStyleInput, parseStyleExamples } from '../../core/recommendation/preferenceInput';
 import { canPreviewWarm, defaultSort } from '../../core/recommendation/filters';
 import { FIVE_ELEMENTS } from '../../data/fiveElements';
 import type { NameFilters } from '../../store/nameFilters';
@@ -86,7 +86,7 @@ function StyleExampleFilter({ libraryCharacters, bothSpecified }: FilterProps) {
   function apply(text: string) {
     const names = parseStyleExamples(text, state.surname);
     if (!names) return setError('请输入双字名或带当前姓氏的全名，多个用空格或顿号隔开。');
-    if (names.length && !collectStyleExamples(state.surname, names, libraryCharacters)) {
+    if (names.length && !collectStyleInput(state.surname, names, libraryCharacters)) {
       return setError('参考名含字库外用字，请换一个名字。');
     }
     setError('');
@@ -242,7 +242,7 @@ export function NameFiltersPanel(props: FilterProps) {
               onClick={() => updateFilters({ warmPreview: !state.nameFilters.warmPreview })}>
               {state.nameFilters.warmPreview ? '恢复默认匹配' : '放宽温润用字'}
             </button>
-            <small>默认至少保留一个温润用字。放宽后，两个字都没有温润标签的搭配也可能入选。</small>
+            <small>默认会结合当代男名的搭配判断整名风格。放宽后，也会考虑当代用法证据较少的搭配。</small>
           </div>
         </div>
       )}
