@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { resolveChinaCityLocation } from '../../data/chinaCities';
-import { calculateCalendarResult } from './calendarEngine';
+import { calculateCalendarResult, isLunarDateInChinaDST } from './calendarEngine';
 import {
   calculateTrueSolarTime,
   chinaDSTRange,
@@ -85,14 +85,25 @@ describe('真太阳时、中国夏令时与城市经纬度', () => {
     expect(earlier.hourBranch).toBe('亥');
   });
 
-  it('命中 1986–1991 夏令时日期时在结果中输出核对提示', () => {
-    const result = calculateCalendarResult({
+  it('命中 1986–1991 夏令时日期时在结果中输出核对提示，同年份冬季日期不误报', () => {
+    const summer = calculateCalendarResult({
       calendar: 'lunar',
       lunarDate: { year: 1990, month: 6, day: 1, isLeapMonth: false },
       hour: 10,
       minute: 0,
     });
-    expect(result.dstWarning).toContain('1990 年');
-    expect(result.dstWarning).toContain('夏令时');
+    expect(summer.dstWarning).toContain('1990 年');
+    expect(summer.dstWarning).toContain('夏令时');
+    expect(isLunarDateInChinaDST({ year: 1990, month: 6, day: 1, isLeapMonth: false })).toBe(true);
+
+    // 1990 年正月初一在公历 1 月下旬，不属于夏令时
+    const winter = calculateCalendarResult({
+      calendar: 'lunar',
+      lunarDate: { year: 1990, month: 1, day: 1, isLeapMonth: false },
+      hour: 10,
+      minute: 0,
+    });
+    expect(winter.dstWarning).toBeUndefined();
+    expect(isLunarDateInChinaDST({ year: 1990, month: 1, day: 1, isLeapMonth: false })).toBe(false);
   });
 });

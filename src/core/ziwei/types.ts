@@ -67,9 +67,15 @@ export interface ZiweiClassicExcerpt {
 export interface ZiweiChart {
   gender: Gender;
   yinYangGender: string;
+  /** 用户输入的原始农历日期文本 */
   lunarDateText: string;
+  /** 实际排盘对应的农历日期文本（已反映真太阳时跨日或晚子时归次日） */
+  chartLunarDateText: string;
   solarDateText: string;
   timeLabel: string;
+  isLateZishi: boolean;
+  /** 历法口径说明（如真太阳时跨日、晚子时归次日、立春/春节换年差异） */
+  calendarNotices: string[];
   fiveElementsClass: string;
   wuxingElement: FiveElement;
   mingZhu: string;

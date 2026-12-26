@@ -44,12 +44,12 @@ describe('紫微斗数本命排盘引擎', () => {
     });
   });
 
-  it('支持联动真太阳时排盘，跨时辰时命宫随之更新', () => {
+  it('支持联动真太阳时排盘，跨日时同步更新实际排盘农历并附跨日说明', () => {
     const boundaryBirth = {
       calendar: 'lunar' as const,
-      lunarDate: { year: 2026, month: 5, day: 1, isLeapMonth: false },
-      hour: 1,
-      minute: 15,
+      lunarDate: { year: 2026, month: 5, day: 2, isLeapMonth: false },
+      hour: 0,
+      minute: 30,
       location: '乌鲁木齐',
     };
     const standardChart = generateZiweiChart(boundaryBirth, 'female');
@@ -60,6 +60,88 @@ describe('紫微斗数本命排盘引擎', () => {
 
     expect(trueSolarChart.calendarResult.trueSolarTime?.enabled).toBe(true);
     expect(trueSolarChart.mingGongBranch).not.toBe(standardChart.mingGongBranch);
+    expect(trueSolarChart.chartLunarDateText).not.toBe(standardChart.chartLunarDateText);
+    expect(trueSolarChart.calendarNotices.some((note) => note.includes('真太阳时跨日'))).toBe(true);
+  });
+
+  it('晚子时归次日排盘并输出晚子时提示，与次日早子时主星一致', () => {
+    const lateZi = generateZiweiChart(
+      {
+        calendar: 'lunar',
+        lunarDate: { year: 2026, month: 7, day: 5, isLeapMonth: false },
+        hour: 23,
+        minute: 30,
+      },
+      'male',
+    );
+    const nextEarlyZi = generateZiweiChart(
+      {
+        calendar: 'lunar',
+        lunarDate: { year: 2026, month: 7, day: 6, isLeapMonth: false },
+        hour: 0,
+        minute: 30,
+      },
+      'male',
+    );
+
+    expect(lateZi.isLateZishi).toBe(true);
+    expect(lateZi.chartLunarDateText).toBe(nextEarlyZi.chartLunarDateText);
+    expect(lateZi.mingGongBranch).toBe(nextEarlyZi.mingGongBranch);
+    expect(lateZi.palaces[lateZi.mingGongBranch].majorStars.map((s) => s.name)).toEqual(
+      nextEarlyZi.palaces[nextEarlyZi.mingGongBranch].majorStars.map((s) => s.name),
+    );
+    expect(lateZi.calendarNotices.some((note) => note.includes('晚子时'))).toBe(true);
+  });
+
+  it('立春后春节前按正月初一取紫微年干，并与八字立春年干差异明确说明', () => {
+    // 农历 2025 年腊月二十 = 公历 2026-02-07（立春已过、春节未到）
+    const chart = generateZiweiChart(
+      {
+        calendar: 'lunar',
+        lunarDate: { year: 2025, month: 12, day: 20, isLeapMonth: false },
+        hour: 12,
+        minute: 0,
+      },
+      'male',
+    );
+    expect(chart.calendarResult.bazi.year.stem).toBe('丙');
+    expect(chart.yearStem).toBe('乙');
+    expect(chart.siHua.map((item) => `${item.starName}化${item.siHua}`)).toEqual([
+      '天机化禄',
+      '天梁化权',
+      '紫微化科',
+      '太阴化忌',
+    ]);
+    expect(chart.calendarNotices.some((note) => note.includes('立春与春节交界'))).toBe(true);
+  });
+
+  it('应用《紫微斗数全书》星曜亮度校准表（覆盖太阴寅/酉位与铃星修正）', () => {
+    // 抽样多个生辰验证太阴若落寅宫必标「陷」、落酉宫必标「旺」
+    let checkedTaiYin = 0;
+    for (let day = 1; day <= 28; day += 1) {
+      const chart = generateZiweiChart(
+        {
+          calendar: 'lunar',
+          lunarDate: { year: 2026, month: 6, day, isLeapMonth: false },
+          hour: 10,
+          minute: 0,
+        },
+        'male',
+      );
+      const taiYinPalace = chart.palaces.find((palace) =>
+        palace.majorStars.some((star) => star.name === '太阴'),
+      );
+      const taiYin = taiYinPalace?.majorStars.find((star) => star.name === '太阴');
+      if (taiYinPalace?.branch === '寅') {
+        expect(taiYin?.brightness).toBe('陷');
+        checkedTaiYin += 1;
+      }
+      if (taiYinPalace?.branch === '酉') {
+        expect(taiYin?.brightness).toBe('旺');
+        checkedTaiYin += 1;
+      }
+    }
+    expect(checkedTaiYin).toBeGreaterThan(0);
   });
 
   it('公有领域古籍节选不含非商业现代课堂引文', () => {

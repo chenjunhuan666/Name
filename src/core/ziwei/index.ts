@@ -11,6 +11,7 @@ import type { BirthInfo, CalendarResult, EarthlyBranch, FiveElement, Gender, Hea
 import { calculateCalendarResult, formatLunarDate } from '../calendar/calendarEngine';
 import { matchZiweiClassics } from './classics';
 import {
+  QUANSHU_BRIGHTNESS,
   SI_HUA_ORDER,
   SI_HUA_TABLE,
   SIX_LUCKY_STARS,
@@ -86,13 +87,21 @@ export function generateZiweiChart(
   const effectiveHour = Number(calendarResult.solarDateText.slice(11, 13));
   const timeIndex = toIztroTimeIndex(Number.isFinite(effectiveHour) ? effectiveHour : birthInfo.hour);
 
-  const astrolabe = astro.bySolar(
-    effectiveDatePart,
+  const isLateZishi = timeIndex === 12;
+
+  const astrolabe = astro.withOptions({
+    type: 'solar',
+    dateStr: effectiveDatePart,
     timeIndex,
-    gender === 'male' ? '男' : '女',
-    true,
-    'zh-CN',
-  );
+    gender: gender === 'male' ? '男' : '女',
+    fixLeap: true,
+    language: 'zh-CN',
+    config: {
+      yearDivide: 'normal',
+      dayDivide: 'forward',
+      brightness: QUANSHU_BRIGHTNESS,
+    },
+  });
 
   const rawByBranch = new Map<number, ZiweiPalace>();
 
@@ -210,13 +219,35 @@ export function generateZiweiChart(
 
   const patterns = detectZiweiPatterns(palaces, mingGong.branchIndex);
   const classics = matchZiweiClassics(mingGong, patterns);
+  const inputLunarDateText = formatLunarDate(calendarResult.lunarDate);
+  const chartLunarDateText = astrolabe.lunarDate;
+  const calendarNotices: string[] = [];
+
+  if (calendarResult.trueSolarTime && calendarResult.trueSolarTime.dayOffset !== 0) {
+    calendarNotices.push(
+      `真太阳时跨日校准：原输入${inputLunarDateText}（北京时间 ${calendarResult.trueSolarTime.clockTimeText}），换算地方真太阳时 ${calendarResult.trueSolarTime.trueSolarDateText} 后按农历 ${chartLunarDateText} 排盘。`,
+    );
+  }
+  if (isLateZishi) {
+    calendarNotices.push(
+      `晚子时（23:00–23:59）：紫微斗数按通行传统归次日子时（农历 ${chartLunarDateText}）排盘。`,
+    );
+  }
+  if (yearStem !== calendarResult.bazi.year.stem) {
+    calendarNotices.push(
+      `立春与春节交界口径：八字四柱按立春取「${calendarResult.bazi.year.stem}」年干，紫微斗数按农历正月初一取「${yearStem}」年干定五行局与生年四化，属传统历法正常差异。`,
+    );
+  }
 
   return {
     gender,
     yinYangGender: toYinYangGender(yearStem, gender),
-    lunarDateText: formatLunarDate(calendarResult.lunarDate),
+    lunarDateText: inputLunarDateText,
+    chartLunarDateText,
     solarDateText: calendarResult.solarDateText,
-    timeLabel: calendarResult.hourLabel,
+    timeLabel: isLateZishi ? '晚子时（23:00–23:59）' : calendarResult.hourLabel,
+    isLateZishi,
+    calendarNotices,
     fiveElementsClass: astrolabe.fiveElementsClass,
     wuxingElement: extractWuxingFromJu(astrolabe.fiveElementsClass),
     mingZhu: astrolabe.soul,

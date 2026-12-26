@@ -4,6 +4,7 @@ import {
   MAX_LUNAR_YEAR,
   MIN_LUNAR_YEAR,
   getLunarMonthOptions,
+  isLunarDateInChinaDST,
 } from '../../core/calendar/calendarEngine';
 import { chinaDSTRange } from '../../core/calendar/trueSolarTime';
 import { COMMON_CITY_SUGGESTIONS, resolveChinaCityLocation } from '../../data/chinaCities';
@@ -71,7 +72,22 @@ export function BirthForm({
   const [formError, setFormError] = useState('');
   const cityListId = useId();
   const matchedCity = useMemo(() => resolveChinaCityLocation(location), [location]);
-  const dstNotice = useMemo(() => chinaDSTRange(Number(year)), [year]);
+  const dstNotice = useMemo(() => {
+    const numericYear = Number(year);
+    const range = chinaDSTRange(numericYear);
+    if (!range) return null;
+    if (monthKey && day) {
+      const { month, isLeapMonth } = parseMonthKey(monthKey);
+      const exactHit = isLunarDateInChinaDST({
+        year: numericYear,
+        month,
+        day: Number(day),
+        isLeapMonth,
+      });
+      return exactHit ? { ...range, exact: true } : null;
+    }
+    return { ...range, exact: false };
+  }, [year, monthKey, day]);
 
   const monthOptions = useMemo(
     () => getLunarMonthOptions(Number(year)),
@@ -282,7 +298,9 @@ export function BirthForm({
 
       {dstNotice ? (
         <p className="baziGuide" role="status">
-          提示：{year} 年中国大陆在公历 {dstNotice.start}至 {dstNotice.end}实行夏令时，若出生记录为当年夏令时读数，请核对是否需提前 1 小时。
+          {dstNotice.exact
+            ? `提示：所选日期落在 ${year} 年中国大陆夏令时区间（公历 ${dstNotice.start}至 ${dstNotice.end}），若出生记录为当年夏令时读数，请核对是否需提前 1 小时。`
+            : `提示：${year} 年中国大陆在公历 ${dstNotice.start}至 ${dstNotice.end}实行夏令时，请留意是否落在夏令时区间内。`}
         </p>
       ) : null}
 

@@ -47,12 +47,15 @@ export function ZiweiPage() {
     }
   }, [birthInfo, gender, calendarResult]);
 
+  const chartKey = chart
+    ? `${chart.solarDateText}-${chart.gender}-${chart.mingGongBranch}-${chart.chartLunarDateText}`
+    : undefined;
   const [selectedBranchState, setSelectedBranchState] = useState<{
-    source: number | undefined;
+    source: string | undefined;
     branch: number;
   }>({ source: undefined, branch: 0 });
   const selectedBranch =
-    chart && selectedBranchState.source === chart.mingGongBranch
+    chart && selectedBranchState.source === chartKey
       ? selectedBranchState.branch
       : (chart?.mingGongBranch ?? 0);
 
@@ -119,6 +122,12 @@ export function ZiweiPage() {
         </p>
       ) : null}
 
+      {chart.calendarNotices.map((notice) => (
+        <p className="libraryMessage" key={notice} role="status">
+          {notice}
+        </p>
+      ))}
+
       <section className="contentCard ziweiBoardWrap" aria-label="紫微斗数十二宫方盘">
         <div className="ziweiLegend">
           <span>点击或使用键盘选择任意宫位，高亮其三方四正会照关系</span>
@@ -150,8 +159,8 @@ export function ZiweiPage() {
 
             <dl className="ziweiCenter__meta">
               <div>
-                <dt>农历</dt>
-                <dd>{chart.lunarDateText}</dd>
+                <dt>排盘农历</dt>
+                <dd>{chart.chartLunarDateText}</dd>
               </div>
               <div>
                 <dt>{chart.calendarResult.trueSolarTime ? '地方真太阳时' : '公历（标准时）'}</dt>
@@ -210,7 +219,7 @@ export function ZiweiPage() {
                 aria-pressed={isSelf}
                 className={`ziweiPalace ${stateClass}`.trim()}
                 key={palace.branch}
-                onClick={() => setSelectedBranchState({ source: chart.mingGongBranch, branch: branchIndex })}
+                onClick={() => setSelectedBranchState({ source: chartKey, branch: branchIndex })}
                 style={{ gridColumn: col, gridRow: row }}
                 type="button"
               >

@@ -153,6 +153,23 @@ export function formatLunarDate(lunarDate: LunarDate): string {
   return `农历 ${lunarDate.year} 年${lunarDate.isLeapMonth ? '闰' : ''}${monthName}月${dayName}`;
 }
 
+/** 精确判断指定农历日期对应的公历日是否处于中国大陆历史夏令时区间内。 */
+export function isLunarDateInChinaDST(lunarDate: LunarDate): boolean {
+  try {
+    const signedMonth = lunarDate.isLeapMonth
+      ? -lunarDate.month
+      : lunarDate.month;
+    const solar = Lunar.fromYmd(
+      lunarDate.year,
+      signedMonth,
+      lunarDate.day,
+    ).getSolar();
+    return isChinaDST(solar.getYear(), solar.getMonth(), solar.getDay());
+  } catch {
+    return false;
+  }
+}
+
 export function calculateCalendarResult(
   birthInfo: BirthInfo,
 ): CalendarResult {
