@@ -81,6 +81,24 @@ describe('历法边界回归', () => {
     expect(midnight.solarDate.toISOString()).toBe('2026-08-17T16:00:00.000Z');
   });
 
+  it('支持切换 23:00 子初换日流派口径并输出双口径核对提示', () => {
+    const midnightSect = calculateCalendarResult(birth(2026, 7, 5, 23, 30));
+    const earlySwitchSect = calculateCalendarResult({
+      ...birth(2026, 7, 5, 23, 30),
+      lateRatDayBoundary: '23h',
+    });
+
+    expect(midnightSect.bazi.day).toEqual({ stem: '癸', branch: '亥' });
+    expect(midnightSect.bazi.hour).toEqual({ stem: '甲', branch: '子' });
+    expect(midnightSect.isLateRatHour).toBe(true);
+    expect(midnightSect.lateRatNotice).toContain('甲子');
+
+    expect(earlySwitchSect.bazi.day).toEqual({ stem: '甲', branch: '子' });
+    expect(earlySwitchSect.bazi.hour).toEqual({ stem: '甲', branch: '子' });
+    expect(earlySwitchSect.isLateRatHour).toBe(true);
+    expect(earlySwitchSect.lateRatNotice).toContain('癸亥');
+  });
+
   it('普通二月与闰二月分开，闰月末日越界拒绝', () => {
     const normal = birth(2023, 2, 1);
     const leap = { ...normal, lunarDate: { ...normal.lunarDate, isLeapMonth: true } };

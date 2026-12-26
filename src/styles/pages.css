@@ -149,6 +149,25 @@
   letter-spacing: 0.22em;
 }
 
+.pillar > .pillarTenGod {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border: 1px solid rgba(212, 175, 104, 0.34);
+  border-radius: 999px;
+  color: var(--gold-bright);
+  background: rgba(212, 175, 104, 0.1);
+  font-family: var(--serif);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.pillar > .pillarTenGod--dayMaster {
+  border-color: rgba(227, 105, 84, 0.55);
+  color: #ffe8cf;
+  background: rgba(168, 46, 32, 0.36);
+}
+
 .pillarDayTag {
   position: absolute;
   top: 10px;
@@ -499,6 +518,14 @@
   text-align: right;
 }
 
+.hiddenPresentNote {
+  display: inline-block;
+  margin-top: 2px;
+  color: var(--jade);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
 .elementFootnote {
   margin: 18px 0 0;
   color: var(--subtle);
@@ -507,6 +534,64 @@
 }
 
 /* Tendency Cards & Rule Evidence */
+.lateRatBanner {
+  display: grid;
+  padding: 14px 18px;
+  margin-top: 14px;
+  border: 1px solid rgba(223, 185, 109, 0.36);
+  border-left: 3px solid var(--gold);
+  border-radius: 3px;
+  background: rgba(212, 175, 104, 0.08);
+  gap: 10px;
+}
+
+.lateRatBanner p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.lateRatActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lateRatActions .quietButton.isActive {
+  border-color: var(--gold-bright);
+  color: #fff6e5;
+  background: linear-gradient(135deg, var(--cinnabar-fill), var(--cinnabar-fill-deep));
+}
+
+.specialPatternBanner {
+  margin-bottom: 22px;
+  border-left: 3px solid var(--cinnabar, #c83d2b);
+  background: linear-gradient(135deg, rgba(168, 46, 32, 0.14), rgba(212, 175, 104, 0.08));
+}
+
+.specialPatternSummary {
+  margin: 8px 0 6px;
+  color: var(--ink-strong);
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.75;
+}
+
+.specialPatternDetail {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.tendencyFilterBtn {
+  margin-top: 12px;
+  width: 100%;
+  justify-content: center;
+  font-size: 12px;
+}
+
 .tendencyCard {
   margin-bottom: 22px;
 }
@@ -2291,6 +2376,16 @@
 
 .explanationItem--positive {
   border-left-color: var(--jade);
+}
+
+.explanationDetailList {
+  display: grid;
+  padding-left: 18px;
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  gap: 6px;
+  line-height: 1.7;
 }
 
 .explanationItem--warning {

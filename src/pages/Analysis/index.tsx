@@ -9,15 +9,28 @@ import { createBaziExplanationBundle } from '../../core/explanation/baziExplanat
 import { explainTenGodOccurrence } from '../../core/bazi/tenGods';
 import { FIVE_ELEMENTS } from '../../data/fiveElements';
 import { findBaziRule } from '../../data/baziRules';
-import { formatPillar } from '../../core/bazi/ganzhi';
-import { formatLunarDate } from '../../core/calendar/calendarEngine';
+import { getBranchZodiac, getPillarNaYin } from '../../data/sixtyJiaZi';
+import { formatPillar, isLateRatHourPillar } from '../../core/bazi/ganzhi';
+import { analyzeBazi } from '../../core/bazi/strengthAnalysis';
+import {
+  calculateCalendarResult,
+  formatLunarDate,
+} from '../../core/calendar/calendarEngine';
 import { formatSignedMinutes } from '../../core/calendar/trueSolarTime';
+import { createNamingHistoryRecord } from '../../core/storage/namingPersistence';
 import type { ZiweiChart } from '../../core/ziwei/types';
 import { useNaming } from '../../store/useNaming';
-import type { BirthInfo, CalendarResult, FiveElement, Gender, PillarKey } from '../../types';
+import type {
+  BirthInfo,
+  CalendarResult,
+  FiveElement,
+  Gender,
+  LateRatDayBoundary,
+  PillarKey,
+} from '../../types';
 
 function getZiweiSummaryKey(birthInfo: BirthInfo, gender: Gender): string {
-  return `${birthInfo.lunarDate.year}-${birthInfo.lunarDate.month}-${birthInfo.lunarDate.isLeapMonth}-${birthInfo.lunarDate.day}-${birthInfo.hour}-${birthInfo.minute}-${gender}-${birthInfo.useTrueSolarTime ? `${birthInfo.location ?? ''}-${birthInfo.longitude ?? ''}` : 'cst'}`;
+  return `${birthInfo.lunarDate.year}-${birthInfo.lunarDate.month}-${birthInfo.lunarDate.isLeapMonth}-${birthInfo.lunarDate.day}-${birthInfo.hour}-${birthInfo.minute}-${gender}-${birthInfo.useTrueSolarTime ? `${birthInfo.location ?? ''}-${birthInfo.longitude ?? ''}` : 'cst'}-${birthInfo.lateRatDayBoundary ?? 'midnight'}`;
 }
 
 function ZiweiSummaryPanel({
@@ -40,7 +53,13 @@ function ZiweiSummaryPanel({
     void import('../../core/ziwei')
       .then(({ generateZiweiChart }) => {
         if (!cancelled) {
-          setLoaded({ key, chart: generateZiweiChart(birthInfo, gender, calendarResult) });
+          setLoaded({
+            key,
+            chart: generateZiweiChart(birthInfo, gender, calendarResult, {
+              dayDivide:
+                birthInfo.lateRatDayBoundary === '23h' ? 'forward' : 'current',
+            }),
+          });
         }
       })
       .catch(() => {
@@ -155,8 +174,39 @@ export function AnalysisPage() {
     dispatch({ type: 'UPDATE_NAME_FILTERS', payload: { element } });
     navigate('/names');
   };
+  const switchLateRatBoundary = (nextBoundary: LateRatDayBoundary) => {
+    if (!birthInfo) return;
+    const nextBirthInfo: BirthInfo = {
+      ...birthInfo,
+      lateRatDayBoundary: nextBoundary,
+    };
+    const nextCalendar = calculateCalendarResult(nextBirthInfo);
+    const nextAnalysis = analyzeBazi(nextCalendar.bazi);
+    dispatch({ type: 'SET_BIRTH_INFO', payload: nextBirthInfo });
+    dispatch({ type: 'SET_CALENDAR_RESULT', payload: nextCalendar });
+    dispatch({ type: 'SET_BAZI', payload: nextCalendar.bazi });
+    dispatch({ type: 'SET_ANALYSIS', payload: nextAnalysis });
+    if (state.surname.trim()) {
+      dispatch({
+        type: 'ADD_NAMING_HISTORY',
+        payload: createNamingHistoryRecord({
+          inputMode: 'birth',
+          surname: state.surname.trim(),
+          gender: state.gender,
+          birthInfo: nextBirthInfo,
+          calendarResult: nextCalendar,
+          bazi: nextCalendar.bazi,
+          analysis: nextAnalysis,
+        }),
+      });
+    }
+  };
   const strengthBreakdown = analysis?.strengthBreakdown;
   const namingTendencies = analysis?.namingTendencies ?? [];
+  const manualLateRatNotice =
+    !calendarResult && bazi && isLateRatHourPillar(bazi.day, bazi.hour)
+      ? `检测到当前四柱为「晚子时（早晚子时）」排法：日柱为${formatPillar(bazi.day)}，时柱按次日子时起为${formatPillar(bazi.hour)}。`
+      : undefined;
   const advancedExplanations =
     FEATURES.advancedExplanation && analysis
       ? (analysis.explanations ?? createBaziExplanationBundle(analysis))
@@ -223,7 +273,11 @@ export function AnalysisPage() {
             </div>
             <div>
               <dt>出生时辰</dt>
-              <dd>{calendarResult.hourLabel}</dd>
+              <dd>
+                {calendarResult.isLateRatHour
+                  ? '晚子时（23:00–23:59）'
+                  : calendarResult.hourLabel}
+              </dd>
             </div>
             <div>
               <dt>出生地点</dt>
@@ -242,6 +296,39 @@ export function AnalysisPage() {
             <p className="libraryMessage libraryMessageWarning" role="status">
               {calendarResult.dstWarning}
             </p>
+          ) : null}
+          {calendarResult.isLateRatHour && calendarResult.lateRatNotice ? (
+            <div className="lateRatBanner" role="status">
+              <p>{calendarResult.lateRatNotice}</p>
+              {birthInfo ? (
+                <div className="lateRatActions" role="group" aria-label="切换晚子时换日口径">
+                  <button
+                    aria-pressed={(birthInfo.lateRatDayBoundary ?? 'midnight') === 'midnight'}
+                    className={
+                      (birthInfo.lateRatDayBoundary ?? 'midnight') === 'midnight'
+                        ? 'quietButton isActive'
+                        : 'quietButton'
+                    }
+                    onClick={() => switchLateRatBoundary('midnight')}
+                    type="button"
+                  >
+                    00:00 午夜换日（传统早晚子时）
+                  </button>
+                  <button
+                    aria-pressed={birthInfo.lateRatDayBoundary === '23h'}
+                    className={
+                      birthInfo.lateRatDayBoundary === '23h'
+                        ? 'quietButton isActive'
+                        : 'quietButton'
+                    }
+                    onClick={() => switchLateRatBoundary('23h')}
+                    type="button"
+                  >
+                    23:00 子初换日（大陆主流口径）
+                  </button>
+                </div>
+              ) : null}
+            </div>
           ) : null}
           <ul className="calculationNotes">
             {calendarResult.calculationNotes.map((note) => (
@@ -272,6 +359,14 @@ export function AnalysisPage() {
             const isDayPillar = key === 'day';
             const stemMatches = Boolean(selectedElement && detail?.stemElement === selectedElement);
             const branchMatches = Boolean(selectedElement && detail?.branchElement === selectedElement);
+            const stemTenGod = isDayPillar
+              ? '日主'
+              : analysis?.tenGods?.find(
+                  (item) => item.pillar === key && item.location === 'stem',
+                )?.tenGod;
+            const hiddenTenGods = analysis?.tenGods?.filter(
+              (item) => item.pillar === key && item.location === 'hidden-stem',
+            );
 
             return (
               <div
@@ -285,9 +380,20 @@ export function AnalysisPage() {
                 key={key}
               >
                 {isDayPillar && detail ? (
-                  <em className="pillarDayTag">日主</em>
+                  <em className="pillarDayTag">元神</em>
                 ) : null}
                 <span>{label}</span>
+                {detail && stemTenGod ? (
+                  <span
+                    className={
+                      isDayPillar
+                        ? 'pillarTenGod pillarTenGod--dayMaster'
+                        : 'pillarTenGod'
+                    }
+                  >
+                    {stemTenGod}
+                  </span>
+                ) : null}
                 <strong
                   className={isDayPillar && detail ? 'pillarStem--dayMaster' : undefined}
                   data-element={detail?.stemElement}
@@ -301,11 +407,16 @@ export function AnalysisPage() {
                 >
                   {pillar?.branch ?? '—'}
                 </strong>
-                <small>{pillar ? formatPillar(pillar) : '等待录入'}</small>
+                <small>
+                  {pillar
+                    ? `${formatPillar(pillar)} · ${getPillarNaYin(pillar)}`
+                    : '等待录入'}
+                </small>
                 {detail ? (
                   <div className="pillarMeta">
                     <span>
                       天干：{detail.stemElement} · {detail.stemYinYang}
+                      {stemTenGod && !isDayPillar ? ` · ${stemTenGod}` : ''}
                     </span>
                     <span>
                       地支：{detail.branchElement} · {detail.branchYinYang}
@@ -313,8 +424,18 @@ export function AnalysisPage() {
                     <span>
                       藏干：
                       {detail.hiddenStems
-                        .map(({ stem, element }) => `${stem}${element}`)
-                        .join(' · ')}
+                        .map(({ stem, element, role }) => {
+                          const tg = hiddenTenGods?.find(
+                            (item) =>
+                              item.stem === stem && item.hiddenRole === role,
+                          )?.tenGod;
+                          const roleShort =
+                            role === 'main' ? '主' : role === 'middle' ? '中' : '余';
+                          return tg
+                            ? `${stem}${element}·${tg}(${roleShort})`
+                            : `${stem}${element}(${roleShort})`;
+                        })
+                        .join(' ')}
                     </span>
                   </div>
                 ) : null}
@@ -322,6 +443,11 @@ export function AnalysisPage() {
             );
           })}
         </div>
+        {manualLateRatNotice ? (
+          <p className="libraryMessage" role="status">
+            {manualLateRatNotice}
+          </p>
+        ) : null}
       </section>
 
       {bazi ? (
@@ -377,20 +503,30 @@ export function AnalysisPage() {
               </dd>
             </div>
             <div>
-              <dt>基础旺衰</dt>
+              <dt>日主旺衰</dt>
               <dd className={analysis?.strength ? 'isReady' : undefined}>
                 {analysis?.strength && strengthBreakdown
-                  ? `${analysis.strength}（支持证据 ${strengthBreakdown.supportScore} / 制约证据 ${strengthBreakdown.weakenScore}）`
+                  ? `${analysis.strength}（生扶 ${strengthBreakdown.supportScore} / 克泄耗 ${strengthBreakdown.weakenScore}）`
                   : analysis
                     ? '待判断'
                     : '待分析'}
               </dd>
             </div>
             <div>
-              <dt>基础调候</dt>
+              <dt>年命纳音 / 生肖</dt>
+              <dd>
+                {bazi
+                  ? `${getPillarNaYin(bazi.year)} · 属${getBranchZodiac(bazi.year.branch)}（按立春换年；起名以日主五行为本）`
+                  : '待分析'}
+              </dd>
+            </div>
+            <div>
+              <dt>寒暖调候</dt>
               <dd className={analysis?.tiaohou ? 'isReady' : undefined}>
                 {analysis?.tiaohou
-                  ? `${analysis.tiaohou.climate}${analysis.tiaohou.favoredElements.length ? ` · 调节方向 ${analysis.tiaohou.favoredElements.join('、')}` : ' · 无额外调节'}`
+                  ? analysis.tiaohou.suppressedByStructure
+                    ? `${analysis.tiaohou.climate} · 节候宜${analysis.tiaohou.favoredElements.join('、')}（受格局/扶抑所限，起名不强行拉高）`
+                    : `${analysis.tiaohou.climate}${analysis.tiaohou.favoredElements.length ? ` · 宜兼顾 ${analysis.tiaohou.favoredElements.join('、')}` : ' · 寒暖适中'}`
                   : '待分析'}
               </dd>
             </div>
@@ -456,6 +592,9 @@ export function AnalysisPage() {
                         </i>
                         <em>{analysis ? hiddenCount : '—'}</em>
                       </span>
+                      {analysis && surfaceCount === 0 && hiddenCount > 0 ? (
+                        <span className="hiddenPresentNote">表层未见 · 藏干实有</span>
+                      ) : null}
                     </div>
                   </div>
                 );
@@ -468,10 +607,68 @@ export function AnalysisPage() {
         </section>
       </div>
 
+      {analysis?.specialPattern ? (
+        <section className="contentCard specialPatternBanner" role="status">
+          <p className="eyebrow">特殊格局研判提示</p>
+          <h2>{analysis.specialPattern.name}</h2>
+          <p className="specialPatternSummary">{analysis.specialPattern.summary}</p>
+          <p className="specialPatternDetail">{analysis.specialPattern.detail}</p>
+        </section>
+      ) : null}
+
+      {analysis?.strength && strengthBreakdown ? (
+        <section className="contentCard tendencyCard">
+          <div className="cardTitleRow">
+            <div>
+              <p className="eyebrow">起名五行倾向</p>
+              <h2>按扶抑、调候与气势综合排序</h2>
+            </div>
+            <span className="strengthBadge">
+              日主{analysis.strength}
+              {analysis.specialPattern ? ` · ${analysis.specialPattern.name}` : ''}
+            </span>
+          </div>
+          <div className="tendencyList">
+            {namingTendencies.map(
+              ({ element, level, reason, relation, evidenceScore }) => (
+                <article className="tendencyItem" key={element}>
+                  <div className="tendencyHeading">
+                    <strong data-element={element}>{element}</strong>
+                    <span
+                      aria-label={`${element}元素推荐 ${level} 星（满分 5 星）`}
+                      className="tendencyStars"
+                    >
+                      <b aria-hidden="true">{'★'.repeat(level)}</b>
+                      <i aria-hidden="true">{'★'.repeat(5 - level)}</i>
+                    </span>
+                    <em>{level} / 5</em>
+                  </div>
+                  <div className="tendencyMeta">
+                    <span>{relation}</span>
+                    <span>局中强度 {evidenceScore ?? 0}</span>
+                  </div>
+                  <p>{reason}</p>
+                  <button
+                    className="quietButton tendencyFilterBtn"
+                    onClick={() => filterNamesByElement(element)}
+                    type="button"
+                  >
+                    按{element}行选名 →
+                  </button>
+                </article>
+              ),
+            )}
+          </div>
+          <p className="modelDisclaimer">
+            五行倾向综合四柱结构与寒暖调候生成，供选字权重参考；表层未出现的五行并不代表名字中必须硬补。
+          </p>
+        </section>
+      ) : null}
+
       {advancedExplanations ? (
         <ExplanationPanel
           bundle={advancedExplanations}
-          description="普通解释聚焦起名方向，专业解释展开日主、月令、藏干、旺衰、调候、十神、干支关系及规则来源。"
+          description="普通解释聚焦起名方向，专业解释展开日主、月令、藏干、旺衰、调候、十神、干支关系及典籍规则出处。"
           title="从八字结构到起名方向"
         />
       ) : null}
@@ -514,45 +711,6 @@ export function AnalysisPage() {
             十神只用于解释命局结构，不改变旺衰、起名五行倾向、候选排序或姓名分数。
           </p>
         </details>
-      ) : null}
-
-      {!advancedExplanations && analysis?.strength && strengthBreakdown ? (
-        <section className="contentCard tendencyCard">
-          <div className="cardTitleRow">
-            <div>
-              <p className="eyebrow">起名五行倾向</p>
-              <h2>按关系与结构排序</h2>
-            </div>
-            <span className="strengthBadge">日主{analysis.strength}</span>
-          </div>
-          <div className="tendencyList">
-            {namingTendencies.map(
-              ({ element, level, reason, relation, evidenceScore }) => (
-                <article className="tendencyItem" key={element}>
-                  <div className="tendencyHeading">
-                    <strong>{element}</strong>
-                    <span
-                      aria-label={`${element}元素推荐 ${level} 星（满分 5 星）`}
-                      className="tendencyStars"
-                    >
-                      <b aria-hidden="true">{'★'.repeat(level)}</b>
-                      <i aria-hidden="true">{'★'.repeat(5 - level)}</i>
-                    </span>
-                    <em>{level} / 5</em>
-                  </div>
-                  <div className="tendencyMeta">
-                    <span>{relation}</span>
-                    <span>结构证据值 {evidenceScore ?? 0}</span>
-                  </div>
-                  <p>{reason}</p>
-                </article>
-              ),
-            )}
-          </div>
-          <p className="modelDisclaimer">
-            旺衰结果供起名参考。某种五行没有出现，也不代表名字中一定要补上。
-          </p>
-        </section>
       ) : null}
 
       {!advancedExplanations && strengthBreakdown?.evidence.length ? (

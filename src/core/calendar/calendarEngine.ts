@@ -318,13 +318,26 @@ export function calculateCalendarResult(
     };
   }
 
+  const lateRatDayBoundary = birthInfo.lateRatDayBoundary ?? 'midnight';
   const eightChar = effectiveLunar.getEightChar();
+  eightChar.setSect(lateRatDayBoundary === '23h' ? 1 : 2);
   const bazi: Bazi = {
     year: parseRequiredPillar(eightChar.getYear(), '年柱'),
     month: parseRequiredPillar(eightChar.getMonth(), '月柱'),
     day: parseRequiredPillar(eightChar.getDay(), '日柱'),
     hour: parseRequiredPillar(eightChar.getTime(), '时柱'),
   };
+  const isLateRatHour = effectiveSolar.getHour() === 23;
+  let lateRatNotice: string | undefined;
+  if (isLateRatHour) {
+    const altEightChar = effectiveSolar.getLunar().getEightChar();
+    altEightChar.setSect(lateRatDayBoundary === '23h' ? 2 : 1);
+    const altDay = altEightChar.getDay();
+    lateRatNotice =
+      lateRatDayBoundary === '23h'
+        ? `排盘时刻处于晚子时（23:00–23:59），当前采用「23:00 子初换日」口径，日柱已切入次日 ${eightChar.getDay()}（时柱 ${eightChar.getTime()}）；若采用「00:00 午夜换日（早晚子时）」口径，日柱则为当日 ${altDay}。`
+        : `排盘时刻处于晚子时（23:00–23:59），当前采用「00:00 午夜换日（早晚子时）」口径，日柱保留当日 ${eightChar.getDay()}、时干按次日子时起为 ${eightChar.getTime()}；若采用大陆常见「23:00 子初换日」口径，日柱则为次日 ${altDay}。`;
+  }
   const previousJie = effectiveLunar.getPrevJie();
   const nextJie = effectiveLunar.getNextJie();
   const solarDateText = effectiveSolar.toYmdHms().slice(0, 16);
@@ -339,6 +352,11 @@ export function calculateCalendarResult(
   const dstWarning = dstSpan
     ? `公历 ${clockSolar.getYear()} 年 ${dstSpan.start} 至 ${dstSpan.end} 中国大陆实行夏令时，若出生证记录为当年夏令时钟表读数，请核对是否需提前 1 小时。`
     : undefined;
+
+  const dayBoundaryNote =
+    lateRatDayBoundary === '23h'
+      ? '日柱按 23:00 子初换日口径计算'
+      : '日柱按公历自然日（00:00 午夜）换日';
 
   return {
     lunarDate: { ...lunarDate },
@@ -364,15 +382,17 @@ export function calculateCalendarResult(
     bazi,
     ...(trueSolarTime ? { trueSolarTime } : {}),
     ...(dstWarning ? { dstWarning } : {}),
+    ...(birthInfo.lateRatDayBoundary ? { lateRatDayBoundary } : {}),
+    ...(isLateRatHour ? { isLateRatHour: true, lateRatNotice } : {}),
     calculationNotes: trueSolarTime
       ? [
           `已按东经 ${trueSolarTime.longitude.toFixed(2)}° 启用真太阳时校准：经度修正 ${formatSignedMinutes(trueSolarTime.longitudeCorrectionMinutes)} 分，均时差 ${formatSignedMinutes(trueSolarTime.equationOfTimeMinutes)} 分，合计 ${formatSignedMinutes(trueSolarTime.totalCorrectionMinutes)} 分。`,
           `排盘时刻由中国标准时间 ${trueSolarTime.clockTimeText} 校准为地方真太阳时 ${trueSolarTime.trueSolarDateText}，再按精确节气交接计算年柱与月柱。`,
-          '日柱按公历自然日换日；如处于节气交接、23 时换日或夏令时争议区间，可在结果确认页核对并切换到手动四柱修正。',
+          `${dayBoundaryNote}；如处于节气交接、晚子时或夏令时争议区间，可在结果确认页核对并切换到手动四柱修正。`,
         ]
       : [
           '农历先转换为中国标准时间下的公历日期，再按节气交接计算年柱与月柱。',
-          '日柱按公历自然日换日；真太阳时默认关闭，出生地点只作记录。',
+          `${dayBoundaryNote}；真太阳时未启用，出生地点不参与时差换算。`,
           '如处于节气交接、23 时换日或真太阳时争议区间，请在确认页人工核对并可切换到手动四柱修正。',
         ],
   };

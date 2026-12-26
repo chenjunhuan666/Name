@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommitAtGeneration": "b3c64856a8843c30aa93a1fca73bc243c4936769",
+  "sourceCommitAtGeneration": "c4971235205b3ebc2603006b440b8f53e045ca90",
   "provenance": "Commit identifies the checkout base, not a claim that working-tree changes are committed. Artifact hashes identify the release data. Check does not require HEAD equality.",
   "versions": {
     "STORAGE_SCHEMA_VERSION": 2,
@@ -47,13 +47,13 @@
     },
     {
       "path": "public/data/bazi/references.json",
-      "bytes": 3259,
-      "sha256": "742836ecaaad70e1c3db99addf7236b90f197d2871b37e6710a221c7b1ec9941"
+      "bytes": 3282,
+      "sha256": "9566b812988e1f014097462dfa989ee2e7537bf7e63094ecfb2e80022a7b7e1e"
     },
     {
       "path": "public/data/bazi/rules.json",
-      "bytes": 12992,
-      "sha256": "a44210ee1bcf0afa687ac4e5a7673e8dc08c7d4f1d8b15c6453da92e18898590"
+      "bytes": 16422,
+      "sha256": "ebd02708235b6b8e83917794d65d45228bca6e5f99c4be5735c80a247e909e26"
     },
     {
       "path": "public/data/characters/basic.json",
@@ -147,8 +147,8 @@
     },
     {
       "path": "src/data/bazi/rules.json",
-      "bytes": 15418,
-      "sha256": "fe623fc0b5fd2b0af824282a23f844665697e4d52432c34318778acbad1b40a2"
+      "bytes": 18655,
+      "sha256": "a49b122d88e32b3d90174074ab6b42b72b04a29bf0110ff9cf461d81cc9f6c13"
     }
   ]
 }

@@ -1,7 +1,7 @@
 import type { EarthlyBranch, HeavenlyStem, PillarKey } from './bazi';
 
-export type BaziRelationKind = 'stem-combination' | 'stem-generation' | 'stem-control'
-  | 'branch-combination' | 'branch-clash' | 'branch-triple-combination'
+export type BaziRelationKind = 'stem-combination' | 'stem-clash' | 'stem-generation' | 'stem-control'
+  | 'branch-combination' | 'branch-clash' | 'branch-triple-combination' | 'branch-half-combination'
   | 'branch-seasonal-meeting' | 'branch-punishment' | 'branch-self-punishment'
   | 'branch-harm' | 'branch-break';
 

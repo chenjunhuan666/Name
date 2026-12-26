@@ -1,4 +1,9 @@
 import { SIXTY_JIA_ZI } from '../../data/sixtyJiaZi';
+import {
+  getValidHourJiaZiList,
+  getValidMonthJiaZiList,
+  parseJiaZi,
+} from '../../core/bazi/ganzhi';
 import { PILLAR_LABELS } from '../../core/validators/baziValidator';
 import type { BaziInputErrors } from '../../core/validators/baziValidator';
 import type { BaziInputValues, PillarKey } from '../../types';
@@ -11,6 +16,50 @@ interface BaziInputProps {
   onChange: (key: PillarKey, value: string) => void;
 }
 
+function getOptionsForPillar(
+  key: PillarKey,
+  values: BaziInputValues,
+): { value: string; label: string }[] {
+  if (key === 'month') {
+    const yearPillar = parseJiaZi(values.year);
+    if (yearPillar) {
+      const validMonths = getValidMonthJiaZiList(yearPillar.stem);
+      if (
+        values.month &&
+        !validMonths.some((option) => option.value === values.month)
+      ) {
+        return [
+          { value: values.month, label: `${values.month}（与年干五虎遁不符）` },
+          ...validMonths,
+        ];
+      }
+      return validMonths;
+    }
+  }
+
+  if (key === 'hour') {
+    const dayPillar = parseJiaZi(values.day);
+    if (dayPillar) {
+      const validHours = getValidHourJiaZiList(dayPillar.stem);
+      if (
+        values.hour &&
+        !validHours.some((option) => option.value === values.hour)
+      ) {
+        return [
+          { value: values.hour, label: `${values.hour}（与日干五鼠遁不符）` },
+          ...validHours,
+        ];
+      }
+      return validHours;
+    }
+  }
+
+  return SIXTY_JIA_ZI.map((jiaZi, index) => ({
+    value: jiaZi,
+    label: `${String(index + 1).padStart(2, '0')} · ${jiaZi}`,
+  }));
+}
+
 export function BaziInput({ values, errors = {}, onChange }: BaziInputProps) {
   return (
     <fieldset className="baziInputFieldset">
@@ -18,6 +67,7 @@ export function BaziInput({ values, errors = {}, onChange }: BaziInputProps) {
       <div className="baziInputGrid">
         {PILLAR_KEYS.map((key) => {
           const errorId = `${key}-pillar-error`;
+          const options = getOptionsForPillar(key, values);
 
           return (
             <label className="formField" key={key}>
@@ -30,9 +80,9 @@ export function BaziInput({ values, errors = {}, onChange }: BaziInputProps) {
                 value={values[key]}
               >
                 <option value="">请选择</option>
-                {SIXTY_JIA_ZI.map((jiaZi, index) => (
-                  <option key={jiaZi} value={jiaZi}>
-                    {String(index + 1).padStart(2, '0')} · {jiaZi}
+                {options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
                   </option>
                 ))}
               </select>

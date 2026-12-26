@@ -10,9 +10,13 @@ import {
   lunarToSolarDate,
   solarToLunarDate,
 } from '../../core/calendar/calendarEngine';
-import { chinaDSTRange, isChinaDST } from '../../core/calendar/trueSolarTime';
+import {
+  chinaDSTRange,
+  formatSignedMinutes,
+  isChinaDST,
+} from '../../core/calendar/trueSolarTime';
 import { COMMON_CITY_SUGGESTIONS, resolveChinaCityLocation } from '../../data/chinaCities';
-import type { BirthInfo } from '../../types';
+import type { BirthInfo, LateRatDayBoundary } from '../../types';
 
 interface BirthFormProps {
   initialValue?: BirthInfo;
@@ -100,9 +104,21 @@ export function BirthForm({
   const [useTrueSolarTime, setUseTrueSolarTime] = useState(
     Boolean(initialValue?.useTrueSolarTime),
   );
+  const [manualSolarOverride, setManualSolarOverride] = useState(
+    () => initialValue !== undefined,
+  );
+  const [lateRatDayBoundary, setLateRatDayBoundary] =
+    useState<LateRatDayBoundary>(
+      initialValue?.lateRatDayBoundary ?? 'midnight',
+    );
   const [formError, setFormError] = useState('');
   const cityListId = useId();
   const matchedCity = useMemo(() => resolveChinaCityLocation(location), [location]);
+  const showLateRatOption =
+    hour === '23' ||
+    (useTrueSolarTime &&
+      (hour === '0' || hour === '1' || hour === '22' || hour === '23')) ||
+    initialValue?.lateRatDayBoundary !== undefined;
 
   const convertedSolarToLunar = useMemo(() => {
     if (calendarType !== 'solar' || !solarMonth || !solarDay) {
@@ -260,6 +276,9 @@ export function BirthForm({
       location: trimmedLocation,
       ...(useTrueSolarTime && matchedCity
         ? { useTrueSolarTime: true, longitude: matchedCity.longitude }
+        : {}),
+      ...(lateRatDayBoundary === '23h' || showLateRatOption
+        ? { lateRatDayBoundary }
         : {}),
     });
   };
@@ -471,13 +490,42 @@ export function BirthForm({
         </div>
       </fieldset>
 
+      {showLateRatOption ? (
+        <label className="formField">
+          <span>晚子时换日口径（23:00–23:59 出生适用）</span>
+          <select
+            aria-label="晚子时换日口径"
+            onChange={(event) => {
+              setLateRatDayBoundary(event.target.value as LateRatDayBoundary);
+              reportChange();
+            }}
+            value={lateRatDayBoundary}
+          >
+            <option value="midnight">
+              00:00 午夜换日（传统早晚子时 · 日柱保留当天、时干按次日起）
+            </option>
+            <option value="23h">
+              23:00 子初换日（大陆主流排盘 · 23:00 起日柱进入次日）
+            </option>
+          </select>
+        </label>
+      ) : null}
+
       <label className="formField birthLocationField">
-        <span>出生地点（可选，用于真太阳时）</span>
+        <span>出生地点（填写城市将自动开启真太阳时校准）</span>
         <input
           list={cityListId}
           maxLength={30}
           onChange={(event) => {
-            setLocation(event.target.value);
+            const nextLocation = event.target.value;
+            setLocation(nextLocation);
+            const nextCity = resolveChinaCityLocation(nextLocation);
+            if (!nextLocation.trim()) {
+              setUseTrueSolarTime(false);
+              setManualSolarOverride(false);
+            } else if (!manualSolarOverride) {
+              setUseTrueSolarTime(Boolean(nextCity));
+            }
             reportChange();
           }}
           placeholder="如：深圳、北京、成都"
@@ -494,6 +542,7 @@ export function BirthForm({
         <input
           checked={useTrueSolarTime}
           onChange={(event) => {
+            setManualSolarOverride(true);
             setUseTrueSolarTime(event.target.checked);
             reportChange();
           }}
@@ -508,6 +557,18 @@ export function BirthForm({
           ) : null}
         </span>
       </label>
+
+      {matchedCity && !useTrueSolarTime ? (
+        <p className="baziGuide" role="status">
+          提示：已填写出生地「{matchedCity.label}」（经度时差约{' '}
+          {formatSignedMinutes((matchedCity.longitude - 120) * 4)}{' '}
+          分），但当前未勾选真太阳时，排盘将直接按北京时间（东经 120°）计算。
+        </p>
+      ) : location.trim() && !matchedCity && !useTrueSolarTime ? (
+        <p className="baziGuide" role="status">
+          提示：未在内置国内省市经度表中匹配到「{location.trim()}」，当前将按北京时间排盘；如需启用真太阳时，可改填所属地级市（如：苏州、金华、佛山）。
+        </p>
+      ) : null}
 
       {dstNotice ? (
         <p className="baziGuide" role="status">

@@ -9,7 +9,12 @@ import {
   DaoistDivider,
   TaijiEmblem,
 } from '../../components/DaoistOrnaments';
-import { baziToInputValues } from '../../core/bazi/ganzhi';
+import {
+  baziToInputValues,
+  parseJiaZi,
+  resolveWuHuDunStem,
+  resolveWuShuDunStems,
+} from '../../core/bazi/ganzhi';
 import { analyzeBazi } from '../../core/bazi/strengthAnalysis';
 import { useLiveCelestialTime } from '../../core/calendar/liveCelestialTime';
 import { createNamingHistoryRecord } from '../../core/storage/namingPersistence';
@@ -44,7 +49,7 @@ export function HomePage() {
     ? draft.values
     : baziToInputValues(state.bazi);
   const birthFormKey = state.birthInfo
-    ? `${state.birthInfo.lunarDate.year}-${state.birthInfo.lunarDate.month}-${state.birthInfo.lunarDate.isLeapMonth}-${state.birthInfo.lunarDate.day}-${state.birthInfo.hour}-${state.birthInfo.minute}-${state.birthInfo.location ?? ''}-${state.birthInfo.useTrueSolarTime ? 'tst' : 'cst'}-${state.birthInfo.longitude ?? ''}`
+    ? `${state.birthInfo.lunarDate.year}-${state.birthInfo.lunarDate.month}-${state.birthInfo.lunarDate.isLeapMonth}-${state.birthInfo.lunarDate.day}-${state.birthInfo.hour}-${state.birthInfo.minute}-${state.birthInfo.location ?? ''}-${state.birthInfo.useTrueSolarTime ? 'tst' : 'cst'}-${state.birthInfo.longitude ?? ''}-${state.birthInfo.lateRatDayBoundary ?? 'midnight'}`
     : 'new';
   const [baziErrors, setBaziErrors] = useState<BaziInputErrors>({});
   const [formMessage, setFormMessage] = useState('');
@@ -71,10 +76,32 @@ export function HomePage() {
 
   const updateBaziValue = (key: PillarKey, value: string) => {
     markInputEdited();
-    setDraft({ source: state.bazi, values: { ...baziValues, [key]: value } });
+    const nextValues = { ...baziValues, [key]: value };
+    if (key === 'year') {
+      const yearPillar = parseJiaZi(value);
+      const monthPillar = parseJiaZi(nextValues.month);
+      if (yearPillar && monthPillar) {
+        nextValues.month = `${resolveWuHuDunStem(yearPillar.stem, monthPillar.branch)}${monthPillar.branch}`;
+      }
+    } else if (key === 'day') {
+      const dayPillar = parseJiaZi(value);
+      const hourPillar = parseJiaZi(nextValues.hour);
+      if (dayPillar && hourPillar) {
+        const { standardStem, lateRatStem } = resolveWuShuDunStems(
+          dayPillar.stem,
+          hourPillar.branch,
+        );
+        if (hourPillar.stem !== standardStem && hourPillar.stem !== lateRatStem) {
+          nextValues.hour = `${standardStem}${hourPillar.branch}`;
+        }
+      }
+    }
+    setDraft({ source: state.bazi, values: nextValues });
     setBaziErrors((current) => {
       const nextErrors = { ...current };
       delete nextErrors[key];
+      if (key === 'year') delete nextErrors.month;
+      if (key === 'day') delete nextErrors.hour;
       return nextErrors;
     });
     setFormMessage('');
@@ -94,7 +121,14 @@ export function HomePage() {
 
     if (!validation.isValid) {
       setBaziErrors(validation.errors);
-      setFormMessage('请完成全部四柱选择后再提交');
+      const allFilled = Boolean(
+        baziValues.year && baziValues.month && baziValues.day && baziValues.hour,
+      );
+      setFormMessage(
+        allFilled
+          ? '所选四柱不符合干支历法（五虎遁/五鼠遁），请按提示修正'
+          : '请完成全部四柱选择后再提交',
+      );
       return;
     }
 
@@ -320,8 +354,7 @@ export function HomePage() {
                 values={baziValues}
               />
               <p className="baziGuide">
-                选择项严格限定为合法六十甲子，提交时会再次校验并转换为统一 Bazi
-                对象。
+                选定年柱与日柱后，系统将自动按五虎遁、五鼠遁匹配合法月柱与时柱（兼容早晚子时口径），拦截历法上不存在的四柱组合。
               </p>
               {formMessage ? (
                 <p className="formMessage" role="alert">

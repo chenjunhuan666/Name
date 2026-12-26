@@ -36,6 +36,9 @@ export function analyzeTenGods(bazi: Bazi): TenGodOccurrence[] {
   });
 }
 
-export { explainTenGodOccurrence } from './explanation';
+export {
+  explainTenGodOccurrence,
+  summarizeTenGodsByPillar,
+} from './explanation';
 export { resolveTenGod } from './resolver';
 export { resolveTenGodRelation } from './relation';

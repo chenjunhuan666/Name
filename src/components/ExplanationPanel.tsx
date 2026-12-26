@@ -30,7 +30,20 @@ function ExplanationCard({
         {item.level === 'warning' ? <span>请留意</span> : null}
       </header>
       <p className="explanationSummary">{item.summary}</p>
-      {item.detail ? <p className="explanationDetail">{item.detail}</p> : null}
+      {item.detail ? (
+        item.detail.includes('\n') ? (
+          <ul className="explanationDetailList">
+            {item.detail
+              .split('\n')
+              .filter(Boolean)
+              .map((line, index) => (
+                <li key={`${item.id}-line-${index}`}>{line}</li>
+              ))}
+          </ul>
+        ) : (
+          <p className="explanationDetail">{item.detail}</p>
+        )
+      ) : null}
       {showMetadata && (item.ruleIds?.length || item.references?.length) ? (
         <footer className="explanationMetadata">
           {item.ruleIds?.length ? (

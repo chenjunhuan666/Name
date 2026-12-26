@@ -2,6 +2,8 @@ import type { Bazi, EarthlyBranch } from './bazi';
 
 export type CalendarType = 'lunar';
 
+export type LateRatDayBoundary = 'midnight' | '23h';
+
 export interface LunarDate {
   year: number;
   month: number;
@@ -17,6 +19,7 @@ export interface BirthInfo {
   location?: string;
   useTrueSolarTime?: boolean;
   longitude?: number;
+  lateRatDayBoundary?: LateRatDayBoundary;
 }
 
 export interface SolarTerm {
@@ -48,6 +51,9 @@ export interface CalendarResult {
   calculationNotes: string[];
   trueSolarTime?: TrueSolarTimeSummary;
   dstWarning?: string;
+  lateRatDayBoundary?: LateRatDayBoundary;
+  isLateRatHour?: boolean;
+  lateRatNotice?: string;
 }
 
 export interface LunarMonthOption {

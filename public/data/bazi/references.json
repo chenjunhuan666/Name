@@ -62,10 +62,10 @@
     },
     {
       "id": "project-v2-strength-model",
-      "title": "Name V2 旺衰证据模型",
-      "work": "Name 项目模型",
+      "title": "子平结构量化说明",
+      "work": "本项目子平结构量化规则",
       "sourceType": "project-model",
-      "note": "证据等级、工程权重和五档分类均是项目建模，不宣称为古籍固定数值。"
+      "note": "证据等级、工程权重和五档分类均是确定性量化建模，不宣称为古籍固定数值。"
     }
   ]
 }

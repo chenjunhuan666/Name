@@ -34,4 +34,4 @@
 | 调候 | [13-tiaohou.md](./13-tiaohou.md) |
 | 起名倾向 | [14-naming-tendency.md](./14-naming-tendency.md) |
 
-十神资料已登记，但当前没有 `tenGods.ts`、运行时 `ruleId` 或十神测试；现有五行旺衰证据不可替代十神结构解释。其状态为 `enabledInV2: false`，直到独立能力、规则来源和测试一并落地。
+十神能力已在 V3.1 落地并默认开启（`enabledInV3: true`），作为只读结构对照与盘面展示，不参与旺衰打分或候选加减分。

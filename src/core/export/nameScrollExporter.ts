@@ -1,5 +1,12 @@
-import type { FiveElement, GeneratedName } from '../../types';
+import type { Bazi, BaziAnalysis, FiveElement, GeneratedName } from '../../types';
+import { formatPillar } from '../bazi/ganzhi';
 import type { DaoistTheme } from '../theme/daoistTheme';
+
+export interface NameScrollBaziContext {
+  bazi?: Bazi;
+  analysis?: BaziAnalysis;
+  birthLabel?: string;
+}
 
 const ELEMENT_COLORS_YIN: Record<FiveElement, string> = {
   木: '#64bd92',
@@ -82,9 +89,12 @@ function drawTaiji(
 export async function exportDaoistNameScroll(
   name: GeneratedName,
   theme: DaoistTheme,
+  baziContext?: NameScrollBaziContext,
 ): Promise<void> {
+  const hasBazi = Boolean(baziContext?.bazi);
+  const baziOffset = hasBazi ? 148 : 0;
   const width = 1080;
-  const height = 1560;
+  const height = 1560 + baziOffset;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
@@ -270,10 +280,51 @@ export async function exportDaoistNameScroll(
   const styleLine = name.styleTags.slice(0, 4).join('  ·  ');
   ctx.fillText(`综合参考分 ${name.score}   ｜   ${styleLine || '清雅有根'}`, width / 2, barY);
 
-  // 7. Side-by-side Single-Character Breakdown Cards
-  const cardTop = barY + 46;
-  const cardGap = 28;
+  // 6b. Optional Four-Pillar Bazi & Element Harmony Band
   const innerPad = 104;
+  if (hasBazi && baziContext?.bazi) {
+    const baziTop = barY + 34;
+    const baziW = width - innerPad * 2;
+    const baziH = 118;
+    const { bazi, analysis, birthLabel } = baziContext;
+
+    ctx.fillStyle = palette.cardBg;
+    ctx.fillRect(innerPad, baziTop, baziW, baziH);
+    ctx.strokeStyle = palette.goldSoft;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(innerPad, baziTop, baziW, baziH);
+
+    ctx.fillStyle = palette.gold;
+    ctx.fillRect(innerPad, baziTop, 6, baziH);
+
+    const textMaxW = baziW - 56;
+    const pillarsLine = `四柱八字：${formatPillar(bazi.year)}年 · ${formatPillar(bazi.month)}月 · ${formatPillar(bazi.day)}日 · ${formatPillar(bazi.hour)}时${birthLabel ? `  （公历 ${birthLabel}）` : ''}`;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = palette.gold;
+    ctx.font = '600 21px "STSong", "Songti SC", serif';
+    ctx.fillText(pillarsLine, innerPad + 28, baziTop + 40, textMaxW);
+
+    const topTendencies = (analysis?.namingTendencies ?? [])
+      .slice(0, 2)
+      .map(({ element, level }) => `${element}${level}星`)
+      .join('、');
+    const summaryParts = [
+      analysis
+        ? `日主${analysis.dayMaster.stem}${analysis.dayMaster.element}${analysis.strength ? `（${analysis.strength}）` : ''}`
+        : '',
+      analysis?.tiaohou ? `调候${analysis.tiaohou.climate}` : '',
+      topTendencies ? `宜关注：${topTendencies}` : '',
+      `本名五行：${name.elements.join('·')}`,
+    ].filter(Boolean);
+
+    ctx.fillStyle = palette.ink;
+    ctx.font = '400 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(summaryParts.join('  ｜  '), innerPad + 28, baziTop + 82, textMaxW);
+  }
+
+  // 7. Side-by-side Single-Character Breakdown Cards
+  const cardTop = barY + 46 + baziOffset;
+  const cardGap = 28;
   const charCardW = (width - innerPad * 2 - cardGap) / 2;
   const charCardH = 310;
 

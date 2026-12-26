@@ -15,9 +15,9 @@
 
 | ID | 四柱（年 / 月 / 日 / 时） | 覆盖目的 | 当前工程输出 |
 |---|---|---|---|
-| `metal-in-metal-season` | 甲辰 / 壬申 / 辛酉 / 丙申 | 时令得势、三处金根、显性制约；五合及辰酉六合 | 偏旺；支持 28、制约 11、净值 17 |
-| `metal-in-wood-season` | 甲寅 / 乙卯 / 庚申 / 丙午 | 时令失势、申根、木火制约；乙庚合、寅申冲、卯午破 | 偏弱；支持 9、制约 20、净值 -11 |
-| `wood-support-and-constraint` | 戊辰 / 丙寅 / 甲子 / 庚申 | 生扶与克泄耗同时存在；寅申冲、申子辰三合 | 偏旺；支持 23、制约 14、净值 9 |
+| `metal-in-metal-season` | 甲辰 / 壬申 / 辛酉 / 丙申 | 时令得势、三处金根、显性制约；五合、丙壬冲及辰酉六合 | 偏旺；支持 28、制约 11、净值 17 |
+| `metal-in-wood-season` | 甲寅 / 乙卯 / 庚申 / 丙午 | 时令失势、申根、木火制约；甲庚冲、乙庚合、寅申冲、卯午破、寅午半合 | 偏弱；支持 9、制约 21、净值 -12 |
+| `wood-support-and-constraint` | 戊辰 / 丙寅 / 甲子 / 庚申 | 生扶与克泄耗同时存在；甲庚冲、寅申冲、申子辰三合 | 偏旺；支持 23、制约 14、净值 9 |
 
 ## 固定字段
 
@@ -39,7 +39,7 @@
 | 月令与季节 | `bazi.month-command.priority`、`bazi.seasonal-strength.phase` | `classic-ziping-month-command`、`classic-ditian-sui-strength`、`classic-sanming-tonghui`、`oss-bazi-wuxing-tables` |
 | 通根与生扶/克泄耗 | `bazi.rooting.evidence`、`bazi.support-control.balance` | `classic-ditian-sui-strength`、`classic-yuanhai-ziping`、`oss-bazi-wuxing-tables` |
 | 旺衰与起名倾向 | `bazi.strength.five-levels`、`bazi.naming-tendency.fuyi` | `classic-ditian-sui-strength`、`classic-qiongtong-season`、`project-v2-strength-model` |
-| 天干、地支结构 | `bazi.relations.stems`、`bazi.relations.branches` | `oss-bazi-wuxing-tables` |
+| 天干、地支结构 | `bazi.relations.stems`、`bazi.relations.branches`、`bazi.relations.half-combinations` | `oss-bazi-wuxing-tables`、`classic-sanming-tonghui` |
 | 六破（仅第二例） | `bazi.relations.breaks` | `modern-six-breaks` |
 | 十神五行关系 | `bazi.ten-gods.relation.peer/output/wealth/officer/resource` | `classic-yuanhai-ziping`、`oss-bazi-wuxing-tables` |
 | 十神阴阳映射 | `bazi.ten-gods.polarity.same/opposite` | `classic-yuanhai-ziping`、`oss-bazi-wuxing-tables` |

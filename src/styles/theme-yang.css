@@ -203,6 +203,26 @@
   background: #a82e20;
 }
 
+:root[data-theme="yang"] .pillar > .pillarTenGod {
+  border-color: rgba(156, 113, 40, 0.36);
+  color: #6b4c16;
+  background: rgba(176, 130, 56, 0.12);
+}
+
+:root[data-theme="yang"] .pillar > .pillarTenGod--dayMaster {
+  border-color: rgba(168, 46, 32, 0.55);
+  color: #fff8ea;
+  background: #a82e20;
+}
+
+:root[data-theme="yang"] .lateRatBanner {
+  background: rgba(255, 250, 238, 0.92);
+}
+
+:root[data-theme="yang"] .specialPatternBanner {
+  background: linear-gradient(135deg, rgba(184, 52, 36, 0.08), rgba(253, 246, 230, 0.94));
+}
+
 :root[data-theme="yang"] .elementTracks i,
 :root[data-theme="yang"] .scoreBar {
   background: #e5dac3;

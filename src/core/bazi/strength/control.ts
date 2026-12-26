@@ -70,7 +70,7 @@ export function createConstraintEvidence(
           element,
           effect: 'weaken' as const,
           level: Math.min(maximum, roleLevel) as 1 | 2 | 3 | 4 | 5,
-          reason: `${bazi[key].branch}支${role === 'main' ? '主气' : role === 'middle' ? '中气' : '余气'}${stem}${element}对${dayElement}日主形成“${relation}”证据。`,
+          reason: `${bazi[key].branch}支${role === 'main' ? '主气' : role === 'middle' ? '中气' : '余气'}${stem}${element}对${dayElement}日主形成“${relation}”之势。`,
           ruleIds: [
             'bazi.hidden-stems.roles',
             'bazi.support-control.balance',

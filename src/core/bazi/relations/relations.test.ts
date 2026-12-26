@@ -23,6 +23,13 @@ describe('干支关系结构分析', () => {
     }
   });
 
+  it.each(['甲庚', '乙辛', '丙壬', '丁癸'])('天干四冲 %s 正反向均保留柱位', (pair) => {
+    for (const stems of [pair + '戊戊', [...pair].reverse().join('') + '戊戊']) {
+      const matches = analyzeBaziRelations(chart('子丑寅卯', stems));
+      expect(matches.some((r) => r.id === 'stem-clash:year-month')).toBe(true);
+    }
+  });
+
   it('生克方向按施受方而非柱序，同五行不误报生克', () => {
     const matches = analyzeBaziRelations(chart('子丑寅卯', '丙甲戊乙'));
     expect(matches.find((r) => r.id === 'stem-generation:month-year')?.members.map((m) => m.value)).toEqual(['甲', '丙']);
@@ -50,8 +57,10 @@ describe('干支关系结构分析', () => {
     }
   });
 
-  it('缺一支不能组成三合三会或完整三刑，单支不触发自刑', () => {
+  it('缺一支不能组成三合三会或完整三刑（两支生地/墓地记为半合），单支不触发自刑', () => {
     expect(has('申子子子', 'branch-triple-combination')).toBe(false);
+    expect(has('申子子子', 'branch-half-combination')).toBe(true);
+    expect(has('申子辰寅', 'branch-half-combination')).toBe(false);
     expect(has('寅卯卯卯', 'branch-seasonal-meeting')).toBe(false);
     expect(has('寅巳巳巳', 'branch-punishment')).toBe(false);
     expect(has('辰子丑寅', 'branch-self-punishment')).toBe(false);

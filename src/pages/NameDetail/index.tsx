@@ -140,7 +140,19 @@ export function NameDetailPage() {
                   exportResetTimer.current = undefined;
                 }
                 setExportStatus('saving');
-                void exportDaoistNameScroll(name, daoistTheme.getTheme())
+                const matchesCurrentSession =
+                  Boolean(state.bazi) && state.surname.trim() === name.surname;
+                void exportDaoistNameScroll(
+                  name,
+                  daoistTheme.getTheme(),
+                  matchesCurrentSession
+                    ? {
+                        bazi: state.bazi,
+                        analysis: state.analysis,
+                        birthLabel: state.calendarResult?.solarDateText,
+                      }
+                    : undefined,
+                )
                   .then(() => {
                     daoistAudio.playSfx('favorite');
                     setExportStatus('saved');

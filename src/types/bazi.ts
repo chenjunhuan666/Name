@@ -100,11 +100,24 @@ export interface ElementTendency {
 
 export type BasicClimate = '平和' | '偏寒' | '偏暖' | '偏燥' | '偏湿' | '寒湿';
 
+export type SpecialPatternKind = 'dominant-gang' | 'follow-weak';
+
+export interface SpecialPatternAnalysis {
+  kind: SpecialPatternKind;
+  name: string;
+  favoredElements: FiveElement[];
+  cautiousElements: FiveElement[];
+  summary: string;
+  detail: string;
+  ruleIds: string[];
+}
+
 export interface BasicTiaohouAnalysis {
   monthCommand: EarthlyBranch;
   climate: BasicClimate;
   favoredElements: FiveElement[];
   adjustment: 0 | 1;
+  suppressedByStructure?: boolean;
   reason: string;
   ruleIds: string[];
 }
@@ -141,6 +154,7 @@ export interface BaziStrengthAnalysis {
   strengthReason: string;
   strengthBreakdown: StrengthBreakdown;
   tiaohou: BasicTiaohouAnalysis;
+  specialPattern?: SpecialPatternAnalysis;
   namingTendencies: ElementTendency[];
 }
 
@@ -174,6 +188,7 @@ export interface BaziAnalysis {
   strengthReason?: string;
   strengthBreakdown?: StrengthBreakdown;
   tiaohou?: BasicTiaohouAnalysis;
+  specialPattern?: SpecialPatternAnalysis;
   namingTendencies?: ElementTendency[];
   relations?: BaziRelation[];
   tenGods?: TenGodOccurrence[];

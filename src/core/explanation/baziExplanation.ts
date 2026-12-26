@@ -6,7 +6,7 @@ import type {
   HiddenStemRole,
   PillarKey,
 } from '../../types';
-import { explainTenGodOccurrence } from '../bazi/tenGods';
+import { summarizeTenGodsByPillar } from '../bazi/tenGods';
 
 const PILLAR_LABELS: Record<PillarKey, string> = {
   year: '年柱',
@@ -46,7 +46,7 @@ function hiddenStemDetail(analysis: BaziAnalysis): string {
     .map(([pillar, detail]) =>
       `${PILLAR_LABELS[pillar]}：${detail.hiddenStems.map(({ stem, element, role }) =>
         `${stem}${element}（${HIDDEN_ROLE_LABELS[role]}）`).join('、')}`)
-    .join('；');
+    .join('\n');
 }
 
 export function createBaziExplanationBundle(
@@ -64,20 +64,34 @@ export function createBaziExplanationBundle(
       id: 'bazi-structure-overview',
       title: '结构概览',
       summary: analysis.strength
-        ? `日主为${analysis.dayMaster.stem}${analysis.dayMaster.element}，月令为${analysis.monthCommand}，当前工程证据模型判为${analysis.strength}。`
+        ? `日主为${analysis.dayMaster.stem}${analysis.dayMaster.element}（${analysis.dayMaster.yinYang}），生于${analysis.monthCommand}月，综合月令、通根与生克气势判为「${analysis.strength}」。`
         : `日主为${analysis.dayMaster.stem}${analysis.dayMaster.element}，月令为${analysis.monthCommand}。`,
       detail: analysis.strengthReason,
       ruleIds: strengthRuleIds,
       level: 'info',
     }),
+    ...(analysis.specialPattern
+      ? [
+          withRuleContext({
+            id: 'bazi-special-pattern-notice',
+            title: `特殊格局提示 · ${analysis.specialPattern.name}`,
+            summary: analysis.specialPattern.summary,
+            detail: analysis.specialPattern.detail,
+            ruleIds: analysis.specialPattern.ruleIds,
+            level: 'warning' as const,
+          }),
+        ]
+      : []),
     withRuleContext({
       id: 'bazi-climate-overview',
-      title: '基础调候',
+      title: '寒暖燥湿调候',
       summary: analysis.tiaohou
-        ? `${analysis.tiaohou.climate}；${analysis.tiaohou.favoredElements.length
-          ? `可关注${analysis.tiaohou.favoredElements.join('、')}方向`
-          : '当前不增加额外五行调节'}。`
-        : '当前没有基础调候结果。',
+        ? analysis.tiaohou.suppressedByStructure
+          ? `全局节候气势${analysis.tiaohou.climate}；虽节候本宜见${analysis.tiaohou.favoredElements.join('、')}，但受扶抑或特殊格局大势所限，起名不强行逆势拉高该行。`
+          : `全局节候气势${analysis.tiaohou.climate}；${analysis.tiaohou.favoredElements.length
+            ? `起名可兼顾${analysis.tiaohou.favoredElements.join('、')}以润局调候`
+            : '寒暖燥湿适中，无需额外调候加权'}。`
+        : '当前未生成调候结论。',
       detail: analysis.tiaohou?.reason,
       ruleIds: analysis.tiaohou?.ruleIds,
       level: 'info',
@@ -86,17 +100,17 @@ export function createBaziExplanationBundle(
       id: 'bazi-element-direction',
       title: '五行调节方向',
       summary: topTendencies.length
-        ? `起名可优先关注${topTendencies.map(({ element, level }) => `${element}${level}级`).join('、')}，其余元素仍按完整证据排序。`
+        ? `起名可优先关注${topTendencies.map(({ element, level }) => `${element}（${level}星）`).join('、')}，兼顾音形义与全名自然度综合择字。`
         : '尚未生成起名五行方向。',
-      detail: topTendencies.map(({ reason }) => reason).join('；') || undefined,
+      detail: topTendencies.map(({ element, relation, reason }) => `${element}（${relation}）：${reason}`).join('\n') || undefined,
       ruleIds: tendencyRuleIds,
       level: 'positive',
     }),
     {
       id: 'bazi-explanation-boundary',
       title: '解释边界',
-      summary: '这份分析仅用于理解四柱结构和起名方向，不预测性格、人生事件或命运。',
-      detail: '五行方向用于候选筛选，不等同于唯一喜用神，也不会把五行缺失直接判为必须补入姓名。',
+      summary: '本分析立足子平传统干支结构与起名平衡参考，不推断个人性格、人生际遇或吉凶祸福。',
+      detail: '五行倾向用于辅助汉字筛选，不等同于唯一喜用神定论，也不会将表层“缺某一行”机械等同于名字必须硬补。',
       level: 'warning',
     },
   ];
@@ -104,43 +118,62 @@ export function createBaziExplanationBundle(
   const professional: ExplanationItem[] = [
     {
       id: 'bazi-day-master',
-      title: '日主',
-      summary: `${analysis.dayMaster.stem}${analysis.dayMaster.element}（${analysis.dayMaster.yinYang}）。`,
-      detail: '判断五行关系、十神和旺衰时，以日主为基准。',
+      title: '日主（元神）',
+      summary: `${analysis.dayMaster.stem}${analysis.dayMaster.element}（${analysis.dayMaster.yinYang}${analysis.dayMaster.element}）。`,
+      detail: '子平法以日柱天干代表命主自身，四柱十神、生扶与克泄耗均以日主为基准推演。',
       level: 'info',
     },
     withRuleContext({
       id: 'bazi-month-command',
-      title: '月令',
-      summary: `${analysis.monthCommand}，月支五行为${analysis.pillars.month.branchElement}。`,
-      detail: '月令具有高优先级，但仍与季节、通根、透干、生扶和克泄耗合看。',
+      title: '月令提纲',
+      summary: `${analysis.monthCommand}月令，月支本气五行为${analysis.pillars.month.branchElement}。`,
+      detail: '月令司四时休旺之权，为判断强弱与寒暖的首要提纲，同时须合参通根、透干、邻冲与燥湿实况。',
       ruleIds: ['bazi.month-command.priority'],
       level: 'info',
     }),
     withRuleContext({
       id: 'bazi-hidden-stems',
-      title: '藏干',
-      summary: '四柱地支按主气、中气、余气逐项保留，不合并为单一标签。',
+      title: '地支藏干（本气 / 中气 / 余气）',
+      summary: '四柱地支所藏人元按主气、中气、余气分层保留，用作通根与支藏十神依据。',
       detail: hiddenStemDetail(analysis),
       ruleIds: ['bazi.hidden-stems.roles'],
       level: 'info',
     }),
     withRuleContext({
       id: 'bazi-strength-evidence',
-      title: '旺衰证据',
+      title: '旺衰证据明细',
       summary: analysis.strengthBreakdown
-        ? `支持证据 ${analysis.strengthBreakdown.supportScore}，制约证据 ${analysis.strengthBreakdown.weakenScore}，净值 ${analysis.strengthBreakdown.netScore}。`
+        ? `生扶力量 ${analysis.strengthBreakdown.supportScore}，克泄耗力量 ${analysis.strengthBreakdown.weakenScore}，净差 ${analysis.strengthBreakdown.netScore}（判为${analysis.strength ?? '待定'}）。`
         : '当前没有完整旺衰证据。',
-      detail: analysis.strengthBreakdown?.evidence.map(({ reason }) => reason).join('；'),
+      detail: analysis.strengthBreakdown?.evidence
+        .map(
+          ({ effect, level, reason }) =>
+            `[${effect === 'support' ? `生扶 +${level}` : effect === 'weaken' ? `克泄 -${level}` : `中性 ${level}`}] ${reason}`,
+        )
+        .join('\n'),
       ruleIds: strengthRuleIds,
       level: 'info',
     }),
+    ...(analysis.specialPattern
+      ? [
+          withRuleContext({
+            id: 'bazi-special-pattern',
+            title: `特殊格局研判 · ${analysis.specialPattern.name}`,
+            summary: analysis.specialPattern.summary,
+            detail: analysis.specialPattern.detail,
+            ruleIds: analysis.specialPattern.ruleIds,
+            level: 'warning' as const,
+          }),
+        ]
+      : []),
     withRuleContext({
       id: 'bazi-tiaohou',
-      title: '基础调候',
+      title: '寒暖燥湿调候',
       summary: analysis.tiaohou
-        ? `${analysis.tiaohou.climate}，对起名倾向最多修正 ${analysis.tiaohou.adjustment} 档。`
-        : '当前没有基础调候结果。',
+        ? analysis.tiaohou.suppressedByStructure
+          ? `节候气势「${analysis.tiaohou.climate}」（受扶抑/格局大势制约，起名不强行逆势拉高${analysis.tiaohou.favoredElements.join('、')}行）。`
+          : `节候与全局寒暖判为「${analysis.tiaohou.climate}」，对起名五行倾向最多微调 ${analysis.tiaohou.adjustment} 档。`
+        : '当前未生成调候结论。',
       detail: analysis.tiaohou?.reason,
       ruleIds: analysis.tiaohou?.ruleIds,
       level: 'info',
@@ -151,8 +184,8 @@ export function createBaziExplanationBundle(
     professional.push(withRuleContext({
       id: 'bazi-ten-gods',
       title: '十神结构',
-      summary: `共识别 ${analysis.tenGods.length} 项显干或藏干关系，只作传统结构说明。`,
-      detail: analysis.tenGods.map(explainTenGodOccurrence).join('；'),
+      summary: `共识别 ${analysis.tenGods.length} 项天干与藏干十神关系（仅作传统生克结构说明，不作现实吉凶推断）。`,
+      detail: summarizeTenGodsByPillar(analysis.tenGods, analysis.dayMaster.stem).join('\n'),
       ruleIds: analysis.tenGods.flatMap(({ ruleIds }) => ruleIds),
       level: 'info',
     }));
@@ -160,9 +193,11 @@ export function createBaziExplanationBundle(
   if (analysis.relations?.length) {
     professional.push(withRuleContext({
       id: 'bazi-relations',
-      title: '干支关系',
-      summary: `共记录 ${analysis.relations.length} 项可见干支结构，不裁决合化、优先级或吉凶。`,
-      detail: analysis.relations.map(({ explanation }) => explanation).join('；'),
+      title: '干支合冲刑害结构',
+      summary: `共识别 ${analysis.relations.length} 项四柱可见干支关系（仅作盘面结构记录，不妄断合化真假或吉凶）。`,
+      detail: analysis.relations
+        .map(({ explanation }) => explanation.replace(/。仅记录结构.*$/, '。'))
+        .join('\n'),
       ruleIds: analysis.relations.map(({ ruleId }) => ruleId),
       level: 'info',
     }));
@@ -171,8 +206,11 @@ export function createBaziExplanationBundle(
     id: 'bazi-naming-tendencies',
     title: '五行调节方向',
     summary: tendencies.map(({ element, level, relation }) =>
-      `${element}${level}级（${relation}）`).join('；') || '尚未生成起名五行方向。',
-    detail: tendencies.map(({ reason }) => reason).join('；') || undefined,
+      `${element}${level}星（${relation}）`).join(' · ') || '尚未生成起名五行方向。',
+    detail: tendencies
+      .map(({ element, level, relation, evidenceScore, reason }) =>
+        `${element}（${level}/5星 · ${relation} · 局中强度 ${evidenceScore ?? 0}）：${reason}`)
+      .join('\n') || undefined,
     ruleIds: tendencyRuleIds,
     level: 'positive',
   }));

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getBranchZodiac, getPillarNaYin } from '../../data/sixtyJiaZi';
 import { analyzeBasicBazi } from './basicAnalysis';
 import type { Bazi } from '../../types';
 
@@ -62,5 +63,16 @@ describe('analyzeBasicBazi', () => {
       'residual',
     ]);
     expect(analysis.pillars.day.hiddenStems[0].role).toBe('main');
+  });
+
+  it('准确映射六十甲子纳音五行与地支生肖', () => {
+    expect(getPillarNaYin({ stem: '甲', branch: '子' })).toBe('海中金');
+    expect(getPillarNaYin({ stem: '甲', branch: '辰' })).toBe('覆灯火');
+    expect(getPillarNaYin({ stem: '壬', branch: '申' })).toBe('剑锋金');
+    expect(getPillarNaYin({ stem: '辛', branch: '酉' })).toBe('石榴木');
+    expect(getPillarNaYin({ stem: '丙', branch: '午' })).toBe('天河水');
+    expect(getPillarNaYin({ stem: '癸', branch: '亥' })).toBe('大海水');
+    expect(getBranchZodiac('辰')).toBe('龙');
+    expect(getBranchZodiac('午')).toBe('马');
   });
 });

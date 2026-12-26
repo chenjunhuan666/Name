@@ -35,8 +35,8 @@ export const BAZI_STRENGTH_CONFIG = {
     旺: { effect: 'support', level: 5 },
     相: { effect: 'support', level: 3 },
     休: { effect: 'weaken', level: 2 },
-    囚: { effect: 'weaken', level: 4 },
-    死: { effect: 'weaken', level: 3 },
+    囚: { effect: 'weaken', level: 3 },
+    死: { effect: 'weaken', level: 4 },
   } satisfies Record<
     SeasonalPhase,
     Pick<StrengthEvidence, 'effect' | 'level'>
@@ -46,6 +46,7 @@ export const BAZI_STRENGTH_CONFIG = {
     middle: 2,
     residual: 1,
   } satisfies Record<HiddenStemRole, 1 | 2 | 3 | 4 | 5>,
+  adjacentClashPenalty: 2 as const,
   hiddenResourceLevel: {
     main: 3,
     middle: 2,
@@ -114,6 +115,25 @@ export const BAZI_STRENGTH_CONFIG = {
     },
   } satisfies Record<
     BaziStrength,
+    Record<ElementRelation, 1 | 2 | 3 | 4 | 5>
+  >,
+  specialPatternTendencyBase: {
+    'dominant-gang': {
+      同类: 4,
+      生扶日主: 4,
+      日主所生: 5,
+      制约日主: 1,
+      日主所制: 2,
+    },
+    'follow-weak': {
+      同类: 1,
+      生扶日主: 1,
+      日主所生: 4,
+      制约日主: 4,
+      日主所制: 5,
+    },
+  } satisfies Record<
+    'dominant-gang' | 'follow-weak',
     Record<ElementRelation, 1 | 2 | 3 | 4 | 5>
   >,
   namingTendencyConcentrationMultiplier: 1.5,

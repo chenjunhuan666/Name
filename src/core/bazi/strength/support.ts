@@ -8,6 +8,7 @@ import type {
 } from '../../../types';
 import { getElementRelation } from './evidence';
 import { hiddenResourceLevel } from './hiddenStemPower';
+import { isScorchedEarthForMetal } from './structuralFactors';
 
 const VISIBLE_KEYS: PillarKey[] = ['year', 'month', 'hour'];
 const PILLAR_KEYS: PillarKey[] = ['year', 'month', 'day', 'hour'];
@@ -21,6 +22,15 @@ export function createSupportEvidence(
     const stem = bazi[key].stem;
     const element = HEAVENLY_STEMS[stem].element;
     const relation = getElementRelation(element, dayElement);
+
+    if (
+      relation === '生扶日主' &&
+      element === '土' &&
+      dayElement === '金' &&
+      isScorchedEarthForMetal(analysis, bazi[key].branch)
+    ) {
+      return [];
+    }
 
     return relation === '同类' || relation === '生扶日主'
       ? [
@@ -36,26 +46,32 @@ export function createSupportEvidence(
       : [];
   });
 
-  const hiddenResourceEvidence = PILLAR_KEYS.flatMap((key) =>
-    analysis.pillars[key].hiddenStems.flatMap(({ stem, role, element }) => {
+  const hiddenResourceEvidence = PILLAR_KEYS.flatMap((key) => {
+    const branch = bazi[key].branch;
+    const scorched = isScorchedEarthForMetal(analysis, branch);
+    return analysis.pillars[key].hiddenStems.flatMap(({ stem, role, element }) => {
       const relation = getElementRelation(element, dayElement);
-      return relation === '生扶日主'
-        ? [
-            {
-              type: 'support' as const,
-              element,
-              effect: 'support' as const,
-              level: hiddenResourceLevel(role),
-              reason: `${bazi[key].branch}支${role === 'main' ? '主气' : role === 'middle' ? '中气' : '余气'}${stem}${element}生扶${dayElement}日主。`,
-              ruleIds: [
-                'bazi.hidden-stems.roles',
-                'bazi.support-control.balance',
-              ],
-            },
-          ]
-        : [];
-    }),
-  );
+      if (relation !== '生扶日主') {
+        return [];
+      }
+      if (scorched && element === '土') {
+        return [];
+      }
+      return [
+        {
+          type: 'support' as const,
+          element,
+          effect: 'support' as const,
+          level: hiddenResourceLevel(role),
+          reason: `${branch}支${role === 'main' ? '主气' : role === 'middle' ? '中气' : '余气'}${stem}${element}生扶${dayElement}日主。`,
+          ruleIds: [
+            'bazi.hidden-stems.roles',
+            'bazi.support-control.balance',
+          ],
+        },
+      ];
+    });
+  });
 
   return [...visibleEvidence, ...hiddenResourceEvidence];
 }

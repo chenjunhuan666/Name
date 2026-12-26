@@ -380,7 +380,10 @@ function reviveBirthInfo(value: unknown): BirthInfo | undefined {
     !Number.isInteger(value.minute) ||
     (value.location !== undefined && typeof value.location !== 'string') ||
     (value.useTrueSolarTime !== undefined && typeof value.useTrueSolarTime !== 'boolean') ||
-    (value.longitude !== undefined && !isFiniteNumber(value.longitude))
+    (value.longitude !== undefined && !isFiniteNumber(value.longitude)) ||
+    (value.lateRatDayBoundary !== undefined &&
+      value.lateRatDayBoundary !== 'midnight' &&
+      value.lateRatDayBoundary !== '23h')
   ) {
     return undefined;
   }
@@ -424,7 +427,12 @@ function reviveCalendarResult(value: unknown): CalendarResult | undefined {
     (value.solarTerm !== undefined && !isSolarTerm(value.solarTerm)) ||
     (value.nextSolarTerm !== undefined && !isSolarTerm(value.nextSolarTerm)) ||
     (value.trueSolarTime !== undefined && !isTrueSolarTimeSummary(value.trueSolarTime)) ||
-    (value.dstWarning !== undefined && typeof value.dstWarning !== 'string')
+    (value.dstWarning !== undefined && typeof value.dstWarning !== 'string') ||
+    (value.lateRatDayBoundary !== undefined &&
+      value.lateRatDayBoundary !== 'midnight' &&
+      value.lateRatDayBoundary !== '23h') ||
+    (value.isLateRatHour !== undefined && typeof value.isLateRatHour !== 'boolean') ||
+    (value.lateRatNotice !== undefined && typeof value.lateRatNotice !== 'string')
   ) {
     return undefined;
   }
