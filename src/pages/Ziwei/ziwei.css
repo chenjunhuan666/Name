@@ -3,6 +3,165 @@
   gap: 24px;
 }
 
+.ziweiControlsCard {
+  display: grid;
+  gap: 14px;
+}
+
+.ziweiControlsTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ziweiScopeGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ziweiScopeBtn {
+  padding: 8px 14px;
+  border: 1px solid rgba(223, 185, 109, 0.3);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+}
+
+.ziweiScopeBtn.isActive {
+  border-color: var(--gold-bright);
+  background: rgba(223, 185, 109, 0.16);
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+
+.ziweiExportActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ziweiHoroscopeBar {
+  display: grid;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(223, 185, 109, 0.16);
+}
+
+.ziweiHoroscopeBar__label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ziweiDecadalPills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 6px;
+}
+
+.ziweiDecadalPill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 9px;
+  border: 1px solid rgba(223, 185, 109, 0.22);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ziweiDecadalPill strong {
+  font-family: var(--serif);
+  color: var(--ink-strong);
+}
+
+.ziweiDecadalPill span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.ziweiDecadalPill.isActive {
+  border-color: var(--gold-bright);
+  background: rgba(223, 185, 109, 0.15);
+}
+
+.ziweiDecadalPill.isActive strong {
+  color: var(--gold-bright);
+}
+
+.ziweiYearlyControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ziweiYearSelect {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ziweiYearSelect select {
+  padding: 6px 10px;
+  border: 1px solid rgba(223, 185, 109, 0.34);
+  border-radius: 4px;
+  background: var(--paper-deep);
+  color: var(--ink-strong);
+  font-family: var(--serif);
+}
+
+.ziweiHoroscopeSummary {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.ziweiSchoolPanel {
+  padding-top: 10px;
+  border-top: 1px solid rgba(223, 185, 109, 0.16);
+}
+
+.ziweiSchoolPanel summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-family: var(--serif);
+  font-size: 14px;
+  color: var(--ink-strong);
+}
+
+.ziweiSchoolPanel summary span {
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.ziweiSchoolGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.ziweiSchoolReset {
+  margin-top: 10px;
+}
+
 .ziweiBoardWrap {
   padding: 20px;
 }
@@ -129,12 +288,35 @@
   font-family: var(--serif);
 }
 
-.ziweiCenter__sihua {
-  display: flex;
-  flex-wrap: wrap;
+.ziweiCenter__sihuaGroup {
+  display: grid;
   gap: 8px;
   padding-top: 10px;
   border-top: 1px solid rgba(223, 185, 109, 0.18);
+}
+
+.ziweiCenter__sihua {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.ziweiCenter__sihua--scope {
+  padding-top: 6px;
+  border-top: 1px dashed rgba(223, 185, 109, 0.22);
+}
+
+.ziweiCenter__sihuaLabel {
+  font-size: 11px;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+.ziweiSihuaBadge--scope {
+  font-size: 10px;
+  padding: 0 4px;
+  opacity: 0.92;
 }
 
 .ziweiSihuaChip {
@@ -308,6 +490,29 @@
   background: rgba(79, 143, 125, 0.85);
 }
 
+.ziweiPalace__flag--laiyin {
+  background: rgba(44, 104, 138, 0.9);
+}
+
+.ziweiPalace__flag--decadal {
+  background: rgba(154, 110, 37, 0.92);
+}
+
+.ziweiPalace__flag--yearly {
+  background: rgba(123, 79, 156, 0.92);
+}
+
+.ziweiPalace--scopeMing {
+  box-shadow: inset 0 0 0 1px rgba(154, 110, 37, 0.65);
+}
+
+.ziweiPalace__scopeName {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
 .ziweiPalace__bottom {
   display: flex;
   align-items: flex-end;
@@ -420,45 +625,6 @@
   font-family: var(--serif);
 }
 
-.ziweiPreviewCard summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.ziweiPreviewBody {
-  margin-top: 14px;
-  display: grid;
-  gap: 12px;
-}
-
-.ziweiPreviewGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 10px;
-  margin: 0;
-}
-
-.ziweiPreviewGrid div {
-  padding: 10px 12px;
-  border: 1px solid rgba(223, 185, 109, 0.2);
-  border-radius: 4px;
-}
-
-.ziweiPreviewGrid dt {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.ziweiPreviewGrid dd {
-  margin: 4px 0 0;
-  font-family: var(--serif);
-  color: var(--ink-strong);
-}
-
 /* 阳境（古宣昼境）适配 */
 :root[data-theme="yang"] .ziweiCenter {
   background: radial-gradient(
@@ -511,11 +677,13 @@
   .ziweiCenter {
     grid-column: 1 / -1;
     grid-row: 1;
+    order: 0;
   }
 
   .ziweiPalace {
     grid-column: auto !important;
     grid-row: auto !important;
+    order: var(--palace-order, 1);
   }
 
   .ziweiDetailGrid {
@@ -530,5 +698,29 @@
 
   .ziweiCenter__meta {
     grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .siteHeader,
+  .siteFooter,
+  .ziweiControlsCard,
+  .ziweiLegend,
+  .ziweiNoPrint {
+    display: none !important;
+  }
+
+  .ziweiGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    grid-template-rows: repeat(4, minmax(130px, auto)) !important;
+  }
+
+  .ziweiCenter {
+    grid-column: 2 / 4 !important;
+    grid-row: 2 / 4 !important;
+  }
+
+  .ziweiPalace {
+    break-inside: avoid;
   }
 }

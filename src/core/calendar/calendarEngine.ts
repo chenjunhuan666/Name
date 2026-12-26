@@ -6,6 +6,7 @@ import {
   chinaDSTRange,
   formatSignedMinutes,
   isChinaDST,
+  isValidGregorianDate,
   shiftGregorianDate,
 } from './trueSolarTime';
 import type {
@@ -153,6 +154,55 @@ export function formatLunarDate(lunarDate: LunarDate): string {
   return `农历 ${lunarDate.year} 年${lunarDate.isLeapMonth ? '闰' : ''}${monthName}月${dayName}`;
 }
 
+/** 返回指定公历年月的天数（自动处理平闰年 2 月）。 */
+export function getGregorianDaysInMonth(year: number, month: number): number {
+  if (!Number.isInteger(year) || !Number.isInteger(month) || month < 1 || month > 12) {
+    return 31;
+  }
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/** 将公历日期转换为本项目标准农历日期（自动识别闰月，并校验农历年份范围）。 */
+export function solarToLunarDate(
+  year: number,
+  month: number,
+  day: number,
+): LunarDate {
+  if (!isValidGregorianDate(year, month, day)) {
+    throw new Error('请选择合法的公历日期');
+  }
+  const lunar = Solar.fromYmd(year, month, day).getLunar();
+  const lunarYear = lunar.getYear();
+  assertIntegerInRange(
+    lunarYear,
+    MIN_LUNAR_YEAR,
+    MAX_LUNAR_YEAR,
+    `换算后的农历年份（${lunarYear}）超出支持范围 ${MIN_LUNAR_YEAR}～${MAX_LUNAR_YEAR}`,
+  );
+  const signedMonth = lunar.getMonth();
+  return {
+    year: lunarYear,
+    month: Math.abs(signedMonth),
+    day: lunar.getDay(),
+    isLeapMonth: signedMonth < 0,
+  };
+}
+
+/** 将本项目标准农历日期转换为公历年月日。 */
+export function lunarToSolarDate(lunarDate: LunarDate): {
+  year: number;
+  month: number;
+  day: number;
+} {
+  const signedMonth = lunarDate.isLeapMonth ? -lunarDate.month : lunarDate.month;
+  const solar = Lunar.fromYmd(lunarDate.year, signedMonth, lunarDate.day).getSolar();
+  return {
+    year: solar.getYear(),
+    month: solar.getMonth(),
+    day: solar.getDay(),
+  };
+}
+
 /** 精确判断指定农历日期对应的公历日是否处于中国大陆历史夏令时区间内。 */
 export function isLunarDateInChinaDST(lunarDate: LunarDate): boolean {
   try {
@@ -287,7 +337,7 @@ export function calculateCalendarResult(
     ? chinaDSTRange(clockSolar.getYear())
     : null;
   const dstWarning = dstSpan
-    ? `公历 ${clockSolar.getYear()} 年 ${dstSpan.start}至 ${dstSpan.end} 中国大陆实行夏令时，若出生证记录为当年夏令时钟表读数，请核对是否需提前 1 小时。`
+    ? `公历 ${clockSolar.getYear()} 年 ${dstSpan.start} 至 ${dstSpan.end} 中国大陆实行夏令时，若出生证记录为当年夏令时钟表读数，请核对是否需提前 1 小时。`
     : undefined;
 
   return {

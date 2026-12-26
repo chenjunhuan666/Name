@@ -1,6 +1,7 @@
-import type { ConfigBrightness } from 'iztro/lib/data/types';
+import type { ConfigBrightness, ConfigMutagens } from 'iztro/lib/data/types';
+import type { StarName } from 'iztro/lib/i18n';
 import type { EarthlyBranch, FiveElement, HeavenlyStem } from '../../types';
-import type { ZiweiSiHua } from './types';
+import type { ZiweiSchoolOptions, ZiweiSiHua, ZiweiSiHuaSchool } from './types';
 
 export const ZIWEI_STEMS: readonly HeavenlyStem[] = [
   '甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸',
@@ -36,7 +37,7 @@ export const PALACE_GRID_POSITIONS: ReadonlyArray<{
   { branchIndex: 11, row: 4, col: 4 },
 ];
 
-/** 生年/宫干四化表（年干 → [化禄, 化权, 化科, 化忌]），参考 Renhuai123/ziwei-doushu（MIT）与传统全书口径。 */
+/** 生年/宫干四化表（《全书》通行口径：年干 → [化禄, 化权, 化科, 化忌]）。 */
 export const SI_HUA_TABLE: Readonly<Record<HeavenlyStem, readonly [string, string, string, string]>> = {
   甲: ['廉贞', '破军', '武曲', '太阳'],
   乙: ['天机', '天梁', '紫微', '太阴'],
@@ -49,6 +50,42 @@ export const SI_HUA_TABLE: Readonly<Record<HeavenlyStem, readonly [string, strin
   壬: ['天梁', '紫微', '左辅', '武曲'],
   癸: ['破军', '巨门', '太阴', '贪狼'],
 };
+
+/** 中州派四化表（王亭之常用口径：庚年天府化科、壬年天府化科）。 */
+export const ZHONGZHOU_SI_HUA_TABLE: Readonly<
+  Record<HeavenlyStem, readonly [string, string, string, string]>
+> = {
+  ...SI_HUA_TABLE,
+  庚: ['太阳', '武曲', '天府', '天同'],
+  壬: ['天梁', '紫微', '天府', '武曲'],
+};
+
+export const DEFAULT_ZIWEI_OPTIONS: Readonly<ZiweiSchoolOptions> = {
+  yearDivide: 'normal',
+  dayDivide: 'forward',
+  leapMonthMode: 'split',
+  sihuaSchool: 'quanshu',
+};
+
+export const PALACE_NAME_SEQUENCE = [
+  '命宫', '兄弟宫', '夫妻宫', '子女宫', '财帛宫', '疾厄宫',
+  '迁移宫', '交友宫', '官禄宫', '田宅宫', '福德宫', '父母宫',
+] as const;
+
+export function getSiHuaTable(
+  school: ZiweiSiHuaSchool = 'quanshu',
+): Readonly<Record<HeavenlyStem, readonly [string, string, string, string]>> {
+  return school === 'zhongzhou' ? ZHONGZHOU_SI_HUA_TABLE : SI_HUA_TABLE;
+}
+
+export function toIztroMutagens(school: ZiweiSiHuaSchool): ConfigMutagens {
+  const table = getSiHuaTable(school);
+  const result: ConfigMutagens = {};
+  for (const stem of ZIWEI_STEMS) {
+    result[stem] = [...table[stem]] as StarName[];
+  }
+  return result;
+}
 
 export const SI_HUA_ORDER: readonly ZiweiSiHua[] = ['禄', '权', '科', '忌'];
 

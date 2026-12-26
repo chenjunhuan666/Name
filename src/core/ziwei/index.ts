@@ -1,5 +1,5 @@
 /**
- * 纯前端紫微斗数本命排盘引擎。
+ * 纯前端紫微斗数本命与运限排盘引擎。
  *
  * 底层排盘基于 iztro（MIT License），历法/真太阳时复用本项目 calendarEngine，
  * 四化表、十二宫结构与古籍出处参考整理自 Renhuai123/ziwei-doushu（MIT / 公有领域古籍）。
@@ -11,22 +11,29 @@ import type { BirthInfo, CalendarResult, EarthlyBranch, FiveElement, Gender, Hea
 import { calculateCalendarResult, formatLunarDate } from '../calendar/calendarEngine';
 import { matchZiweiClassics } from './classics';
 import {
+  DEFAULT_ZIWEI_OPTIONS,
+  PALACE_NAME_SEQUENCE,
   QUANSHU_BRIGHTNESS,
   SI_HUA_ORDER,
-  SI_HUA_TABLE,
   SIX_LUCKY_STARS,
   SIX_SHA_STARS,
   ZIWEI_BRANCHES,
   ZIWEI_STEMS,
+  getSiHuaTable,
+  toIztroMutagens,
 } from './constants';
 import { detectZiweiPatterns } from './patterns';
 import type {
   ZiweiChart,
+  ZiweiDecadalItem,
   ZiweiPalace,
+  ZiweiSchoolOptions,
   ZiweiSelfSihua,
   ZiweiSiHua,
   ZiweiSiHuaEntry,
+  ZiweiSiHuaSchool,
   ZiweiStar,
+  ZiweiYearlyItem,
 } from './types';
 
 export * from './constants';
@@ -72,8 +79,12 @@ function toYinYangGender(yearStem: HeavenlyStem, gender: Gender): string {
   return `${yang ? '阳' : '阴'}${gender === 'male' ? '男' : '女'}`;
 }
 
-function detectSelfSihua(stem: HeavenlyStem, allStars: readonly ZiweiStar[]): ZiweiSelfSihua[] {
-  const table = SI_HUA_TABLE[stem];
+function detectSelfSihua(
+  stem: HeavenlyStem,
+  allStars: readonly ZiweiStar[],
+  school: ZiweiSiHuaSchool,
+): ZiweiSelfSihua[] {
+  const table = getSiHuaTable(school)[stem];
   const names = new Set(allStars.map((star) => star.name));
   const result: ZiweiSelfSihua[] = [];
   SI_HUA_ORDER.forEach((siHua, index) => {
@@ -85,11 +96,71 @@ function detectSelfSihua(stem: HeavenlyStem, allStars: readonly ZiweiStar[]): Zi
   return result;
 }
 
+function buildSiHuaEntries(
+  stem: HeavenlyStem,
+  palaces: readonly ZiweiPalace[],
+  school: ZiweiSiHuaSchool,
+): ZiweiSiHuaEntry[] {
+  const siHuaStars = getSiHuaTable(school)[stem];
+  return SI_HUA_ORDER.map((hua, index) => {
+    const starName = siHuaStars[index];
+    const owner = palaces.find((palace) =>
+      [...palace.majorStars, ...palace.luckyStars, ...palace.shaStars, ...palace.minorStars]
+        .some((star) => star.name === starName),
+    );
+    return {
+      siHua: hua,
+      starName,
+      palaceName: owner?.name ?? '—',
+      branch: owner?.branch ?? '子',
+    };
+  });
+}
+
+function buildCounterClockwisePalaceNames(mingBranchIndex: number): string[] {
+  const names = new Array<string>(12);
+  for (let offset = 0; offset < 12; offset += 1) {
+    const branchIndex = ((mingBranchIndex - offset) % 12 + 12) % 12;
+    names[branchIndex] = PALACE_NAME_SEQUENCE[offset];
+  }
+  return names;
+}
+
+export function getZiweiYearlyHoroscope(
+  chart: ZiweiChart,
+  targetYear: number,
+): ZiweiYearlyItem {
+  const stemIndex = ((targetYear - 4) % 10 + 10) % 10;
+  const branchIndex = ((targetYear - 4) % 12 + 12) % 12;
+  const stem = ZIWEI_STEMS[stemIndex];
+  const branch = ZIWEI_BRANCHES[branchIndex];
+  const nominalAge = targetYear - chart.chartLunarYear + 1;
+  const decadal = chart.decadals.find(
+    (item) => targetYear >= item.yearRange[0] && targetYear <= item.yearRange[1],
+  );
+
+  return {
+    year: targetYear,
+    nominalAge,
+    branchIndex,
+    branch,
+    stem,
+    palaceNamesByBranch: buildCounterClockwisePalaceNames(branchIndex),
+    siHua: buildSiHuaEntries(stem, chart.palaces, chart.options.sihuaSchool),
+    decadalIndex: decadal?.index,
+  };
+}
+
 export function generateZiweiChart(
   birthInfo: BirthInfo,
   gender: Gender,
   existingCalendar?: CalendarResult,
+  partialOptions?: Partial<ZiweiSchoolOptions>,
 ): ZiweiChart {
+  const options: ZiweiSchoolOptions = {
+    ...DEFAULT_ZIWEI_OPTIONS,
+    ...partialOptions,
+  };
   const calendarResult = existingCalendar ?? calculateCalendarResult(birthInfo);
   const effectiveDatePart = calendarResult.solarDateText.slice(0, 10);
   const effectiveHour = Number(calendarResult.solarDateText.slice(11, 13));
@@ -102,11 +173,14 @@ export function generateZiweiChart(
     dateStr: effectiveDatePart,
     timeIndex,
     gender: gender === 'male' ? '男' : '女',
-    fixLeap: true,
+    fixLeap: options.leapMonthMode === 'split',
     language: 'zh-CN',
     config: {
-      yearDivide: 'normal',
-      dayDivide: 'forward',
+      yearDivide: options.yearDivide,
+      horoscopeDivide: options.yearDivide,
+      dayDivide: options.dayDivide,
+      algorithm: options.sihuaSchool === 'zhongzhou' ? 'zhongzhou' : 'default',
+      mutagens: toIztroMutagens(options.sihuaSchool),
       brightness: QUANSHU_BRIGHTNESS,
     },
   });
@@ -171,13 +245,14 @@ export function generateZiweiChart(
       name,
       isMingGong: name === '命宫',
       isShenGong: rawPalace.isBodyPalace,
+      isLaiYinGong: false,
       isEmpty: majorStars.length === 0,
       oppositeBranchIndex: (branchIndex + 6) % 12,
       majorStars,
       luckyStars,
       shaStars,
       minorStars,
-      selfSihua: detectSelfSihua(stem, allStars),
+      selfSihua: detectSelfSihua(stem, allStars, options.sihuaSchool),
       daXianRange: rawPalace.decadal.range,
       changSheng12: rawPalace.changsheng12,
       boShi12: normalizeBoShi12(rawPalace.boshi12),
@@ -208,20 +283,33 @@ export function generateZiweiChart(
   const mingGong = palaces.find((palace) => palace.isMingGong) ?? palaces[0];
   const shenGong = palaces.find((palace) => palace.isShenGong) ?? mingGong;
 
-  // 生年四化总览（按 禄/权/科/忌 固定顺序）
+  // 生年天干与来因宫（寅至亥 10 宫中宫干与生年干同者，子丑二宫不为来因宫）
   const yearStem = (astrolabe.rawDates.chineseDate.yearly[0] as HeavenlyStem) || calendarResult.bazi.year.stem;
-  const siHuaStars = SI_HUA_TABLE[yearStem];
-  const siHua: ZiweiSiHuaEntry[] = SI_HUA_ORDER.map((hua, index) => {
-    const starName = siHuaStars[index];
-    const owner = palaces.find((palace) =>
-      [...palace.majorStars, ...palace.luckyStars, ...palace.shaStars, ...palace.minorStars]
-        .some((star) => star.name === starName),
-    );
+  const laiYinGong =
+    palaces.find((palace) => palace.branchIndex >= 2 && palace.stem === yearStem) ?? mingGong;
+  laiYinGong.isLaiYinGong = true;
+
+  const siHua = buildSiHuaEntries(yearStem, palaces, options.sihuaSchool);
+  const chartLunarYear = astrolabe.rawDates.lunarDate.lunarYear;
+
+  const decadals: ZiweiDecadalItem[] = astrolabe.decadalList().map((item, idx) => {
+    const branch = item.earthlyBranch as EarthlyBranch;
+    const branchIndex = Math.max(0, ZIWEI_BRANCHES.indexOf(branch));
+    const stem = item.heavenlyStem as HeavenlyStem;
+    const palaceNamesByBranch = ZIWEI_BRANCHES.map((_, bIndex) => {
+      const iztroIdx = (bIndex - 2 + 12) % 12;
+      return normalizePalaceName(item.palaceNames[iztroIdx] ?? '');
+    });
     return {
-      siHua: hua,
-      starName,
-      palaceName: owner?.name ?? '—',
-      branch: owner?.branch ?? '子',
+      index: idx,
+      branchIndex,
+      branch,
+      stem,
+      palaceName: normalizePalaceName(item.palaceName),
+      ageRange: item.ageRange,
+      yearRange: item.yearRange,
+      palaceNamesByBranch,
+      siHua: buildSiHuaEntries(stem, palaces, options.sihuaSchool),
     };
   });
 
@@ -236,8 +324,12 @@ export function generateZiweiChart(
   );
   if (hasTrueSolarDayShift && isLateZishi && calendarResult.trueSolarTime) {
     const shiftLabel = calendarResult.trueSolarTime.dayOffset < 0 ? '前一日' : '次日';
+    const dayRuleText =
+      options.dayDivide === 'forward'
+        ? `紫微斗数按晚子时归次日口径，以农历 ${chartLunarDateText} 子时排盘。`
+        : `当前已切换为「晚子时归当日」口径，按农历 ${chartLunarDateText} 晚子时排盘。`;
     calendarNotices.push(
-      `真太阳时跨日与晚子时叠加：原输入${inputLunarDateText}（北京时间 ${calendarResult.trueSolarTime.clockTimeText}），换算地方真太阳时 ${calendarResult.trueSolarTime.trueSolarDateText} 落入${shiftLabel}晚子时（23:00–23:59）；紫微斗数按晚子时归次日口径，以农历 ${chartLunarDateText} 子时排盘。`,
+      `真太阳时跨日与晚子时叠加：原输入${inputLunarDateText}（北京时间 ${calendarResult.trueSolarTime.clockTimeText}），换算地方真太阳时 ${calendarResult.trueSolarTime.trueSolarDateText} 落入${shiftLabel}晚子时（23:00–23:59）；${dayRuleText}`,
     );
   } else if (hasTrueSolarDayShift && calendarResult.trueSolarTime) {
     calendarNotices.push(
@@ -245,7 +337,9 @@ export function generateZiweiChart(
     );
   } else if (isLateZishi) {
     calendarNotices.push(
-      `晚子时（23:00–23:59）：紫微斗数按通行传统归次日子时（农历 ${chartLunarDateText}）排盘。`,
+      options.dayDivide === 'forward'
+        ? `晚子时（23:00–23:59）：紫微斗数按通行传统归次日子时（农历 ${chartLunarDateText}）排盘。`
+        : `晚子时（23:00–23:59）：当前已切换为「晚子时归当日」口径，按农历 ${chartLunarDateText} 排盘。`,
     );
   }
 
@@ -253,14 +347,31 @@ export function generateZiweiChart(
     astrolabe.rawDates.lunarDate.isLeap || chartLunarDateText.includes('闰');
   if (chartIsLeapMonth) {
     const leapDay = astrolabe.rawDates.lunarDate.lunarDay;
-    const attribution = leapDay <= 15 ? '前 15 日归本月' : '16 日起归下月';
-    calendarNotices.push(
-      `闰月月中分界口径：实际排盘日期为农历 ${chartLunarDateText}，紫微斗数按通行《全书》「月中分界」规则（15 日及以前归本月、16 日起归下月），本盘按「${attribution}」定命身宫与星曜。`,
-    );
+    if (options.leapMonthMode === 'split') {
+      const attribution = leapDay <= 15 ? '前 15 日归本月' : '16 日起归下月';
+      calendarNotices.push(
+        `闰月月中分界口径：实际排盘日期为农历 ${chartLunarDateText}，紫微斗数按通行《全书》「月中分界」规则（15 日及以前归本月、16 日起归下月），本盘按「${attribution}」定命身宫与星曜。`,
+      );
+    } else {
+      calendarNotices.push(
+        `闰月归本月口径：实际排盘日期为农历 ${chartLunarDateText}，当前已切换为「闰月整月归本月」规则定命身宫与星曜。`,
+      );
+    }
   }
+
   if (yearStem !== calendarResult.bazi.year.stem) {
     calendarNotices.push(
-      `立春与春节交界口径：八字四柱按立春取「${calendarResult.bazi.year.stem}」年干，紫微斗数按农历正月初一取「${yearStem}」年干定五行局与生年四化，属传统历法正常差异。`,
+      `立春与春节交界口径：八字四柱按立春取「${calendarResult.bazi.year.stem}」年干，紫微斗数按农历正月初一取「${yearStem}」年干定五行局与生年四化，属传统历法正常差异（可在上方流派口径切换为立春换年）。`,
+    );
+  } else if (options.yearDivide === 'exact') {
+    calendarNotices.push(
+      '换年口径：当前已切换为「立春交节换年」，与八字四柱年干保持同一节气分界。',
+    );
+  }
+
+  if (options.sihuaSchool === 'zhongzhou') {
+    calendarNotices.push(
+      '流派口径：当前已切换为「中州派」安星与四化（庚年天府化科、壬年天府化科）。',
     );
   }
 
@@ -269,19 +380,24 @@ export function generateZiweiChart(
     yinYangGender: toYinYangGender(yearStem, gender),
     lunarDateText: inputLunarDateText,
     chartLunarDateText,
+    chartLunarYear,
     solarDateText: calendarResult.solarDateText,
     timeLabel: isLateZishi ? '晚子时（23:00–23:59）' : calendarResult.hourLabel,
     isLateZishi,
     calendarNotices,
+    options,
     fiveElementsClass: astrolabe.fiveElementsClass,
     wuxingElement: extractWuxingFromJu(astrolabe.fiveElementsClass),
     mingZhu: astrolabe.soul,
     shenZhu: astrolabe.body,
     mingGongBranch: mingGong.branchIndex,
     shenGongBranch: shenGong.branchIndex,
+    laiYinGongBranch: laiYinGong.branchIndex,
+    laiYinGongName: laiYinGong.name,
     yearStem,
     siHua,
     palaces,
+    decadals,
     patterns,
     classics,
     calendarResult,

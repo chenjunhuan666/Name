@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiveElementCycleDiagram } from '../../components/DaoistOrnaments';
 import { ExplanationPanel } from '../../components/ExplanationPanel';
@@ -16,6 +16,10 @@ import type { ZiweiChart } from '../../core/ziwei/types';
 import { useNaming } from '../../store/useNaming';
 import type { BirthInfo, CalendarResult, FiveElement, Gender, PillarKey } from '../../types';
 
+function getZiweiSummaryKey(birthInfo: BirthInfo, gender: Gender): string {
+  return `${birthInfo.lunarDate.year}-${birthInfo.lunarDate.month}-${birthInfo.lunarDate.isLeapMonth}-${birthInfo.lunarDate.day}-${birthInfo.hour}-${birthInfo.minute}-${gender}-${birthInfo.useTrueSolarTime ? `${birthInfo.location ?? ''}-${birthInfo.longitude ?? ''}` : 'cst'}`;
+}
+
 function ZiweiSummaryPanel({
   birthInfo,
   gender,
@@ -25,20 +29,29 @@ function ZiweiSummaryPanel({
   gender: Gender;
   calendarResult?: CalendarResult;
 }) {
+  const [isOpen, setIsOpen] = useState(false);
   const [loaded, setLoaded] = useState<{ key: string; chart?: ZiweiChart; error?: string }>();
-  const key = `${birthInfo.lunarDate.year}-${birthInfo.lunarDate.month}-${birthInfo.lunarDate.isLeapMonth}-${birthInfo.lunarDate.day}-${birthInfo.hour}-${birthInfo.minute}-${gender}-${birthInfo.useTrueSolarTime ? birthInfo.longitude : 'cst'}`;
+  const key = getZiweiSummaryKey(birthInfo, gender);
   const current = loaded?.key === key ? loaded : undefined;
 
-  const handleToggle = (open: boolean) => {
-    if (!open || current) return;
+  useEffect(() => {
+    if (!isOpen || current) return;
+    let cancelled = false;
     void import('../../core/ziwei')
       .then(({ generateZiweiChart }) => {
-        setLoaded({ key, chart: generateZiweiChart(birthInfo, gender, calendarResult) });
+        if (!cancelled) {
+          setLoaded({ key, chart: generateZiweiChart(birthInfo, gender, calendarResult) });
+        }
       })
       .catch(() => {
-        setLoaded({ key, error: '紫微斗数排盘加载失败，请稍后重试。' });
+        if (!cancelled) {
+          setLoaded({ key, error: '紫微斗数排盘加载失败，请稍后重试。' });
+        }
       });
-  };
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, current, key, birthInfo, gender, calendarResult]);
 
   const ming = current?.chart?.palaces[current.chart.mingGongBranch];
   const shen = current?.chart?.palaces[current.chart.shenGongBranch];
@@ -46,7 +59,7 @@ function ZiweiSummaryPanel({
   return (
     <details
       className="contentCard ruleEvidencePanel"
-      onToggle={(event) => handleToggle(event.currentTarget.open)}
+      onToggle={(event) => setIsOpen(event.currentTarget.open)}
     >
       <summary>
         紫微斗数本命结构
@@ -61,6 +74,10 @@ function ZiweiSummaryPanel({
           <>
             <dl className="ziweiSummaryGrid">
               <div>
+                <dt>排盘农历</dt>
+                <dd>{current.chart.chartLunarDateText}</dd>
+              </div>
+              <div>
                 <dt>五行局 / 阴阳</dt>
                 <dd>{current.chart.fiveElementsClass} · {current.chart.yinYangGender}</dd>
               </div>
@@ -73,8 +90,12 @@ function ZiweiSummaryPanel({
                 </dd>
               </div>
               <div>
-                <dt>身宫</dt>
-                <dd>{shen.name}（{shen.stem}{shen.branch}）</dd>
+                <dt>身宫 / 来因宫</dt>
+                <dd>
+                  {shen.name}（{shen.stem}{shen.branch}） / {current.chart.laiYinGongName}（
+                  {current.chart.palaces[current.chart.laiYinGongBranch].stem}
+                  {current.chart.palaces[current.chart.laiYinGongBranch].branch}）
+                </dd>
               </div>
               <div>
                 <dt>生年四化</dt>
@@ -91,6 +112,11 @@ function ZiweiSummaryPanel({
                 </dd>
               </div>
             </dl>
+            {current.chart.calendarNotices.map((notice) => (
+              <p className="libraryMessage" key={notice} role="status">
+                {notice}
+              </p>
+            ))}
             <p className="modelDisclaimer">
               紫微斗数基于同一出生信息在浏览器本地排盘，仅作传统文化结构参考，不参与八字旺衰与姓名推荐打分。
             </p>
@@ -598,6 +624,7 @@ export function AnalysisPage() {
 
       {birthInfo ? (
         <ZiweiSummaryPanel
+          key={getZiweiSummaryKey(birthInfo, state.gender)}
           birthInfo={birthInfo}
           calendarResult={calendarResult}
           gender={state.gender}

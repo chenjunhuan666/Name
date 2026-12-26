@@ -138,6 +138,9 @@ export function RecordsPage() {
                       {formatLunarDate(record.birthInfo.lunarDate)} ·{' '}
                       {String(record.birthInfo.hour).padStart(2, '0')}:
                       {String(record.birthInfo.minute).padStart(2, '0')}
+                      {record.calendarResult?.trueSolarTime?.enabled
+                        ? ` · 真太阳时${record.calendarResult.trueSolarTime.locationLabel ? `（${record.calendarResult.trueSolarTime.locationLabel}）` : ''}`
+                        : ''}
                     </small>
                   ) : null}
                 </div>

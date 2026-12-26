@@ -1,11 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router-dom';
+import { installVitePreloadRecovery } from './core/runtime/chunkRecovery';
 import { daoistTheme } from './core/theme/daoistTheme';
 import { router } from './router';
 import { NamingProvider } from './store/NamingProvider';
 import './styles/global.css';
 
+installVitePreloadRecovery();
 daoistTheme.init();
 
 const rootElement = document.getElementById('root');

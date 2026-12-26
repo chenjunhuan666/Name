@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { generateZiweiChart, getSanFangSiZhengBranches } from './index';
+import { matchZiweiClassics } from './classics';
+import {
+  MAJOR_STAR_PROFILES,
+  generateZiweiChart,
+  getSanFangSiZhengBranches,
+  getZiweiYearlyHoroscope,
+} from './index';
+import type { ZiweiPalace } from './types';
 
 describe('紫微斗数本命排盘引擎', () => {
   const sampleBirth = {
@@ -248,5 +255,137 @@ describe('紫微斗数本命排盘引擎', () => {
     expect(firstHalf.mingGongBranch).not.toBe(secondHalf.mingGongBranch);
     expect(firstHalf.calendarNotices.some((note) => note.includes('前 15 日归本月'))).toBe(true);
     expect(secondHalf.calendarNotices.some((note) => note.includes('16 日起归下月'))).toBe(true);
+  });
+
+  it('公有领域古籍条文的南北斗/中天章节归属与主星档案一致且武曲宫位无误', () => {
+    let checkedStarChapters = 0;
+    let checkedWuQu = false;
+
+    for (const profile of Object.values(MAJOR_STAR_PROFILES)) {
+      const mockMing: ZiweiPalace = {
+        branchIndex: 0,
+        branch: '子',
+        stem: '甲',
+        name: '命宫',
+        isMingGong: true,
+        isShenGong: false,
+        isLaiYinGong: false,
+        isEmpty: false,
+        oppositeBranchIndex: 6,
+        majorStars: [{ name: profile.name, category: 'major' }],
+        luckyStars: [],
+        shaStars: [],
+        minorStars: [],
+        selfSihua: [],
+        daXianRange: [2, 11],
+        changSheng12: '长生',
+        boShi12: '博士',
+        jiangQian12: '将星',
+        suiQian12: '岁建',
+      };
+      const classics = matchZiweiClassics(mockMing, []);
+      for (const item of classics) {
+        if (profile.name === '武曲' && item.matchedBy.includes('武曲')) {
+          checkedWuQu = true;
+          expect(item.text).toContain('卯酉与七杀同宫');
+          expect(item.text).toContain('丑未与贪狼同宫');
+          expect(item.text).not.toContain('丑未与七杀同宫');
+        }
+        if (item.matchedBy.endsWith(`主星：${profile.name}`) && item.chapter.includes('诸星论')) {
+          checkedStarChapters += 1;
+          expect(item.chapter).toContain(profile.group);
+        }
+      }
+    }
+
+    expect(checkedStarChapters).toBeGreaterThanOrEqual(10);
+    expect(checkedWuQu).toBe(true);
+  });
+
+  it('准确标注来因宫（寅至亥唯一落宫，不落子丑且宫干等于生年干）并生成 12 步大限与流年运限', () => {
+    const chart = generateZiweiChart(sampleBirth, 'male');
+    const laiYinPalaces = chart.palaces.filter((palace) => palace.isLaiYinGong);
+    expect(laiYinPalaces).toHaveLength(1);
+    expect(laiYinPalaces[0].branchIndex).toBeGreaterThanOrEqual(2);
+    expect(laiYinPalaces[0].stem).toBe(chart.yearStem);
+    expect(chart.laiYinGongBranch).toBe(laiYinPalaces[0].branchIndex);
+
+    expect(chart.decadals).toHaveLength(12);
+    expect(chart.decadals[0].palaceName).toBe('命宫');
+    expect(chart.decadals[0].palaceNamesByBranch[chart.decadals[0].branchIndex]).toBe('命宫');
+    expect(chart.decadals[0].siHua).toHaveLength(4);
+
+    // 2030 庚戌年流年
+    const yearly2030 = getZiweiYearlyHoroscope(chart, 2030);
+    expect(yearly2030.stem).toBe('庚');
+    expect(yearly2030.branch).toBe('戌');
+    expect(yearly2030.nominalAge).toBe(2030 - chart.chartLunarYear + 1);
+    expect(yearly2030.palaceNamesByBranch[yearly2030.branchIndex]).toBe('命宫');
+    expect(yearly2030.siHua.map((item) => `${item.starName}化${item.siHua}`)).toEqual([
+      '太阳化禄',
+      '武曲化权',
+      '太阴化科',
+      '天同化忌',
+    ]);
+  });
+
+  it('支持切换四化流派、换年分界、晚子时归属与闰月分界口径', () => {
+    // 1. 中州派庚年四化：天府化科（而非全书的太阴化科）
+    const gengBirth = {
+      calendar: 'lunar' as const,
+      lunarDate: { year: 2020, month: 5, day: 10, isLeapMonth: false },
+      hour: 10,
+      minute: 0,
+    };
+    const quanshu = generateZiweiChart(gengBirth, 'male', undefined, { sihuaSchool: 'quanshu' });
+    const zhongzhou = generateZiweiChart(gengBirth, 'male', undefined, { sihuaSchool: 'zhongzhou' });
+    expect(quanshu.siHua.find((item) => item.siHua === '科')?.starName).toBe('太阴');
+    expect(zhongzhou.siHua.find((item) => item.siHua === '科')?.starName).toBe('天府');
+
+    // 2. 立春后春节前切换为立春换年，年干与八字同步取「丙」
+    const lichunBirth = {
+      calendar: 'lunar' as const,
+      lunarDate: { year: 2025, month: 12, day: 20, isLeapMonth: false },
+      hour: 12,
+      minute: 0,
+    };
+    const exactYear = generateZiweiChart(lichunBirth, 'male', undefined, { yearDivide: 'exact' });
+    expect(exactYear.yearStem).toBe('丙');
+
+    // 3. 晚子时切换归当日 vs 归次日
+    const lateZiBirth = {
+      calendar: 'lunar' as const,
+      lunarDate: { year: 2026, month: 7, day: 5, isLeapMonth: false },
+      hour: 23,
+      minute: 30,
+    };
+    const forwardLate = generateZiweiChart(lateZiBirth, 'male', undefined, { dayDivide: 'forward' });
+    const currentLate = generateZiweiChart(lateZiBirth, 'male', undefined, { dayDivide: 'current' });
+    expect(forwardLate.chartLunarDateText).not.toBe(currentLate.chartLunarDateText);
+
+    // 4. 闰月廿二切换「整月归本月」后，命宫与闰月初六保持一致
+    const leap6 = generateZiweiChart(
+      {
+        calendar: 'lunar',
+        lunarDate: { year: 2025, month: 6, day: 6, isLeapMonth: true },
+        hour: 10,
+        minute: 0,
+      },
+      'male',
+      undefined,
+      { leapMonthMode: 'current' },
+    );
+    const leap22Current = generateZiweiChart(
+      {
+        calendar: 'lunar',
+        lunarDate: { year: 2025, month: 6, day: 22, isLeapMonth: true },
+        hour: 10,
+        minute: 0,
+      },
+      'male',
+      undefined,
+      { leapMonthMode: 'current' },
+    );
+    expect(leap22Current.mingGongBranch).toBe(leap6.mingGongBranch);
   });
 });

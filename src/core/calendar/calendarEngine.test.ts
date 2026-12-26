@@ -3,7 +3,10 @@ import type { BirthInfo } from '../../types';
 import {
   calculateCalendarResult,
   formatLunarDate,
+  getGregorianDaysInMonth,
   getLunarMonthOptions,
+  lunarToSolarDate,
+  solarToLunarDate,
 } from './calendarEngine';
 
 const planExample: BirthInfo = {
@@ -111,5 +114,26 @@ describe('农历自动排盘', () => {
         isLeapMonth: true,
       }),
     ).toBe('农历 2023 年闰二月初一');
+  });
+
+  it('支持公历与农历互转（含闰月与平闰年天数校验）', () => {
+    expect(getGregorianDaysInMonth(2024, 2)).toBe(29);
+    expect(getGregorianDaysInMonth(2026, 2)).toBe(28);
+
+    const leapLunar = solarToLunarDate(2025, 7, 30);
+    expect(leapLunar).toEqual({
+      year: 2025,
+      month: 6,
+      day: 6,
+      isLeapMonth: true,
+    });
+    expect(lunarToSolarDate(leapLunar)).toEqual({
+      year: 2025,
+      month: 7,
+      day: 30,
+    });
+
+    expect(() => solarToLunarDate(2026, 2, 30)).toThrow('合法的公历日期');
+    expect(() => solarToLunarDate(1901, 1, 1)).toThrow('超出支持范围');
   });
 });
