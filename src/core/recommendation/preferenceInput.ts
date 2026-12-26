@@ -24,20 +24,29 @@ function increment<T>(counts: Map<T, number>, value: T) {
   counts.set(value, (counts.get(value) ?? 0) + 1);
 }
 
-function observe(counts: Preferences, item: NamingCharacter) {
+function observe(counts: Preferences, item: NamingCharacter, styles = item.styleTags) {
   increment(counts.characters, item.char);
   increment(counts.tones, item.tone);
-  for (const tag of new Set(item.styleTags)) increment(counts.styles, tag);
+  for (const tag of new Set(styles)) increment(counts.styles, tag);
 }
 
 export function collectFavoritePreference(
   surname: string,
   favorites: readonly FavoriteNameRecord[],
+  library?: readonly NamingCharacter[],
 ): FavoritePreference | undefined {
-  return summarize(surname, favorites.map(({ name }) => name));
+  if (!favorites.length) return undefined;
+  // Older snapshots may use retired tags. Only refresh styles for ranking,
+  // keeping saved pronunciations and characters missing from the new library.
+  const styles = library && new Map(library.map(({ char, styleTags }) => [char, styleTags]));
+  return summarize(surname, favorites.map(({ name }) => name), styles);
 }
 
-function summarize(surname: string, examples: Pick<GeneratedName, 'surname' | 'givenName' | 'characters'>[]) {
+function summarize(
+  surname: string,
+  examples: Pick<GeneratedName, 'surname' | 'givenName' | 'characters'>[],
+  styles?: ReadonlyMap<string, NamingCharacter['styleTags']>,
+) {
   const scope = surname.trim();
   if (!scope) return undefined;
   const names = new Set<string>();
@@ -46,8 +55,9 @@ function summarize(surname: string, examples: Pick<GeneratedName, 'surname' | 'g
   for (const name of examples) {
     if (name.surname !== scope || names.has(name.givenName)) continue;
     names.add(name.givenName);
-    observe(first, name.characters[0]);
-    observe(last, name.characters[1]);
+    const [a, b] = name.characters;
+    observe(first, a, styles?.get(a.char));
+    observe(last, b, styles?.get(b.char));
   }
   return names.size ? { surname: scope, names, first, last } : undefined;
 }

@@ -48,7 +48,7 @@ export function createRecommendationQueue(send: (request: RecommendationWorkerRe
       const patch: RecommendationLibraryPatch = {};
       if (prevLibrary?.characters !== library.characters) patch.characters = library.characters;
       if (prevLibrary?.pronunciations !== library.pronunciations) patch.pronunciations = library.pronunciations;
-      if (prevLibrary?.classicWorks !== library.classicWorks || library.classicWorks.length === 0) {
+      if (prevLibrary?.classicWorks !== library.classicWorks) {
         patch.classicWorks = library.classicWorks;
       }
       libraryPatch = patch;

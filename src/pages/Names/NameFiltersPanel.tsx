@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { NAMING_STYLE_OPTIONS } from '../../config/namingStyles';
 import { collectFavoritePreference, collectStyleInput, parseStyleExamples } from '../../core/recommendation/preferenceInput';
-import { canPreviewWarm, defaultSort } from '../../core/recommendation/filters';
+import { canPreviewWarm, defaultSort, EXCLUDE_INPUT_MAX_LENGTH } from '../../core/recommendation/filters';
 import { FIVE_ELEMENTS } from '../../data/fiveElements';
 import type { NameFilters } from '../../store/nameFilters';
 import { useNaming } from '../../store/useNaming';
@@ -32,12 +32,12 @@ const genderOptions: { label: string; value: Gender | 'all' }[] = [
   { label: '女宝', value: 'female' },
 ];
 
-function FavoriteFilter() {
+function FavoriteFilter({ libraryCharacters }: Pick<FilterProps, 'libraryCharacters'>) {
   const { state, dispatch } = useNaming();
   const active = state.nameFilters.favoritePreference;
   const available = useMemo(
-    () => collectFavoritePreference(state.surname, state.favorites),
-    [state.surname, state.favorites],
+    () => collectFavoritePreference(state.surname, state.favorites, libraryCharacters),
+    [state.surname, state.favorites, libraryCharacters],
   );
   const changed = active && available && (active.names.size !== available.names.size
     || [...available.names].some((name) => !active.names.has(name)));
@@ -53,7 +53,7 @@ function FavoriteFilter() {
       <span>偏好</span>
       <div>
         {available && (!active || changed) && (
-          <button onClick={() => apply(available)} type="button">
+          <button disabled={!libraryCharacters.length} onClick={() => apply(available)} type="button">
             {active ? '更新参考' : '参考收藏'} · {available.names.size}
           </button>
         )}
@@ -314,7 +314,7 @@ export function NameFiltersPanel(props: FilterProps) {
         <label>
           <span>排除字</span>
           <input
-            maxLength={16}
+            maxLength={EXCLUDE_INPUT_MAX_LENGTH}
             onChange={(event) => updateFilters({ excludeCharacters: event.target.value })}
             placeholder="例如：梓、沐"
             value={excludeCharacters}
@@ -335,7 +335,7 @@ export function NameFiltersPanel(props: FilterProps) {
             ))}
           </select>
         </label>
-        {mode === 'everyday' && <FavoriteFilter />}
+        {mode === 'everyday' && <FavoriteFilter libraryCharacters={props.libraryCharacters} />}
       </div>
       <ScoreWeightPanel />
     </section>

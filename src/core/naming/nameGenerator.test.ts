@@ -6,7 +6,8 @@ import type {
   FiveElement,
   NamingCharacter,
 } from '../../types';
-import { generateNames } from './nameGenerator';
+import { generateNames, generateNamesV2 } from './nameGenerator';
+import { generateNamesV3 } from './retrieval';
 
 const elements: FiveElement[] = ['木', '火', '土', '金', '水'];
 const sourceCharacters: NamingCharacter[] = [
@@ -57,6 +58,23 @@ const classicWorks: ClassicWork[] = [
 ];
 
 describe('generateNames', () => {
+  it.each([['V2', generateNamesV2], ['V3', generateNamesV3]] as const)('%s 按复姓实际字位判断声韵相邻，不跨越未知读音', (_, generate) => {
+    const options = {
+      characters: sourceCharacters.slice(0, 2),
+      pronunciations: [{ char: '井', pinyin: 'jǐng', tone: 3 as const, strokes: 4 }],
+      surnameReadings: true, toneSandhi: true,
+    };
+    const read = (surname: string) => generate({ ...options, surname }).find((n) => n.givenName === '景和')!;
+    const missingEnd = read('井𠮷');
+    const knownEnd = read('𠮷井');
+    expect(missingEnd.scoreBreakdown.phonetic).toBe(100);
+    expect(missingEnd.tones).toEqual([3, 2]);
+    expect(missingEnd.scoreExplanations.phonetic).toContain('姓氏读音未完整收录');
+    expect(knownEnd.tones).toEqual([3, 3, 2]);
+    expect(knownEnd.scoreBreakdown.phonetic).toBe(read('井').scoreBreakdown.phonetic);
+    expect(knownEnd.scoreExplanations.phonetic).toContain('相邻同音节');
+  });
+
   it('确定性生成至少二十个候选并按综合分降序排列', () => {
     const first = generateNames({
       surname: '陈',

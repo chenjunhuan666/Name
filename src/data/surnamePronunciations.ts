@@ -45,6 +45,11 @@ export const SINGLE_SURNAME_PRONUNCIATIONS: Readonly<
   隗: { pinyin: 'kuí', tone: 2, dictionaryPinyin: 'wěi' },
   句: { pinyin: 'gōu', tone: 1, dictionaryPinyin: 'jù' },
   黑: { pinyin: 'hè', tone: 4, dictionaryPinyin: 'hēi' },
+  翟: { pinyin: 'zhái', tone: 2, dictionaryPinyin: 'dí' },
+  薄: { pinyin: 'bó', tone: 2, dictionaryPinyin: 'báo' },
+  阚: { pinyin: 'kàn', tone: 4, dictionaryPinyin: 'hǎn' },
+  乜: { pinyin: 'niè', tone: 4, dictionaryPinyin: 'miē' },
+  炔: { pinyin: 'guì', tone: 4, dictionaryPinyin: 'quē' },
 };
 
 export const COMPOUND_SURNAME_PRONUNCIATIONS: Readonly<
@@ -78,6 +83,22 @@ export const COMPOUND_SURNAME_PRONUNCIATIONS: Readonly<
     { pinyin: 'yuè', tone: 4, dictionaryPinyin: 'lè' },
     { pinyin: 'zhèng', tone: 4, dictionaryPinyin: 'zhèng' },
   ],
+  诸葛: [
+    { pinyin: 'zhū', tone: 1, dictionaryPinyin: 'zhū' },
+    { pinyin: 'gě', tone: 3, dictionaryPinyin: 'gé' },
+  ],
+  子车: [
+    { pinyin: 'zǐ', tone: 3, dictionaryPinyin: 'zǐ' },
+    { pinyin: 'jū', tone: 1, dictionaryPinyin: 'chē' },
+  ],
+  宰父: [
+    { pinyin: 'zǎi', tone: 3, dictionaryPinyin: 'zǎi' },
+    { pinyin: 'fǔ', tone: 3, dictionaryPinyin: 'fù' },
+  ],
+  段干: [
+    { pinyin: 'duàn', tone: 4, dictionaryPinyin: 'duàn' },
+    { pinyin: 'gān', tone: 1, dictionaryPinyin: 'gàn' },
+  ],
 };
 
 function applyOverride(
@@ -101,41 +122,31 @@ function applyOverride(
   };
 }
 
-/**
- * 解析姓氏逐字读音：优先匹配复姓/单姓专用读音表，同时保留原读音表中的笔画字段及显式自定义读音。
- */
+/** 保留姓氏中的缺音位置，只有从末字起连续已知的音节才与名字连读。 */
+export function surnameReadingContext(
+  surname: string,
+  pronunciations: readonly CharacterPronunciation[] = [],
+  useOverrides = true,
+) {
+  const trimmed = surname.trim();
+  const byChar = new Map(pronunciations.map((item) => [item.char, item]));
+  const chars = [...trimmed];
+  const compound = useOverrides ? COMPOUND_SURNAME_PRONUNCIATIONS[trimmed] : undefined;
+  const single = useOverrides && chars.length === 1 ? SINGLE_SURNAME_PRONUNCIATIONS[trimmed] : undefined;
+  const positions = chars.map((char, index) => {
+    const base = byChar.get(char);
+    const override = compound?.[index] ?? single;
+    return override ? applyOverride(char, base, override) : base;
+  });
+  const lastGap = positions.lastIndexOf(undefined);
+  const known = positions.filter((item) => item !== undefined);
+  const connected = lastGap < 0 ? known : positions.slice(lastGap + 1).filter((item) => item !== undefined);
+  return { known, connected, ending: positions.at(-1), complete: lastGap < 0 };
+}
+
 export function resolveSurnamePronunciations(
   surname: string,
   pronunciations: readonly CharacterPronunciation[] = [],
 ): CharacterPronunciation[] {
-  const trimmed = surname.trim();
-  if (!trimmed) {
-    return [];
-  }
-  const byChar = new Map(pronunciations.map((item) => [item.char, item]));
-  const chars = [...trimmed];
-  const compound = COMPOUND_SURNAME_PRONUNCIATIONS[trimmed];
-  if (compound && compound.length === chars.length) {
-    return chars
-      .map((char, index) => {
-        const base = byChar.get(char);
-        return base ? applyOverride(char, base, compound[index]) : undefined;
-      })
-      .filter((item): item is CharacterPronunciation => Boolean(item));
-  }
-
-  const resolved: CharacterPronunciation[] = [];
-  for (const char of chars) {
-    const base = byChar.get(char);
-    const single =
-      chars.length === 1 && pronunciations.length > 0
-        ? SINGLE_SURNAME_PRONUNCIATIONS[char]
-        : undefined;
-    if (single && base) {
-      resolved.push(applyOverride(char, base, single));
-    } else if (base) {
-      resolved.push(base);
-    }
-  }
-  return resolved;
+  return surnameReadingContext(surname, pronunciations).known;
 }

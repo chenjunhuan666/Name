@@ -46,12 +46,22 @@ worker.onmessage = ({ data }: MessageEvent<RecommendationWorkerRequest | NameDet
   const reply = (response: RecommendationWorkerResponse) => worker.postMessage(response);
   try {
     if (data.library) {
-      library = {
-        characters: data.library.characters ?? library?.characters ?? [],
-        pronunciations: data.library.pronunciations ?? library?.pronunciations ?? [],
-        classicWorks: data.library.classicWorks ?? library?.classicWorks ?? [],
-      };
-      lastGeneration = undefined;
+      const nextCharacters = data.library.characters ?? library?.characters ?? [];
+      const nextPronunciations = data.library.pronunciations ?? library?.pronunciations ?? [];
+      const nextClassicWorks = data.library.classicWorks ?? library?.classicWorks ?? [];
+      if (
+        !library ||
+        library.characters !== nextCharacters ||
+        library.pronunciations !== nextPronunciations ||
+        library.classicWorks !== nextClassicWorks
+      ) {
+        library = {
+          characters: nextCharacters,
+          pronunciations: nextPronunciations,
+          classicWorks: nextClassicWorks,
+        };
+        lastGeneration = undefined;
+      }
     }
     if (!library) throw new Error('起名数据尚未加载。');
 

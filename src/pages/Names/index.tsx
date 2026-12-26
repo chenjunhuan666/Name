@@ -20,8 +20,18 @@ const sortOptions = [
   { label: '常用程度', value: 'rarity' },
 ] as const;
 type SortKey = NameFilters['sortBy'];
-// Browser Back restores the original history entry, without the detail link's return state.
-let lastOpened: { key: string; id: string } | undefined;
+// Back and Forward may revisit the same list entry more than once.
+const openedCards = new Map<string, string>();
+const MAX_LIST_ENTRIES = 32;
+
+function rememberCard(key: string, id: string) {
+  openedCards.delete(key);
+  openedCards.set(key, id);
+  if (openedCards.size > MAX_LIST_ENTRIES) {
+    const oldest = openedCards.keys().next().value;
+    if (oldest !== undefined) openedCards.delete(oldest);
+  }
+}
 
 export function NamesPage() {
   const { state, loadingRecords } = useNaming();
@@ -53,7 +63,7 @@ function Recommendations() {
   // Once the user takes control, a delayed response must not move the page.
   useEffect(() => {
     if (positionedLocation.current === location.key) return;
-    const id: unknown = lastOpened?.key === location.key ? lastOpened.id : location.state?.returnNameId;
+    const id: unknown = openedCards.get(location.key) ?? location.state?.returnNameId;
     const done = () => { positionedLocation.current = location.key; };
     if (typeof id !== 'string') {
       done();
@@ -229,10 +239,8 @@ function Recommendations() {
                   name={name}
                   usage={notices?.[name.id]?.warning}
                   summary={displayedSort === 'modern' ? 'modern' : source === 'combined' ? 'combined' : undefined}
-                  onKeep={bothSpecified ? (keep, exclude) => updateFilters({
-                    includeCharacters: keep,
-                    excludeCharacters: state.nameFilters.excludeCharacters + exclude,
-                  }) : undefined}
+                  excludeCharacters={state.nameFilters.excludeCharacters}
+                  onKeep={bothSpecified ? updateFilters : undefined}
                 />
                 <div className="nameCharacterMeanings">
                   {name.characters.map((character, index) => {
@@ -292,7 +300,7 @@ function Recommendations() {
                       {favoriteIds.has(name.id) ? '已收藏' : '收藏'}
                     </button>
                     <Link className="textLink" to={`/names/${name.id}`}
-                      onClick={() => { lastOpened = { key: location.key, id: name.id }; }}>
+                      onClick={() => rememberCard(location.key, name.id)}>
                       查看详情 →
                     </Link>
                   </div>

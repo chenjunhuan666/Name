@@ -6,7 +6,13 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = 'docs/releases/v3-artifact-manifest.json';
-const extraPaths = ['pnpm-lock.yaml', 'src/config/version.ts', 'src/data/bazi/rules.json'];
+const extraPaths = [
+  'pnpm-lock.yaml',
+  'public/runtime/recommended-characters.json',
+  'src/config/namingStyles.json',
+  'src/config/version.ts',
+  'src/data/bazi/rules.json',
+];
 
 export async function collectReleaseArtifacts(base) {
   async function walk(relative) {

@@ -1,4 +1,5 @@
 import { PHONETIC_SCORE, RARITY_LIMITS } from '../../config/namingScore';
+import { surnameReadingContext } from '../../data/surnamePronunciations';
 import type { ScoreWeights } from '../scoreWeights';
 import { createClassicPhraseIndex } from '../classics/classicRepository';
 import { filterCharacterPool } from '../naming/filters/characterFilter';
@@ -62,6 +63,7 @@ export interface PairRequest extends GenerateNamesOptions {
   gentle?: GentleContext;
   fallbackGender?: StyleGender;
   synergyOrder?: boolean;
+  surnamePronunciationsResolved?: boolean;
 }
 
 export interface PairDetails {
@@ -93,10 +95,10 @@ export function createPairPool(
   }
 
   const levels = new Map(tendencies?.map(({ element, level }) => [element, level]));
-  const readings = new Map(pronunciations.map((item) => [item.char, item]));
-  const surnameSounds = [...surname].flatMap((char) => readings.get(char) ?? []);
-  const surnamePinyin = new Set(surnameSounds.map(({ pinyin }) => normalizePinyin(pinyin)));
-  const surnameEnd = readings.get([...surname].at(-1) ?? '');
+  const { known, connected, ending: surnameEnd } = surnameReadingContext(
+    surname, pronunciations, Boolean(request.synergyOrder && !request.surnamePronunciationsResolved),
+  );
+  const surnamePinyin = new Set(known.map(({ pinyin }) => normalizePinyin(pinyin)));
   const endingSound = surnameEnd && splitPinyin(surnameEnd.pinyin);
   const preferred = preference?.genderExpression ?? 'neutral';
   const classicIndex = preference?.classicPreference && preference.classicPreference !== 'none'
@@ -163,7 +165,9 @@ export function createPairPool(
     const styleMatch = a.firstStyle + b.lastStyle + Math.min(a.firstStyle, b.lastStyle);
     // Apply the fixed costs before sorting. This keeps candidates with a
     // costly reading out of the expensive context and repetition checks.
-    const rhythm = assessPhonetics([...surnameSounds, first, last]);
+    const rhythm = assessPhonetics([...connected, first, last], {
+      toneSandhi: Boolean(request.synergyOrder),
+    });
     const upperBound = rhythm.score / 2 + Math.max(a.level, b.level) + evidence
       + surnameFit(surname, first.char, last.char).total
       + a.first + b.last - strokePenalty(first.strokes, last.strokes)

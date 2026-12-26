@@ -22,7 +22,7 @@ import { surnameFit, surnamePreference } from './surnameUsage';
 import { assessNaturalness } from './naturalness';
 import { dailyPriority, improvesDailyUse, wordReading } from './dailyOrder';
 import { createPairFit } from './pairFit';
-import type { PairPool } from './pairPool';
+import { createPairPool, type PairPool } from './pairPool';
 import { assessNameContext, sharedImage } from './nameContext';
 import { createStyleWindow, stylePenalty } from './nameSimilarity';
 import { alternativeAffinity, collectFavoritePreference, collectStyleExamples, favoriteAffinity, parseStyleExamples } from './favoritePreference';
@@ -99,6 +99,56 @@ function scoreAll(pool: PairPool) {
 }
 
 describe('推荐结果的整名解读', () => {
+  it('复姓末字缺音时初筛和评分都不跨字连读，末字已知时仍计算连读', () => {
+    const readings: CharacterPronunciation[] = [{ char: '李', pinyin: 'lǐ', tone: 3 }];
+    const pair = ['美', '雨'].map((value) => characters.find(({ char }) => value === char)!);
+    const upper = (pronunciations: CharacterPronunciation[]) => {
+      const pool = createPairPool({ surname: '李𠮷', characters: pair, pronunciations, synergyOrder: true }, 'combined');
+      pool.add(pair[0], pair[1]);
+      return pool.finish().candidates[0].upperBound;
+    };
+    expect(upper(readings)).toBe(upper([]));
+    const read = (surname: string) =>
+      replayRecommendations({ surname, characters: pair, pronunciations: readings }, ['美雨']).names[0];
+    expect(read('李𠮷')).toMatchObject({ tones: [3, 3], scoreBreakdown: { phonetic: 96 } });
+    expect(read('𠮷李')).toMatchObject({ tones: [3, 3, 3], scoreBreakdown: { phonetic: 88 } });
+  });
+
+  it.each(['司馬', '馬司'])('质量页和推荐引擎对缺失读音的复姓 %s 使用同一末字', (surname) => {
+    const filters = { ...initialNameFilters, gender: 'male' as const, style: '儒雅' as const };
+    const readings: CharacterPronunciation[] = [{ char: '司', pinyin: 'sī', tone: 1 }];
+    const input = prepareRecommendation({ characters, pronunciations: readings, classicWorks: [] }, surname, undefined, filters);
+    const result = inspectRecommendations(input);
+    expect(result.names).toHaveLength(60);
+    expect(evaluateRecommendations(input, result, filters).violations).toEqual([]);
+  });
+
+  it.each([['诸葛', '美雨'], ['宰父', '秉奇']])('%s%s 的三个连续上声按一段解释并保留音律分', (surname, given) => {
+    const [name] = replayRecommendations({ surname, characters, pronunciations }, [given]).names;
+    expect(name.scoreBreakdown.phonetic).toBe(92);
+    expect(name.scoreExplanations.phonetic).toContain('连续 3 个上声');
+    expect(name.scoreExplanations.phonetic).not.toContain('阳平接上声');
+  });
+
+  it('按炔姓第四声展示并计算连姓音律', () => {
+    const result = replayRecommendations({
+      surname: '炔', characters, pronunciations: [{ char: '炔', pinyin: 'guì', tone: 4, strokes: 8 }],
+    }, ['清和']);
+    expect(result.names[0]).toMatchObject({
+      fullName: '炔清和', pinyin: 'guì qīng hé', tones: [4, 1, 2], scoreBreakdown: { phonetic: 100 },
+    });
+  });
+
+  it('宰父美雨按四个上声音节解释变调，保留原音律分', () => {
+    const [name] = replayRecommendations({ surname: '宰父', characters, pronunciations }, ['美雨']).names;
+    expect(name).toMatchObject({
+      pinyin: 'zǎi fǔ měi yǔ', tones: [3, 3, 3, 3], scoreBreakdown: { phonetic: 88 },
+    });
+    expect(name.scoreExplanations.phonetic).toContain('连续 4 个音节均为上声');
+    expect(name.explanations?.ordinary.find(({ id }) => id === 'name-phonetic')?.detail)
+      .toBe(name.scoreExplanations.phonetic);
+  });
+
   it.each(['AB', '陈1', '李 张', '甲乙丙', '  ', '䷀', '林䷿', '𠮷欧阳'])('拒绝绕过表单的无效姓氏 %s', (surname) => {
     const options = { ...request(), surname };
     expect(recommendNames(options).names).toEqual([]);
@@ -1141,6 +1191,34 @@ describe('整名语义筛选', () => {
 });
 
 describe('主动参考同姓收藏', () => {
+  it('旧收藏按当前字库匹配风格，和重新收藏同名的推荐顺序一致', () => {
+    const [name] = replayRecommendations({ surname: '陈', characters, pronunciations }, ['奕帆']).names;
+    const current = createFavoriteNameRecord(name);
+    const legacy = structuredClone(current);
+    legacy.name.characters[0].styleTags = ['明朗'];
+    legacy.name.characters[1].styleTags = ['明朗', '灵动'];
+    const snapshot = structuredClone(legacy);
+    const restored = collectFavoritePreference('陈', [legacy], characters)!;
+    const fresh = collectFavoritePreference('陈', [current], characters)!;
+    expect(restored).toEqual(fresh);
+    expect(legacy).toEqual(snapshot);
+    const order = (favoritePreference: typeof restored) =>
+      recommendNames({ ...request(), favoritePreference }).names.map(({ id }) => id);
+    expect(order(restored)).toEqual(order(fresh));
+  });
+
+  it('旧收藏补全空标签，字库缺字时沿用保存的风格并保留原声调', () => {
+    const [name] = replayRecommendations({ surname: '陈', characters, pronunciations }, ['奕帆']).names;
+    const record = createFavoriteNameRecord(structuredClone(name));
+    record.name.characters[0].styleTags = [];
+    record.name.characters[0].tone = 2;
+    record.name.characters[1].styleTags = ['书卷'];
+    const restored = collectFavoritePreference('陈', [record], [name.characters[0]])!;
+    expect([...restored.first.styles.keys()]).toEqual(name.characters[0].styleTags);
+    expect(restored.first.tones).toEqual(new Map([[2, 1]]));
+    expect(restored.last.styles).toEqual(new Map([['书卷', 1]]));
+  });
+
   it('按原字位统计用字、声调和风格，忽略其他姓氏和重复样本', () => {
     const saved = recommendNames({ ...request(), limit: 1 }).names[0];
     const record = createFavoriteNameRecord(saved);

@@ -5,7 +5,7 @@ import type {
   NamingCharacter,
   NamingCharacterV2,
 } from '../../types';
-import { normalizeNamingStyles } from '../../config/namingStyles';
+import { NAMING_STYLE_OPTIONS, normalizeNamingStyles } from '../../config/namingStyles';
 
 export interface CharacterFilters {
   elements?: FiveElement[];
@@ -99,6 +99,7 @@ export function filterCharacters(
 }
 
 const LIBRARY_FETCH_TIMEOUT_MS = 15_000;
+const currentStyles = new Set<string>(NAMING_STYLE_OPTIONS);
 
 class LibraryNotFoundError extends Error {}
 
@@ -141,19 +142,34 @@ function isCompactRuntimeCharacter(
   );
 }
 
+function hasOutdatedStyles(characters: unknown) {
+  if (!Array.isArray(characters) || !isCompactRuntimeCharacter(characters[0])) return false;
+  return characters.some((item) =>
+    !isCompactRuntimeCharacter(item) ||
+    !Array.isArray(item.styleTags) ||
+    item.styleTags.some((tag) => !currentStyles.has(tag)),
+  );
+}
+
 export async function loadCharacterLibrary(): Promise<NamingCharacter[]> {
   let characters: unknown;
+  const version = import.meta.env.RUNTIME_CHARACTER_VERSION;
   try {
     characters = await fetchLibraryJson(
-      'runtime/recommended-characters.json',
+      `runtime/recommended-characters.json?v=${version}`,
       '汉字库',
     );
   } catch (error) {
     if (!(error instanceof LibraryNotFoundError)) {
       throw error;
     }
+  }
+
+  // A stale compact file may arrive even on a versioned URL. Only the
+  // original V2 records have enough information to recover missing tags.
+  if (characters === undefined || hasOutdatedStyles(characters)) {
     characters = await fetchLibraryJson(
-      'data/characters/recommended-v2.json',
+      `data/characters/recommended-v2.json?v=${version}`,
       '汉字库',
     );
   }

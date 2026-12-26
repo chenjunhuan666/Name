@@ -87,4 +87,26 @@ describe('八字首屏五行协同保护', () => {
     expect(withoutBazi[0].givenName).toBe('安宁');
     expect(withBazi[0].givenName).toBe('景和');
   });
+
+  it('连三声在精排层不会获得反超平仄错落名字的额外加分，且无八字时不写入 elementAdjustment', () => {
+    const varied = {
+      ...mockName('清和', ['qīng', 'hé'], [1, 2], 90, 75),
+      surname: '李',
+      fullName: '李清和',
+      pinyin: 'lǐ qīng hé',
+      tones: [3, 1, 2] as (1 | 2 | 3 | 4)[],
+    };
+    const tripleThird = {
+      ...mockName('雨海', ['yǔ', 'hǎi'], [3, 3], 90, 75),
+      surname: '李',
+      fullName: '李雨海',
+      pinyin: 'lǐ yǔ hǎi',
+      tones: [3, 3, 3] as (1 | 2 | 3 | 4)[],
+    };
+    const trace = new Map();
+    const ranked = rankEveryday([varied, tripleThird], undefined, trace, { hasTendencies: false });
+
+    expect(ranked[0].givenName).toBe('清和');
+    expect(trace.get('雨海')?.elementAdjustment).toBeUndefined();
+  });
 });

@@ -1,51 +1,64 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = resolve(import.meta.dirname, '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const recommendedPath = resolve(root, 'public/data/characters/recommended-v2.json');
 const runtimeCharactersPath = resolve(root, 'public/runtime/recommended-characters.json');
+const styleConfigPath = resolve(root, 'src/config/namingStyles.json');
 
-const NAMING_STYLES = ['清雅', '明朗', '书卷', '灵动', '沉稳', '大气', '温润', '儒雅', '古风'];
-const LEGACY_STYLE_ALIASES = { 雅致: '清雅', 端庄: '沉稳', 文雅: '儒雅', 温婉: '温润' };
+const { sourceToV2 } = JSON.parse(readFileSync(styleConfigPath, 'utf8'));
 
-function normalizeNamingStyles(styles = []) {
-  const result = [];
-  for (const style of styles) {
-    const mapped = LEGACY_STYLE_ALIASES[style] ?? style;
-    if (NAMING_STYLES.includes(mapped) && !result.includes(mapped)) {
-      result.push(mapped);
-    }
-  }
-  return result;
+export function normalizeNamingStyles(sourceStyles = []) {
+  const normalized = sourceStyles.map((style) => sourceToV2[style] ?? '中性');
+  return [...new Set(normalized)];
 }
 
-const raw = JSON.parse(readFileSync(recommendedPath, 'utf8'));
-const compact = raw
-  .filter((item) => item.naming?.suitable)
-  .map((item) => {
-    const entry = {
-      char: item.char,
-      pinyin: item.pinyin,
-      tone: item.tone,
-      element: item.elements.alternatives?.length
-        ? [item.elements.primary, ...item.elements.alternatives]
-        : item.elements.primary,
-      elementConfidence: item.elements.confidence,
-      elementBasis: item.elements.basis,
-      radical: item.radical,
-      strokes: item.strokes,
-      meaning: item.meanings.modern ?? item.meanings.classical ?? '释义待补充',
-      gender: item.naming.gender,
-      rarity: item.naming.rarity,
-      recommendationTier: item.naming.tier,
-      styleTags: normalizeNamingStyles(item.naming.styleTags),
-    };
-    if (item.traditionalStrokes !== undefined) {
-      entry.traditionalStrokes = item.traditionalStrokes;
-    }
-    return entry;
-  });
+export function buildCompactRuntimeCharacters(raw) {
+  return raw
+    .filter((item) => item.naming?.suitable)
+    .map((item) => {
+      const entry = {
+        char: item.char,
+        pinyin: item.pinyin,
+        tone: item.tone,
+        element: item.elements.alternatives?.length
+          ? [item.elements.primary, ...item.elements.alternatives]
+          : item.elements.primary,
+        elementConfidence: item.elements.confidence,
+        elementBasis: item.elements.basis,
+        radical: item.radical,
+        strokes: item.strokes,
+        meaning: item.meanings.modern ?? item.meanings.classical ?? '释义待补充',
+        gender: item.naming.gender,
+        rarity: item.naming.rarity,
+        recommendationTier: item.naming.tier,
+        styleTags: normalizeNamingStyles(item.naming.styleTags ?? []),
+      };
+      if (item.traditionalStrokes !== undefined) {
+        entry.traditionalStrokes = item.traditionalStrokes;
+      }
+      return entry;
+    });
+}
 
-mkdirSync(dirname(runtimeCharactersPath), { recursive: true });
-writeFileSync(runtimeCharactersPath, JSON.stringify(compact));
-console.log(`Built public/runtime/recommended-characters.json: ${compact.length} characters.`);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const raw = JSON.parse(readFileSync(recommendedPath, 'utf8'));
+  const compact = buildCompactRuntimeCharacters(raw);
+  const serialized = JSON.stringify(compact);
+
+  if (process.argv.includes('--check')) {
+    if (!existsSync(runtimeCharactersPath)) {
+      throw new Error('缺少紧凑运行时字库 public/runtime/recommended-characters.json');
+    }
+    const existing = readFileSync(runtimeCharactersPath, 'utf8');
+    if (existing !== serialized) {
+      throw new Error('public/runtime/recommended-characters.json 与 recommended-v2.json 或风格映射不一致，请重新运行 node scripts/build-runtime-assets.mjs');
+    }
+    console.log(`Verified public/runtime/recommended-characters.json: ${compact.length} characters.`);
+  } else {
+    mkdirSync(dirname(runtimeCharactersPath), { recursive: true });
+    writeFileSync(runtimeCharactersPath, serialized);
+    console.log(`Built public/runtime/recommended-characters.json: ${compact.length} characters.`);
+  }
+}

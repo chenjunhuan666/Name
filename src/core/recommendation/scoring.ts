@@ -26,8 +26,13 @@ export function createCandidateScorer(
   const readings = new Map<string, NaturalnessAssessment>();
   let skippedExpression = false;
   const surnameChar = request.surnameChar ?? request.characters.find((item) => item.char === request.surname.trim());
+  const resolveSurname = synergyOrder && !request.surnamePronunciationsResolved;
   const verifyPairV2 = rankingModel === 'v2'
-    ? createPairVerifierV2({ ...request, surnameReadings: synergyOrder })
+    ? createPairVerifierV2({
+        ...request,
+        surnameReadings: resolveSurname,
+        toneSandhi: synergyOrder,
+      })
     : undefined;
 
   function verify(first: NamingCharacter, last: NamingCharacter) {
@@ -39,7 +44,8 @@ export function createCandidateScorer(
         const options = { ...request, characters: [first, last], limit: 2 };
         const names = searchNamePairs({
           ...options, rankingModel, beamWidthPerFirst: 1,
-          surnameReadings: synergyOrder,
+          surnameReadings: resolveSurname,
+          toneSandhi: synergyOrder,
         }).names;
         cache.set(given, undefined);
         cache.set(last.char + first.char, undefined);

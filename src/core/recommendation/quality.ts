@@ -5,14 +5,14 @@ import {
 } from '../../config/namingBenchmark';
 import { GENERATOR_LIMITS, NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
 import type { GeneratedName, NameBenchmarkClass, NameBenchmarkJudgement } from '../../types';
-import { resolveSurnamePronunciations } from '../../data/surnamePronunciations';
+import { surnameReadingContext } from '../../data/surnamePronunciations';
 import { normalizePinyin } from '../naming/phonetic';
 import { MAX_READING_USES, READING_GAP, STYLE_TAIL_START } from './selectNames';
 import { defaultWeights, isDefaultWeights, normalizeWeights, weightedScore, weightsFor } from '../scoreWeights';
 import { usesContemporaryStyle } from './everydayStyle';
 import { dailyPriority, wordReading } from './dailyOrder';
 import { fineOrderEnabled, fineProfile, MAX_SPACING_SHIFT, planFineOrder } from './fineOrder';
-import { baziElementAdjustment, sandhiAdjustment, type FinalRank } from './finalRanking';
+import { baziElementAdjustment, type FinalRank } from './finalRanking';
 import { eraPenalty } from './eraContext';
 import type { NameFilters } from './filters';
 import type { inspectRecommendations, RecommendationRequest } from './index';
@@ -47,10 +47,9 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
   const styleRequest = config.masculineFit && isDefaultWeights(expectedWeights)
     ? selectStyleSource(request.styleSource, request.preference, config) : undefined;
   const scope = source === 'everyday' ? styleRequest : undefined;
-  const ending = [...request.surname.trim()].at(-1);
-  const surnameEnding = config.synergyOrder
-    ? resolveSurnamePronunciations(request.surname, request.pronunciations).at(-1)
-    : request.pronunciations?.find((c) => c.char === ending);
+  const { ending: surnameEnding } = surnameReadingContext(
+    request.surname, request.pronunciations, Boolean(config.synergyOrder),
+  );
   const context = styleRequest && diagnostics.stages[0]?.source === 'everyday'
     ? gentleContext(styleRequest.library, styleRequest.style, config,
       surnameEnding, styleRequest.gender,
@@ -168,11 +167,10 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
         fail('日常使用或流行度判断无法复算');
       }
       dailyOrigins.add(initialRank);
-      const expectedElement =
-        baziElementAdjustment(
-          scoreBreakdown.element,
-          Boolean(config.synergyOrder && request.tendencies?.length),
-        ) + sandhiAdjustment(name.tones, Boolean(config.synergyOrder));
+      const expectedElement = baziElementAdjustment(
+        scoreBreakdown.element,
+        Boolean(config.synergyOrder && request.tendencies?.length),
+      );
       const expected = row.naturalness.score - final.orderCost - final.preferenceCost - final.familiarityCost + expectedElement;
       if (final.rank !== index + 1 || !Number.isFinite(expected) ||
           Math.abs((final.elementAdjustment ?? 0) - expectedElement) > 1e-8 ||

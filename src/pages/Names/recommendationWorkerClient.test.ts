@@ -99,6 +99,25 @@ describe('姓名推荐 Worker 请求队列', () => {
     expect(send.mock.calls[1][0].library).toEqual({ classicWorks: enrichedLibrary.classicWorks });
     expect(send.mock.calls[1][0].library?.characters).toBeUndefined();
     expect(send.mock.calls[1][0].library?.pronunciations).toBeUndefined();
+
+    queue.complete(result(2));
+    queue.enqueue(job, listener);
+    expect(send.mock.calls[2][0].library).toStrictEqual({ classicWorks: [] });
+  });
+
+  it('仅更新字库或读音时省略典籍字段', () => {
+    const send = vi.fn();
+    const queue = createRecommendationQueue(send);
+    const listener = vi.fn();
+    const characters = [{ char: '清' }] as typeof job.library.characters;
+    const pronunciations = [{ char: '陈', pinyin: 'chén', tone: 2 }] as const;
+    queue.enqueue(job, listener);
+    queue.complete(result(1));
+    queue.enqueue({ ...job, library: { ...job.library, characters } }, listener);
+    expect(send.mock.calls[1][0].library).toStrictEqual({ characters });
+    queue.complete(result(2));
+    queue.enqueue({ ...job, library: { ...job.library, characters, pronunciations: [...pronunciations] } }, listener);
+    expect(send.mock.calls[2][0].library).toStrictEqual({ pronunciations });
   });
 
   it('卸载时忽略未返回的结果，后台失效时仅通知最新请求', () => {

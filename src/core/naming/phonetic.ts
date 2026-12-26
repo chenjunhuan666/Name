@@ -93,15 +93,19 @@ export function assessPhonetics(
   ) {
     if (useSandhi && tones[0] === 3) {
       score -= Math.round(PHONETIC_SCORE.allSameTonePenalty / 2);
-      notes.push('姓名连续三个字为上声，普通话连读触发上声变调，已按变调口径减轻扣分。');
+      notes.push(`连续 ${tones.length} 个音节均为上声，普通话连读触发上声变调，已按变调口径减轻扣分。`);
     } else {
       score -= PHONETIC_SCORE.allSameTonePenalty;
-      notes.push('姓名连续三个字为同声调，节奏变化较少。');
+      notes.push(`连续 ${tones.length} 个音节为同声调，节奏变化较少。`);
     }
   } else if (useSandhi) {
     let sandhiPairs = 0;
+    let thirdRun = tones[0] === 3 ? 1 : 0;
+    let longestRun = thirdRun;
     let nonSandhiRepeats = 0;
     for (let i = 1; i < tones.length; i += 1) {
+      thirdRun = tones[i] === 3 ? thirdRun + 1 : 0;
+      longestRun = Math.max(longestRun, thirdRun);
       if (tones[i] === tones[i - 1]) {
         if (tones[i] === 3) {
           sandhiPairs += 1;
@@ -116,7 +120,9 @@ export function assessPhonetics(
     }
     if (sandhiPairs) {
       score -= sandhiPairs * Math.round(PHONETIC_SCORE.repeatedTonePenalty / 2);
-      notes.push(`有 ${sandhiPairs} 处相邻上声，普通话连读自动变调为阳平接上声，扣分已减半。`);
+      notes.push(longestRun >= 3
+        ? `有连续 ${longestRun} 个上声，实际变调受语音分组影响，扣分已减半。`
+        : `有 ${sandhiPairs} 处相邻上声，普通话连读时前一个上声通常发生变调，扣分已减半。`);
     }
   } else {
     const repeatedTones = countAdjacentMatches(tones);

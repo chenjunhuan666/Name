@@ -4,8 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/build-runtime-assets.mjs",
     "dev": "vite",
     "prebuild": "node scripts/build-runtime-assets.mjs && pnpm run knowledge:build && pnpm run notices:sync",
+    "runtime:check": "node scripts/build-runtime-assets.mjs --check",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "vitest run",

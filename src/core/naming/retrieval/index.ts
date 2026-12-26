@@ -135,6 +135,8 @@ export function generateNamesV3WithDiagnostics(
       config.beamWidthPerFirst ?? NAMING_RETRIEVAL.beamWidthPerFirst,
     rankingModel: config.rankingModel ?? 'v2',
     traceGivenNames: config.traceGivenNames,
+    surnameReadings: options.surnameReadings,
+    toneSandhi: options.toneSandhi,
   });
 
   return {

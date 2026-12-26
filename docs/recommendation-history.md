@@ -1,6 +1,6 @@
 # 姓名推荐算法演进与对照实验记录
 
-本文档归档了推荐引擎（V1–V22）各阶段的规则演进、语料统计说明与对照实验细节；项目主说明见 [README.md](../README.md)。
+本文档归档了推荐引擎（V1–V23）各阶段的规则演进、语料统计说明与对照实验细节；项目主说明见 [README.md](../README.md)。
 
 ## 日常搭配与自由组合
 
@@ -41,7 +41,9 @@
 
 初选和最终排序都考虑整名风格。风格偏离之外，性别证据不足、日常用语、年代感和两字搭配取最重一项，避免重复扣分。日常用语检查复用字义、口语和书面语统计，整条释义比同音同调的近似写法权重更高。开发环境的质量页可查看分项。风格影响推荐顺序，不改八项综合分。
 
-默认日常搭配中，男宝温润和男女儒雅会再做一次[首屏细排](src/core/recommendation/fineOrder.ts)。在原前十名中，结合整名自然度、连姓称呼、同音写法、两字在相同位置的其他人名搭配和性别倾向比较。轻微的发音特点允许保留，明显的称呼歧义、听写负担和性别冲突会限制前移。后续名字仅为保持相同音节至少间隔 10 位而在各自十名内调整，最多移动 4 位。无法满足间隔时缩小调整范围，必要时保留原序。各组成员和分数不变。女宝温润、少见搭配、同姓收藏参考、指定用字、手动调权和放宽温润用字沿用原排序。
+默认日常搭配中，男宝温润、女宝温润和男女儒雅会再做一次[首屏细排](../src/core/recommendation/fineOrder.ts)。在原前十名中，结合整名自然度、连姓称呼、同音写法、两字在相同位置的其他人名搭配和性别倾向比较。轻微的发音特点允许保留，明显的称呼歧义、听写负担和性别冲突会限制前移。后续名字仅为保持相同音节至少间隔 10 位而在各自十名内调整，最多移动 4 位。无法满足间隔时缩小调整范围，必要时保留原序。各组成员和分数不变。少见搭配、同姓收藏参考、指定用字、手动调权和放宽温润用字沿用原排序。
+
+第二十三版（`synergyOrder`）统一了多音单姓/复姓规范读音解析（[surnamePronunciations.ts](../src/data/surnamePronunciations.ts)）、初筛与评分层的普通话上声连读变调减半扣分（[phonetic.ts](../src/core/naming/phonetic.ts)），以及有八字倾向时的首屏五行契合协同调整（[finalRanking.ts](../src/core/recommendation/finalRanking.ts)），并扩展女宝温润的首屏细排与整名风格下的温和同音容忍。上声连读变调只在初筛上限与音律维度减半同调扣分，不在精排自然度上反向加分，避免连三声压过平仄自然错落的名字。
 
 第十版在自动生成男宝日常搭配时先检查[整名性别协调](src/core/recommendation/masculineQuality.ts)。即使选了风格、少见搭配或收藏参考，这一步也在首字和读音被其他候选占用之前生效。单字都标为中性的搭配仍须核对完整字序。明确偏女性的组合不用于自动补齐，筛选较窄时可能少于 60 条。指定用字、自由组合、手动调整权重和女宝推荐保留原有行为。
 
@@ -186,7 +188,8 @@
 | `pnpm run benchmark:recommendation` | 输出 22 组页面场景和 9 组固定用例的结果。检查全部候选，按实际展示顺序统计前十名的语感信号。 |
 | `pnpm run benchmark:recommendation:sample <新文件路径>` | 用本地场景记录页面实际展示的全名、顺序和分数，拒绝覆盖已有文件。终端按摘要打乱输出去重全名，供隐藏名次和分数后评阅。 |
 | `pnpm run benchmark:recommendation:unreviewed` | 列出当前场景展示名单和「整名自然度」前 20 名中还未评阅的全名，供单独补评。 |
-| `pnpm run benchmark:recommendation:check` | 检查诊断与普通调用一致，核对[当前报告](docs/naming-benchmark/reports/recommendation-quality-v22.json)。约束违规或报告变化时失败。 |
+| `pnpm run benchmark:recommendation:check` | 检查诊断与普通调用一致，核对[当前报告](naming-benchmark/reports/recommendation-quality-v23.json)。约束违规或报告变化时失败。 |
+| `node scripts/check-recommendations.mjs --check-v22` | 按第二十二版配置复算引入八字五行与上声变调协同前的推荐报告。 |
 | `pnpm run benchmark:recommendation:v19:check`、`pnpm run benchmark:recommendation:v20:check` | 分别按原配置复算扩充前与首轮男名搭配的报告。 |
 | `pnpm run benchmark:recommendation:v21:check` | 复算引入当代搭配网络前的推荐结果。 |
 | `pnpm run benchmark:recommendation:literary:check` | 复算儒雅男名的原版、仅调整生成和完整排序三组结果，检查样本与评阅记录。 |

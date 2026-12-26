@@ -28,6 +28,16 @@ export function parseCharacterInput(value: string) {
   return [...new Set(Array.from(value).filter((char) => /\p{Script=Han}/u.test(char)))];
 }
 
+export const EXCLUDE_INPUT_MAX_LENGTH = 16;
+
+export function buildKeepFilters(excluded: string, keep: string, exclude: string) {
+  const excludeCharacters = parseCharacterInput(excluded + exclude)
+    .filter((char) => char !== keep).join('');
+  // Match the input's maxLength, including characters outside the BMP.
+  if (excludeCharacters.length > EXCLUDE_INPUT_MAX_LENGTH) return undefined;
+  return { includeCharacters: keep, excludeCharacters };
+}
+
 export function canPreviewWarm(filters: Pick<NameFilters, 'mode' | 'style' | 'classicPreference' | 'scoreWeights' | 'includeCharacters'>,
   gender: Gender | 'all') {
   return filters.mode === 'everyday' && gender === 'male' && filters.style === '温润' &&

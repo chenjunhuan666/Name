@@ -33,16 +33,6 @@ export function baziElementAdjustment(elementScore: number | undefined, hasTende
   return score < 70 ? -Math.min(2, (70 - score) / 15) : score >= 90 ? 0.5 : 0;
 }
 
-export function sandhiAdjustment(tones: readonly number[], enabled: boolean): number {
-  if (!enabled || tones.length < 2) return 0;
-  if (tones.length >= 3 && tones.every((tone) => tone === 3)) return 1.5;
-  let pairs = 0;
-  for (let i = 1; i < tones.length; i += 1) {
-    if (tones[i] === 3 && tones[i - 1] === 3) pairs += 1;
-  }
-  return pairs * 0.5;
-}
-
 function describe(
   name: GeneratedName,
   index: number,
@@ -50,7 +40,6 @@ function describe(
   distinct: boolean,
   gentle?: GentleContext,
   hasTendencies = false,
-  toneSandhi = false,
 ) {
   const letters = name.characters;
   const readings = letters.map(({ pinyin }) => splitPinyin(pinyin));
@@ -60,9 +49,7 @@ function describe(
   const evidence = pairContext.evidence(letters[0].char, letters[1].char);
   const expressionCost = gender === 'neutral' || !evidence || gender === evidence.gender
     ? 0 : evidence.gender === 'neutral' ? 2 : 5;
-  const elementAdjustment =
-    baziElementAdjustment(name.scoreBreakdown.element, hasTendencies) +
-    sandhiAdjustment(name.tones, toneSandhi);
+  const elementAdjustment = baziElementAdjustment(name.scoreBreakdown.element, hasTendencies);
   const preferenceCost = expressionCost + (gentle?.assess(name.surname, letters[0].char, letters[1].char).cost ?? 0);
   const naturalness = name.scoreBreakdown.modern ?? 0;
   // Familiarity breaks close choices within a group. It must not make an
@@ -333,7 +320,6 @@ function rankDaily(list: Entry[], distinct: boolean, policy: DailyOrder, gender?
 interface RankingOptions {
   fineOrder?: boolean;
   femaleWarmFine?: boolean;
-  toneSandhi?: boolean;
   dailyOrder?: DailyOrder;
   gentle?: GentleContext;
   hasTendencies?: boolean;
@@ -349,9 +335,9 @@ interface RankingOptions {
 export function rankEveryday(
   names: readonly GeneratedName[], preference?: NamingPreference, trace?: Map<string, FinalRank>,
   { preferDistinct = false, pairedRanking = false, refineOrder = false, protectHead = false, masculineSupply = false,
-    gentle, dailyOrder, fineOrder, femaleWarmFine = false, toneSandhi = false, hasTendencies = false }: RankingOptions = {},
+    gentle, dailyOrder, fineOrder, femaleWarmFine = false, hasTendencies = false }: RankingOptions = {},
 ) {
-  const list = names.map((name, index) => describe(name, index, preference?.genderExpression ?? 'neutral', preferDistinct, gentle, hasTendencies, toneSandhi));
+  const list = names.map((name, index) => describe(name, index, preference?.genderExpression ?? 'neutral', preferDistinct, gentle, hasTendencies));
   for (let start = 0; start < list.length; start += READING_GAP) {
     const end = Math.min(start + READING_GAP, list.length);
     for (let swaps = 0; swaps < 2; swaps++) {

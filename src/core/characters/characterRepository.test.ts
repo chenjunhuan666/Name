@@ -1,5 +1,6 @@
 /// <reference types="node" />
 
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import {
@@ -916,6 +917,68 @@ describe('V2 两层汉字库', () => {
       expect(serverErrorFetch).toHaveBeenCalledTimes(1);
     } finally {
       vi.unstubAllGlobals();
+    }
+  });
+
+  it('新版请求收到旧版风格标签时，使用完整字库按当前映射恢复风格', async () => {
+    const stale = [{ char: '奕', meaning: '光明', styleTags: ['明朗'] }];
+    const fetchLibrary = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => stale })
+      .mockResolvedValueOnce({ ok: true, json: async () => recommended });
+    vi.stubGlobal('fetch', fetchLibrary);
+    try {
+      const characters = await loadCharacterLibrary();
+      expect(fetchLibrary).toHaveBeenCalledTimes(2);
+      expect(fetchLibrary.mock.calls[1][0]).toContain('data/characters/recommended-v2.json');
+      expect(characters.find(({ char }) => char === '奕')?.styleTags).toEqual(['自然', '大气']);
+      expect(characters).toHaveLength(2160);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('紧凑运行时字库与 recommended-v2.json 转换后的 2160 字及九类风格标签完全一致', async () => {
+    const compactRaw = JSON.parse(
+      readFileSync(
+        new URL(
+          '../../../public/runtime/recommended-characters.json',
+          import.meta.url,
+        ),
+        'utf8',
+      ),
+    );
+    const compactFetch = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => compactRaw,
+    });
+    const fullFetch = vi
+      .fn()
+      .mockResolvedValueOnce({ ok: false, status: 404 })
+      .mockResolvedValueOnce({ ok: true, json: async () => recommended });
+
+    let fromCompact;
+    let fromFull;
+    vi.stubGlobal('fetch', compactFetch);
+    try {
+      fromCompact = await loadCharacterLibrary();
+      const version = createHash('sha256').update(JSON.stringify(compactRaw)).digest('hex').slice(0, 16);
+      expect(compactFetch.mock.calls[0][0]).toContain('runtime/recommended-characters.json?v=' + version);
+      expect(compactFetch).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    vi.stubGlobal('fetch', fullFetch);
+    try {
+      fromFull = await loadCharacterLibrary();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    expect(fromCompact).toEqual(fromFull);
+    for (const style of ['自然', '古典', '简约', '中性'] as const) {
+      expect(
+        fromCompact.some((character) => character.styleTags.includes(style)),
+      ).toBe(true);
     }
   });
 });

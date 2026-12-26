@@ -3,7 +3,7 @@ import { GENERATOR_LIMITS } from '../../config/namingScore';
 import { matchesClassicSource, type ClassicPreference } from '../classics/classicRepository';
 import { attachNameExplanations } from '../explanation/nameExplanation';
 import { isDefaultWeights, normalizeWeights } from '../scoreWeights';
-import { resolveSurnamePronunciations } from '../../data/surnamePronunciations';
+import { surnameReadingContext } from '../../data/surnamePronunciations';
 import { isValidSurname } from '../validators/surnameValidator';
 import type { GenerateNamesOptions } from '../naming/nameGenerator';
 import type { ClassicWork, GeneratedName, NamingStyle } from '../../types';
@@ -102,14 +102,14 @@ function run(
   // Scope works before the phrase index keeps only the strongest reference.
   // Otherwise a match from another book can hide the requested source.
   const classicWorks = selectWorks(options);
-  const pronunciations = config.synergyOrder
-    ? resolveSurnamePronunciations(surname, options.pronunciations)
-    : options.pronunciations?.filter(({ char }) => surname.includes(char));
-  const ending = [...surname].at(-1);
+  const { known: pronunciations, ending } = surnameReadingContext(
+    surname, options.pronunciations, Boolean(config.synergyOrder),
+  );
   const surnameChar = options.surnameChar ?? options.characters.find(({ char }) => char === surname);
   const request = {
     ...options, surname, surnameChar, pronunciations, classicWorks, scoreWeights,
     synergyOrder: config.synergyOrder,
+    surnamePronunciationsResolved: Boolean(config.synergyOrder),
   };
   const required = new Set(request.preference?.includeCharacters).size;
   const shortlist = config.dynamicRetrieval && !replay && required < 2 ? retrieve(request) : undefined;
@@ -120,7 +120,7 @@ function run(
   }
 
   const styleContext = expand &&
-    gentleContext(expand.library, expand.style, config, pronunciations?.find((c) => c.char === ending), expand.gender,
+    gentleContext(expand.library, expand.style, config, ending, expand.gender,
       !!reference || !!request.preferDistinct);
   function select(source: RecommendationMode) {
     const gentle = source === 'everyday' ? styleContext : undefined;
@@ -195,7 +195,6 @@ function run(
       dailyOrder: config.dailyOrder,
       fineOrder: regular && Boolean(expand?.gender) && config.fineOrder,
       femaleWarmFine: Boolean(config.synergyOrder),
-      toneSandhi: Boolean(config.synergyOrder),
       gentle,
       hasTendencies: Boolean(config.synergyOrder && request.tendencies?.length),
     }) : names;

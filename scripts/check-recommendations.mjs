@@ -47,7 +47,7 @@ try {
   const { splitPinyin } = await server.ssrLoadModule('/src/core/naming/phonetic.ts');
   const previous = JSON.parse(await readFile(new URL('recommendation-quality-v2.json', reports), 'utf8'));
   const review = await loadRecommendationReview(server, scenarios, evaluateJudgments, conversation,
-    !historical || version >= 16, !historical || version >= 19);
+    !historical || version >= 16, !historical || version >= 19, !historical || version >= 23);
   const refillSample = JSON.parse(await readFile(new URL('../recommendation-refill-sample-v1.json', reports), 'utf8'));
   const baseline = JSON.parse(await readFile(new URL('recommendation-quality-v5.json', reports), 'utf8'));
   const failures = [];

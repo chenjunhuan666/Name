@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceCommitAtGeneration": "c4971235205b3ebc2603006b440b8f53e045ca90",
+  "sourceCommitAtGeneration": "c2fb6bf986459f5e41b8268efe3a99525675e09b",
   "provenance": "Commit identifies the checkout base, not a claim that working-tree changes are committed. Artifact hashes identify the release data. Check does not require HEAD equality.",
   "versions": {
     "STORAGE_SCHEMA_VERSION": 2,
@@ -8,7 +8,7 @@
     "RULE_VERSION": "3.0.0",
     "NAMING_MODEL_VERSION": "3.0.0"
   },
-  "artifactCount": 28,
+  "artifactCount": 30,
   "artifacts": [
     {
       "path": "pnpm-lock.yaml",
@@ -139,6 +139,16 @@
       "path": "public/data/classics/tang/tang.json",
       "bytes": 92335,
       "sha256": "7324c85e02405be3cee11ea29a5c3e99ebbc19cb6fca499edb147db23717a499"
+    },
+    {
+      "path": "public/runtime/recommended-characters.json",
+      "bytes": 650089,
+      "sha256": "31a40afed702575db033aea9a1e416d7485e9bd9644b8e8610e25cebc3348c39"
+    },
+    {
+      "path": "src/config/namingStyles.json",
+      "bytes": 602,
+      "sha256": "c3f9bce20cdef65cda4a2b96594d0eb191c7c22584e9b7f7e53ff188161cf016"
     },
     {
       "path": "src/config/version.ts",

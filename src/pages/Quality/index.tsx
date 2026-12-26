@@ -122,7 +122,7 @@ export function QualityPage() {
                         <p>默认推荐第 {trace.final.rank} 位，组内优先级 {trace.final.priority.toFixed(2)}。
                           从自然度 {trace.naturalness.score} 分扣除入选顺位 {trace.final.orderCost.toFixed(2)}、
                           性别倾向{trace.gentle && '与整名风格'} {trace.final.preferenceCost.toFixed(2)}、搭配常见度 {trace.final.familiarityCost.toFixed(2)}
-                          {trace.final.elementAdjustment ? <>，并计入八字五行与连读变调协同调整 {trace.final.elementAdjustment > 0 ? '+' : ''}{trace.final.elementAdjustment.toFixed(2)}</> : null}。
+                          {trace.final.elementAdjustment ? <>，并计入八字五行协同调整 {trace.final.elementAdjustment > 0 ? '+' : ''}{trace.final.elementAdjustment.toFixed(2)}</> : null}。
                           每组最多 10 个名字，同音间隔仍然有效。</p>
                       )}
                       {trace.final?.daily && (

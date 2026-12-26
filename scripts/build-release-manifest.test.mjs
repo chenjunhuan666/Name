@@ -8,8 +8,15 @@ describe('current release manifest', () => {
   it('detects changed, added and removed JSON including nested rule files; rebuild is stable', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'name-manifest-'));
     try {
-      for (const dir of ['public/data/bazi', 'src/config', 'src/data/bazi']) await mkdir(path.join(root, dir), { recursive: true });
-      for (const file of ['public/data/bazi/rules.json', 'src/data/bazi/rules.json', 'src/config/version.ts', 'pnpm-lock.yaml']) {
+      for (const dir of ['public/data/bazi', 'public/runtime', 'src/config', 'src/data/bazi']) await mkdir(path.join(root, dir), { recursive: true });
+      for (const file of [
+        'public/data/bazi/rules.json',
+        'public/runtime/recommended-characters.json',
+        'src/config/namingStyles.json',
+        'src/data/bazi/rules.json',
+        'src/config/version.ts',
+        'pnpm-lock.yaml',
+      ]) {
         await writeFile(path.join(root, file), '{}');
       }
       const original = await collectReleaseArtifacts(root);

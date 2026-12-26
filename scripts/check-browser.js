@@ -51,9 +51,11 @@ async (page) => {
       postMessage(request) {
         if (request.input) {
           window.jobs++;
+          window.lastInput = request.input;
+          const works = request.library?.classicWorks;
           window.requests.push({ id: request.id, generation: request.generationId, sentLibrary: !!request.library,
-            chuci: request.library?.classicWorks.filter((work) => work.source === 'chuci').length,
-            hasSong: request.library?.classicWorks.some((work) => work.source === 'songci') });
+            chuci: works?.filter((work) => work.source === 'chuci').length,
+            hasSong: works?.some((work) => work.source === 'songci') });
           if (window.pauseView && !request.library) {
             window.resumeView = () => {
               window.pauseView = false;
@@ -103,10 +105,21 @@ async (page) => {
     await main.waitForFunction(() => window.batch?.some((name) => name.classic && name.classic.source !== 'shijing')
       && document.querySelector('.generatedNamesPanel')?.ariaBusy === 'false');
     const before = await main.evaluate(() => window.jobs);
-    const cardId = await first(main).getAttribute('id');
-    await first(main).getByText('查看详情', { exact: false }).click();
+    const targetCard = cards(main).nth(19);
+    const cardId = await targetCard.getAttribute('id');
+    await targetCard.getByText('查看详情', { exact: false }).click();
     await main.locator('.conversationExamples dd').first().waitFor();
     check(await main.locator('.conversationExamples dd').count() === 4, '详情试读内容不完整');
+    // Browser history reuses the list entry, unlike the explicit return link.
+    for (let visit = 0; visit < 2; visit++) {
+      await main.goBack();
+      await main.waitForFunction((id) => document.activeElement?.id === id, cardId);
+      await main.keyboard.press('Tab');
+      check(await main.evaluate((id) => document.activeElement?.closest('.nameResultCard')?.id === id, cardId),
+        '后退到推荐页后键盘焦点离开原卡片');
+      await main.goForward();
+      await main.locator('.conversationExamples dd').first().waitFor();
+    }
     await main.locator('.pageActions a[href="#/names"]').click();
     await main.waitForFunction((id) => document.activeElement?.id === id, cardId);
     check(await main.evaluate(() => window.jobs) === before, '返回推荐页重复计算');
@@ -180,6 +193,118 @@ async (page) => {
     }
   } finally {
     await main.close();
+  }
+
+  // Simulate an intermediary returning the old compact library for the new URL.
+  const cached = await tab(monitor);
+  try {
+    let compactVersion;
+    const fallbackVersions = [];
+    await cached.route('**/runtime/recommended-characters.json*', async (route) => {
+      compactVersion = new URL(route.request().url()).searchParams.get('v');
+      const response = await route.fetch();
+      const json = await response.json();
+      for (const item of json) item.styleTags = ['明朗', '灵动'];
+      await route.fulfill({ response, json });
+    });
+    await cached.route('**/data/characters/recommended-v2.json*', async (route) => {
+      fallbackVersions.push(new URL(route.request().url()).searchParams.get('v'));
+      await route.continue();
+    });
+    await names(cached, '陈');
+    const styleFilter = cached.locator('.filterGroup--styles').filter({ has: cached.getByText('风格', { exact: true }) });
+    await styleFilter.getByRole('button', { name: '自然', exact: true }).click();
+    await cached.waitForFunction(() => window.lastInput?.filters.style === '自然' && window.batch?.length === 60 &&
+      window.lastResult === window.requests.at(-1).id &&
+      window.batch.every((name) => name.characters.every((item) => item.styleTags.includes('自然'))));
+    check(/^[a-f0-9]{16}$/.test(compactVersion) && fallbackVersions.length === 1 &&
+      fallbackVersions[0] === compactVersion, '旧版风格未按字库版本回退到完整字库');
+    await first(cached).getByText('查看详情', { exact: false }).click();
+    await cached.locator('.conversationExamples dd').first().waitFor();
+    const tags = await cached.locator('.nameCharacterDetails footer').allTextContents();
+    check(tags.length === 2 && tags.every((text) => text.includes('自然')), '详情未展示完整字库的风格');
+  } finally {
+    await cached.close();
+  }
+
+  // Reuse the saved 陈 favorite with a newer dictionary. Change each style so
+  // the old snapshot cannot satisfy the assertion by coincidence.
+  const refreshed = await tab(monitor);
+  try {
+    const styles = new Map();
+    let release;
+    const blocked = new Promise((resolve) => { release = resolve; });
+    await refreshed.route('**/runtime/recommended-characters.json*', async (route) => {
+      const response = await route.fetch();
+      const json = await response.json();
+      for (const item of json) {
+        item.styleTags = [item.styleTags.includes('书卷') ? '自然' : '书卷'];
+        styles.set(item.char, item.styleTags[0]);
+      }
+      await blocked;
+      await route.fulfill({ response, json });
+    });
+    await names(refreshed, '陈');
+    const apply = refreshed.getByRole('button', { name: '参考收藏 · 1' });
+    await apply.waitFor();
+    check(await apply.isDisabled(), '字库未加载时可提前应用旧收藏风格');
+    release();
+    await apply.click();
+    await refreshed.waitForFunction(() => window.lastInput?.filters.favoritePreference);
+    const slots = await refreshed.evaluate(() => {
+      const { first, last } = window.lastInput.filters.favoritePreference;
+      return [first, last].map((slot) => [[...slot.characters.keys()][0], [...slot.styles.keys()]]);
+    });
+    check(slots.every(([char, tags]) => tags.length === 1 && tags[0] === styles.get(char)), '参考收藏沿用了旧版风格');
+  } finally {
+    await refreshed.close();
+  }
+
+  const shortcuts = await tab(monitor);
+  try {
+    await shortcuts.getByRole('button', { name: '女宝', exact: true }).click();
+    await names(shortcuts, '陈');
+    const include = shortcuts.getByLabel('包含字', { exact: true });
+    const exclude = shortcuts.getByLabel('排除字', { exact: true });
+    const full = '钰安宁悦欣雅婷芳华静思彤雪佳文雨';
+    const keep = shortcuts.getByRole('button', { name: '保留“清”，排除“洁”' });
+    await exclude.fill(full);
+    await include.fill('清洁');
+    await shortcuts.getByText('排除字已达上限', { exact: false }).first().waitFor();
+    check(await keep.count() === 0 && await include.inputValue() === '清洁' && await exclude.inputValue() === full,
+      '排除字已满时仍可挤掉已有条件');
+    await exclude.fill(full.slice(0, -1));
+    await keep.click();
+    const expected = full.slice(0, -1) + '洁';
+    check(await include.inputValue() === '清' && await exclude.inputValue() === expected, '保留单字时丢失排除字');
+    await shortcuts.waitForFunction((excluded) => window.batch?.length > 0 &&
+      document.querySelector('.generatedNamesPanel')?.ariaBusy === 'false' &&
+      window.batch.every(({ givenName }) => givenName.includes('清') && ![...givenName].some((c) => excluded.includes(c))),
+    expected);
+
+    // Exercise the monitor against a separate recommendation worker without changing the UI queue.
+    const workerUrl = shortcuts.workers().find((worker) => worker.url().includes('recommendation.worker-')).url();
+    await shortcuts.evaluate((url) => {
+      const worker = new Worker(url, { type: 'module' });
+      window.patchReplies = [];
+      worker.onmessage = ({ data }) => {
+        if (data.result) window.patchReplies.push(data.id);
+        if (data.id === -3) worker.terminate();
+      };
+      const patches = [{ characters: [] }, { pronunciations: [] }, { classicWorks: [] }];
+      patches.forEach((library, index) => {
+        const id = -1 - index;
+        worker.postMessage({ id, generationId: id, library, input: window.lastInput, sortBy: 'recommended', visibleLimit: 30 });
+      });
+    }, workerUrl);
+    await shortcuts.waitForFunction(() => window.patchReplies.join() === '-1,-2,-3');
+    check(await shortcuts.evaluate(() => {
+      const [chars, readings, classics] = window.requests.filter(({ id }) => id < 0);
+      return [chars, readings].every((job) => job.sentLibrary && job.chuci === undefined && job.hasSong === undefined)
+        && classics.chuci === 0 && classics.hasSong === false;
+    }), 'Worker 监控未区分省略典籍和清空典籍');
+  } finally {
+    await shortcuts.close();
   }
 
   // A partial library is still the active batch until an explicit retry or scope change.
@@ -455,6 +580,7 @@ async (page) => {
   // Save a real session, then hold its next read until after the user edits the form.
   const saveSession = async (current, surname) => {
     await current.getByPlaceholder('如：陈').fill(surname);
+    await current.getByLabel('历法', { exact: true }).selectOption('lunar');
     for (const field of ['农历月份', '农历日期', '出生小时', '出生分钟']) {
       await current.getByLabel(field).selectOption({ index: 1 });
     }
@@ -670,5 +796,5 @@ async (page) => {
     await damagedRecords.close();
   }
   check(!errors.length, errors.join('\n'));
-  return 'PASS: nested record isolation, stale paths, cross-filter versions, stable retries, detail return, pending views and storage conflicts';
+  return 'PASS: nested record isolation, stale dictionary fallback, refreshed favorite styles, partial worker patches, stale paths, cross-filter versions, stable retries, repeated detail return, exclusion limits, pending views and storage conflicts';
 }

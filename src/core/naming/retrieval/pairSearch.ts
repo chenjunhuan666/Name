@@ -13,7 +13,7 @@ import type {
   NamingPreference,
   SemanticPairAssessment,
 } from '../../../types';
-import { resolveSurnamePronunciations } from '../../../data/surnamePronunciations';
+import { surnameReadingContext } from '../../../data/surnamePronunciations';
 import { createClassicPhraseIndex } from '../../classics/classicRepository';
 import { rerankForDiversity } from '../diversity';
 import { passesHomophoneFilter } from '../filters/homophoneFilter';
@@ -159,7 +159,7 @@ function buildGeneratedName(
   );
   if (!context.hasCompleteSurnamePronunciation) {
     phoneticAssessment.notes.push(
-      '姓氏读音未完整收录，音律分仅基于已知读音与名字两字。',
+      '姓氏读音未完整收录，音律分仅计算名字两字及与其连续的已知姓氏读音。',
     );
   }
   const scoring = (context.rankingModel === 'v3' ? scoreNameV3 : scoreName)({
@@ -213,29 +213,16 @@ export function searchNamePairs({
 }: PairSearchOptions): PairSearchResult {
   const normalizedSurname = surname.trim();
   const safeBeamWidth = Math.max(1, Math.floor(beamWidthPerFirst));
-  const pronunciationMap = surnameReadings
-    ? undefined
-    : new Map(pronunciations.map((item) => [item.char, item]));
   const classicPhraseIndex = createClassicPhraseIndex(classicWorks);
-  const surnamePronunciations = surnameReadings
-    ? resolveSurnamePronunciations(normalizedSurname, pronunciations)
-    : [...normalizedSurname]
-        .map((character) => pronunciationMap!.get(character))
-        .filter((item): item is CharacterPronunciation => Boolean(item));
-  const surnamePinyin = surnamePronunciations.map(({ pinyin }) => pinyin);
-  const surnameStrokes = surnamePronunciations
+  const { known, connected, complete } = surnameReadingContext(normalizedSurname, pronunciations, surnameReadings);
+  const surnamePinyin = known.map(({ pinyin }) => pinyin);
+  const surnameStrokes = known
     .map(({ strokes }) => strokes)
     .filter((value): value is number => typeof value === 'number');
-  const hasCompleteSurnamePronunciation =
-    surnamePronunciations.length === [...normalizedSurname].length;
-  const surnameSyllables = surnamePronunciations.map(({ pinyin, tone }) => ({
-    pinyin,
-    tone,
-  }));
-  const surnamePinyinDisplay = hasCompleteSurnamePronunciation
+  const surnamePinyinDisplay = complete
     ? surnamePinyin.join(' ')
     : normalizedSurname;
-  const surnameTones = surnamePronunciations.map(({ tone }) => tone);
+  const surnameTones = connected.map(({ tone }) => tone);
   const evaluateSemantic = rankingModel === 'repair'
     ? assessSemanticPairRepair
     : rankingModel === 'v3'
@@ -315,11 +302,11 @@ export function searchNamePairs({
     const name = buildGeneratedName(candidate, {
       surname: normalizedSurname,
       surnamePinyin,
-      surnameSyllables,
+      surnameSyllables: connected,
       surnamePinyinDisplay,
       surnameTones,
       surnameStrokes,
-      hasCompleteSurnamePronunciation,
+      hasCompleteSurnamePronunciation: complete,
       tendencies,
       rankingModel,
       toneSandhi,

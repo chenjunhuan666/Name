@@ -7,7 +7,7 @@
 推荐页默认展示「日常搭配」，结合连姓读音、整名自然度、当代搭配与跨姓分布进行筛选与首屏精排，并支持切换「自由组合」、自定义八项评分权重、指定包含/排除字、收藏偏好参考及八类典籍 A/B/C 分级出处。
 
 - 推荐计算与语料索引已独立运行于 Web Worker（逻辑代码与静态语料分包缓存），避免阻塞主线程。
-- 各版本（V1–V22）推荐策略细则、语料构建与对照实验数据已归档至 [`docs/recommendation-history.md`](docs/recommendation-history.md)。
+- 各版本（V1–V23）推荐策略细则、语料构建与对照实验数据已归档至 [`docs/recommendation-history.md`](docs/recommendation-history.md)。
 - 历史版本回归核验仍可通过 `node scripts/check-recommendations.mjs --check-v<N>` 直接运行。
 
 ## 项目背景
@@ -63,8 +63,10 @@ npx --yes --package @playwright/cli@0.1.27 playwright-cli -s=name-check close
 pnpm run test
 pnpm run lint
 pnpm run typecheck
+pnpm run runtime:check
 pnpm run build
 pnpm run notices:check
+pnpm run benchmark:recommendation:check
 pnpm run data:manifest:v2:check
 pnpm run data:check:naming-review-queue
 pnpm run data:check:naming-benchmark

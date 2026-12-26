@@ -23,7 +23,7 @@ import { assessSemanticPair } from './semanticPair';
 import { rankNamingCharacters } from './retrieval/buckets';
 import { generateNamesV3 } from './retrieval';
 import { attachNameExplanations } from '../explanation/nameExplanation';
-import { resolveSurnamePronunciations } from '../../data/surnamePronunciations';
+import { surnameReadingContext } from '../../data/surnamePronunciations';
 import { isValidSurname } from '../validators/surnameValidator';
 
 export { rankNamingCharacters } from './retrieval/buckets';
@@ -36,6 +36,10 @@ export interface GenerateNamesOptions {
   classicWorks?: ClassicWork[];
   preference?: NamingPreference;
   limit?: number;
+  /** 启用单姓/复姓专用多音读音解析（默认关闭以保持 V2 基准回归兼容）。 */
+  surnameReadings?: boolean;
+  /** 启用普通话上声连读变调减半扣分（默认关闭以保持 V2 基准回归兼容）。 */
+  toneSandhi?: boolean;
 }
 
 function createNameId(fullName: string): string {
@@ -77,35 +81,19 @@ export function createPairVerifierV2({
   preference,
   surnameReadings = false,
   toneSandhi = false,
-}: Omit<GenerateNamesOptions, 'characters' | 'limit'> & {
-  surnameReadings?: boolean;
-  toneSandhi?: boolean;
-}) {
+}: Omit<GenerateNamesOptions, 'characters' | 'limit'>) {
   const normalizedSurname = surname.trim();
   const validSurname = isValidSurname(normalizedSurname);
   const classicPhraseIndex = createClassicPhraseIndex(classicWorks);
-  const pronunciationMap = surnameReadings
-    ? undefined
-    : new Map(pronunciations.map((item) => [item.char, item]));
-  const surnamePronunciations = surnameReadings
-    ? resolveSurnamePronunciations(normalizedSurname, pronunciations)
-    : [...normalizedSurname]
-        .map((character) => pronunciationMap!.get(character))
-        .filter((item): item is CharacterPronunciation => Boolean(item));
-  const hasCompleteSurnamePronunciation =
-    surnamePronunciations.length === [...normalizedSurname].length;
-  const surnamePinyin = surnamePronunciations.map(({ pinyin }) => pinyin);
-  const surnameSyllables = surnamePronunciations.map(({ pinyin, tone }) => ({
-    pinyin,
-    tone,
-  }));
-  const surnameStrokes = surnamePronunciations
+  const { known, connected, complete } = surnameReadingContext(normalizedSurname, pronunciations, surnameReadings);
+  const surnamePinyin = known.map(({ pinyin }) => pinyin);
+  const surnameStrokes = known
     .map(({ strokes }) => strokes)
     .filter((value): value is number => typeof value === 'number');
-  const surnamePinyinDisplay = hasCompleteSurnamePronunciation
+  const surnamePinyinDisplay = complete
     ? surnamePinyin.join(' ')
     : normalizedSurname;
-  const surnameTones = surnamePronunciations.map(({ tone }) => tone);
+  const surnameTones = connected.map(({ tone }) => tone);
   const excluded = new Set(preference?.excludeCharacters ?? []);
   const excludedStyles = new Set<string>(preference?.excludeStyles ?? []);
 
@@ -162,15 +150,15 @@ export function createPairVerifierV2({
 
     const phoneticAssessment = assessPhonetics(
       [
-        ...surnameSyllables,
+        ...connected,
         { pinyin: firstCharacter.pinyin, tone: firstCharacter.tone },
         { pinyin: secondCharacter.pinyin, tone: secondCharacter.tone },
       ],
       { toneSandhi },
     );
-    if (!hasCompleteSurnamePronunciation) {
+    if (!complete) {
       phoneticAssessment.notes.push(
-        '姓氏读音未完整收录，音律分仅基于已知读音与名字两字。',
+        '姓氏读音未完整收录，音律分仅计算名字两字及与其连续的已知姓氏读音。',
       );
     }
 
@@ -226,6 +214,8 @@ export function generateNamesV2({
   classicWorks = [],
   preference,
   limit = GENERATOR_LIMITS.defaultResultLimit,
+  surnameReadings = false,
+  toneSandhi = false,
 }: GenerateNamesOptions): GeneratedName[] {
   const normalizedSurname = surname.trim();
   if (
@@ -242,6 +232,8 @@ export function generateNamesV2({
     pronunciations,
     classicWorks,
     preference,
+    surnameReadings,
+    toneSandhi,
   });
   const eligibleCharacters = filterCharacterPool(characters, preference);
   const rankedCharacters = rankNamingCharacters(
