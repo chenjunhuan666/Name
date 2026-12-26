@@ -506,4 +506,56 @@ describe('典籍资源降级加载', () => {
       warnings: ['典籍索引加载失败（HTTP 404）'],
     });
   });
+
+  it('首次加载使用默认浏览器缓存，发生索引错配后重试时强制 no-cache 校验', async () => {
+    const sampleWork: ClassicWork = {
+      id: 'shijing-cache-test',
+      source: 'shijing',
+      book: '诗经',
+      title: '关雎',
+      display: '《诗经·关雎》',
+      lines: ['关关雎鸠，在河之洲'],
+    };
+    let attempt = 0;
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      void init;
+      if (url.endsWith('index.json')) {
+        attempt += 1;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            schemaVersion: 3,
+            packages: [
+              {
+                source: 'shijing',
+                path: 'core/shijing.json',
+                workCount: attempt === 1 ? 2 : 1,
+                available: true,
+                load: 'on-demand',
+              },
+            ],
+          }),
+        };
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => [sampleWork],
+      };
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const load = createClassicLibraryLoader();
+    const first = await load(['shijing']);
+    expect(first.warnings).toHaveLength(1);
+    expect(fetchMock.mock.calls[0]?.[1]?.cache).toBeUndefined();
+    expect(fetchMock.mock.calls[1]?.[1]?.cache).toBeUndefined();
+
+    const second = await load(['shijing']);
+    expect(second.warnings).toEqual([]);
+    expect(second.works).toEqual([sampleWork]);
+    expect(fetchMock.mock.calls[2]?.[1]?.cache).toBe('no-cache');
+    expect(fetchMock.mock.calls[3]?.[1]?.cache).toBe('no-cache');
+  });
 });

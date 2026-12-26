@@ -9,7 +9,7 @@ import type {
 } from '../../types';
 import { FEATURES } from '../../config/featureFlags';
 import { GENERATOR_LIMITS } from '../../config/namingScore';
-import { createClassicPhraseIndex } from '../classics/classicRepository';
+import { createClassicPhraseIndex, matchesClassicSource } from '../classics/classicRepository';
 import { rerankForDiversity } from './diversity';
 import { filterCharacterPool } from './filters/characterFilter';
 import { passesHomophoneFilter } from './filters/homophoneFilter';
@@ -63,22 +63,7 @@ function matchesClassicPreference(
   if (!preference || preference === 'none') {
     return true;
   }
-  if (!classic) {
-    return false;
-  }
-
-  const sourceGroups: Record<
-    Exclude<NamingPreference['classicPreference'], undefined | 'none'>,
-    string[]
-  > = {
-    shijing: ['shijing'],
-    chuci: ['chuci'],
-    confucian: ['lunyu', 'mengzi', 'zhouyi'],
-    taoist: ['zhuangzi'],
-    tang: ['tang'],
-    song: ['songci'],
-  };
-  return sourceGroups[preference].includes(classic.source);
+  return Boolean(classic && matchesClassicSource(classic.source, preference));
 }
 
 export function generateNamesV2({

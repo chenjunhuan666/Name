@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import {
   loadStoredNamingData,
@@ -26,13 +26,29 @@ export function NamingProvider({ children }: PropsWithChildren) {
   const markInputEdited = useCallback(() => { edited.current = true; }, []);
   const changes = useRef<BroadcastChannel | undefined>(undefined);
   const pendingRead = useRef<Promise<NamingPersistenceData | undefined> | undefined>(undefined);
+  const writeChain = useRef<Promise<void>>(Promise.resolve());
   const initialized = useRef(false);
   const recordsReady = !loadingRecords && !readFailed;
-  const { favorites, namingHistory, recentViews } = state;
+  const recordsSnapshot = useRef<{ ready: boolean; data: NamingPersistenceData }>({
+    ready: false,
+    data: {
+      favorites: initialNamingState.favorites,
+      namingHistory: initialNamingState.namingHistory,
+      recentViews: initialNamingState.recentViews,
+    },
+  });
 
   const acceptRecords = useCallback((records: NamingPersistenceData) => {
     // A committed transaction supersedes any earlier, still pending startup read.
     pendingRead.current = undefined;
+    recordsSnapshot.current = {
+      ready: true,
+      data: {
+        favorites: records.favorites,
+        namingHistory: records.namingHistory,
+        recentViews: records.recentViews,
+      },
+    };
     dispatchState({ type: 'SYNC_NAMING_RECORDS', payload: records });
     if (!initialized.current && !edited.current && records.namingHistory[0]) {
       dispatchState({ type: 'RESTORE_NAMING_HISTORY', payload: records.namingHistory[0] });
@@ -50,29 +66,41 @@ export function NamingProvider({ children }: PropsWithChildren) {
       return;
     }
 
-    const displayed = recordsReady ? { favorites, namingHistory, recentViews } : undefined;
-    let conflict = false;
-    void updateNamingData((data) => {
-      conflict = !canApplyRecordAction(data, displayed, action);
-      return conflict ? data : updateNamingRecords(data, action);
-    }).then((records) => {
-      if (records) {
-        acceptRecords(records);
-        if (conflict) {
-          setWriteError('本地记录已更新，未执行删除。请核对最新记录后重试。');
-          return;
+    // Serialize writes within this tab so rapid consecutive actions see each
+    // other's committed snapshot without false optimistic-concurrency conflicts.
+    writeChain.current = writeChain.current.then(async () => {
+      try {
+        const current = recordsSnapshot.current;
+        const displayed = current.ready ? current.data : undefined;
+        let conflict = false;
+        const records = await updateNamingData((data) => {
+          conflict = !canApplyRecordAction(data, displayed, action);
+          return conflict ? data : updateNamingRecords(data, action);
+        });
+        if (records) {
+          acceptRecords(records);
+          if (conflict) {
+            setWriteError('本地记录已更新，未执行删除。请核对最新记录后重试。');
+            return;
+          }
+          if (action.type === 'RESET') dispatchState(action);
+          if (action.type !== 'RECORD_NAME_VIEW') setWriteError('');
+          try {
+            changes.current?.postMessage(null);
+          } catch {
+            // Channel may already be closed during unmount; focus sync still recovers.
+          }
+        } else {
+          const operation = action.type === 'SET_FAVORITE' ? (action.payload.saved ? '收藏' : '取消收藏')
+            : action.type === 'ADD_NAMING_HISTORY' ? '保存起名记录'
+            : action.type === 'RECORD_NAME_VIEW' ? '保存浏览记录' : '清空记录';
+          setWriteError(operation + '失败。请检查浏览器存储权限和剩余空间后重试。');
         }
-        if (action.type === 'RESET') dispatchState(action);
-        if (action.type !== 'RECORD_NAME_VIEW') setWriteError('');
-        changes.current?.postMessage(null);
-      } else {
-        const operation = action.type === 'SET_FAVORITE' ? (action.payload.saved ? '收藏' : '取消收藏')
-          : action.type === 'ADD_NAMING_HISTORY' ? '保存起名记录'
-          : action.type === 'RECORD_NAME_VIEW' ? '保存浏览记录' : '清空记录';
-        setWriteError(operation + '失败。请检查浏览器存储权限和剩余空间后重试。');
+      } catch {
+        setWriteError('本地记录保存异常，请重试。');
       }
     });
-  }, [markInputEdited, acceptRecords, recordsReady, favorites, namingHistory, recentViews]);
+  }, [markInputEdited, acceptRecords]);
 
   const syncRecords = useCallback(() => {
     const request = loadStoredNamingData();
@@ -83,6 +111,7 @@ export function NamingProvider({ children }: PropsWithChildren) {
       else {
         // Only the IndexedDB transaction can decide whether a legacy import is needed.
         pendingRead.current = undefined;
+        recordsSnapshot.current = { ...recordsSnapshot.current, ready: false };
         setReadFailed(true);
         setLoadingRecords(false);
       }
@@ -112,8 +141,13 @@ export function NamingProvider({ children }: PropsWithChildren) {
     };
   }, [syncRecords]);
 
+  const contextValue = useMemo(
+    () => ({ state, dispatch, loadingRecords, recordsReady, markInputEdited }),
+    [state, dispatch, loadingRecords, recordsReady, markInputEdited],
+  );
+
   return (
-    <NamingContext.Provider value={{ state, dispatch, loadingRecords, recordsReady, markInputEdited }}>
+    <NamingContext.Provider value={contextValue}>
       {children}
       {writeError ? (
         <div className="storageNotice" role="alert">

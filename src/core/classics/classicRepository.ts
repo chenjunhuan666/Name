@@ -208,13 +208,14 @@ export function findClassicReference(
 
 class IndexMismatch extends Error {}
 
-async function fetchJson<T>(path: string, label: string): Promise<T> {
+async function fetchJson<T>(path: string, label: string, revalidate = false): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
-    // Revalidate when the loader actually requests a file again after a mismatch.
+    // Use standard browser cache on initial load; force revalidation after a mismatch or failure.
     const response = await fetch(`${import.meta.env.BASE_URL}data/classics/${path}`, {
-      signal: controller.signal, cache: 'no-cache',
+      signal: controller.signal,
+      ...(revalidate ? { cache: 'no-cache' as const } : {}),
     });
     if (!response.ok) {
       const message = `${label}加载失败（HTTP ${response.status}）`;
@@ -281,15 +282,16 @@ export function sourcesForPreference(preference: ClassicPreference | 'none') {
 
 export function createClassicLibraryLoader() {
   let indexRequest: Promise<ClassicLibraryIndex> | undefined;
-  async function readIndex() {
-    const index = await fetchJson<ClassicLibraryIndex>('index.json', '典籍索引');
+  let revalidateNext = false;
+  async function readIndex(revalidate: boolean) {
+    const index = await fetchJson<ClassicLibraryIndex>('index.json', '典籍索引', revalidate);
     if (!Array.isArray(index?.packages) || !index.packages.length) {
       throw new Error('典籍索引格式错误');
     }
     return index;
   }
   const readPackage = cachedFile(async (item: ClassicPackage) => {
-    const works = await fetchJson<ClassicWork[]>(item.path, `${item.source} 典籍分包`);
+    const works = await fetchJson<ClassicWork[]>(item.path, `${item.source} 典籍分包`, revalidateNext);
     if (Array.isArray(works) && works.length !== item.workCount) {
       throw new IndexMismatch(`${item.source} 典籍分包数量与索引不符`);
     }
@@ -299,7 +301,7 @@ export function createClassicLibraryLoader() {
     return works;
   });
   const readImagery = cachedFile(async (item: NonNullable<ClassicLibraryIndex['imageryRegistry']>) => {
-    const registry = await fetchJson<ClassicImageryRegistry>(item.path, 'C 级典籍意象登记表');
+    const registry = await fetchJson<ClassicImageryRegistry>(item.path, 'C 级典籍意象登记表', revalidateNext);
     if (Array.isArray(registry?.entries) && registry.entries.length !== item.entryCount) {
       throw new IndexMismatch('C 级典籍意象登记表数量与索引不符');
     }
@@ -314,10 +316,11 @@ export function createClassicLibraryLoader() {
     sources?: ClassicSource[],
     onIndex?: (index: ClassicLibraryIndex) => void,
   ): Promise<ClassicLibraryLoadResult> => {
-    const request = indexRequest ??= readIndex();
+    const request = indexRequest ??= readIndex(revalidateNext);
     // A slow failure from another scope must never evict a newer index.
     const invalidateIndex = () => {
       if (indexRequest === request) indexRequest = undefined;
+      revalidateNext = true;
     };
     let index: ClassicLibraryIndex;
     try {
@@ -357,6 +360,7 @@ export function createClassicLibraryLoader() {
     });
     const registry = imagery[0];
     if (registry?.status === 'rejected') reportFailure(registry.reason);
+    if (!warnings.length) revalidateNext = false;
     return {
       works: registry?.status === 'fulfilled' ? mergeClassicImageryRegistry(works, registry.value) : works,
       warnings,

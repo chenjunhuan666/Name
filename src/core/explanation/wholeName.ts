@@ -142,8 +142,9 @@ export function explainWholeName(name: GeneratedName, warning?: string, reading?
   const spelling = other ? `“${given}”和“${other.given}”同音同调，听到名字时可能写成另一种形式。`
     : !knownSound ? '当前读音资料不足，无法可靠比较同音写法。'
     : `现有姓名样本里没有找到“${given}”的其他同音同调写法。`;
+  const otherChars = other ? [...other.given] : undefined;
   const clarification = name.characters.flatMap((c, i) =>
-    other && other.given[i] === c.char ? [] : spokenSpelling(c, given) ?? []);
+    otherChars && otherChars[i] === c.char ? [] : spokenSpelling(c, given) ?? []);
   const writing = harder.length ? `“${harder.join('”“')}”较少见，初次登记时可主动说明写法。`
     : clarification.length ? `口头介绍时可以说“${clarification.join('，')}”。`
     : '可请家人听一遍再写下名字，看看是否容易认错字。';

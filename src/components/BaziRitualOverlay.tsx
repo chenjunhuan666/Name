@@ -26,6 +26,7 @@ export function BaziRitualOverlay({
   const [revealedCount, setRevealedCount] = useState(0);
   const [closing, setClosing] = useState(false);
   const completedRef = useRef(false);
+  const skipBtnRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const finishOnce = () => {
@@ -39,6 +40,16 @@ export function BaziRitualOverlay({
       finishOnce();
       return;
     }
+
+    skipBtnRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        finishOnce();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
 
     const timers: number[] = [];
     const stampDelays = [420, 920, 1420, 1920];
@@ -65,6 +76,7 @@ export function BaziRitualOverlay({
     );
 
     return () => {
+      window.removeEventListener('keydown', handleKeyDown);
       timers.forEach((id) => window.clearTimeout(id));
     };
   }, [onComplete]);
@@ -133,6 +145,7 @@ export function BaziRitualOverlay({
         <button
           className="ritualSkipBtn"
           onClick={handleSkip}
+          ref={skipBtnRef}
           type="button"
         >
           跳过动效 →

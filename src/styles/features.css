@@ -1,0 +1,487 @@
+/* ==========================================================================
+   Feature 1 — Four-Pillar Casting Ritual Overlay (起卦排盘 · 四柱落盘)
+   ========================================================================== */
+
+.ritualOverlay {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(24, 32, 36, 0.94) 0%,
+    rgba(8, 12, 14, 0.97) 68%
+  );
+  backdrop-filter: blur(16px);
+  animation: ritualFadeIn 420ms ease both;
+  transition: opacity 540ms ease;
+}
+
+.ritualOverlay.isClosing {
+  opacity: 0;
+}
+
+.ritualOverlay__aura {
+  position: absolute;
+  width: min(560px, 86vw);
+  height: min(560px, 86vw);
+  border: 1px dashed rgba(223, 185, 109, 0.34);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(223, 185, 109, 0.14) 0%,
+    rgba(79, 143, 125, 0.06) 48%,
+    transparent 72%
+  );
+  animation: compassSpinCW 14s linear infinite;
+  pointer-events: none;
+}
+
+.ritualOverlay__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: min(680px, 100%);
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.ritualOverlay__crest {
+  display: grid;
+  width: 72px;
+  height: 72px;
+  place-items: center;
+  margin-bottom: 16px;
+  border: 1.5px solid rgba(240, 211, 148, 0.65);
+  border-radius: 50%;
+  color: var(--gold-bright);
+  background: radial-gradient(circle, rgba(168, 46, 32, 0.35), rgba(10, 14, 16, 0.9));
+  box-shadow: 0 0 32px rgba(223, 185, 109, 0.28);
+  animation: compassSpinCW 8s linear infinite;
+}
+
+.ritualOverlay__eyebrow {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 0.3em;
+}
+
+.ritualOverlay__title {
+  margin: 0 0 28px;
+  color: var(--ink-strong);
+  font-family: var(--calligraphy);
+  font-size: clamp(26px, 4vw, 36px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.ritualPillarRow {
+  display: grid;
+  width: 100%;
+  gap: 14px;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.ritualPillar {
+  display: grid;
+  justify-items: center;
+  padding: 20px 12px;
+  border: 1px solid rgba(212, 175, 104, 0.28);
+  border-radius: 4px;
+  background: rgba(14, 20, 22, 0.88);
+  gap: 10px;
+  opacity: 0;
+  transform: translateY(-26px) scale(0.86);
+  transition:
+    opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 620ms ease;
+}
+
+.ritualPillar.isStamped {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 211, 148, 0.24),
+    0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.ritualPillar.isStamped.isDay {
+  border-color: rgba(240, 211, 148, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 211, 148, 0.35),
+    0 0 28px rgba(223, 185, 109, 0.24);
+}
+
+.ritualPillar__label {
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
+
+.ritualPillar strong {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border: 1.5px solid rgba(223, 185, 109, 0.5);
+  border-radius: 50%;
+  color: var(--gold-bright);
+  background: rgba(10, 14, 16, 0.92);
+  font-family: var(--calligraphy);
+  font-size: 26px;
+}
+
+.ritualPillar strong[data-element="木"] { border-color: var(--el-wood); color: var(--el-wood); }
+.ritualPillar strong[data-element="火"] { border-color: var(--el-fire); color: var(--el-fire); }
+.ritualPillar strong[data-element="土"] { border-color: var(--el-earth); color: var(--el-earth); }
+.ritualPillar strong[data-element="金"] { border-color: var(--el-metal); color: var(--el-metal); }
+.ritualPillar strong[data-element="水"] { border-color: var(--el-water); color: var(--el-water); }
+
+.ritualPillar small {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.ritualOverlay__summary {
+  margin: 24px 0 0;
+  color: var(--gold-bright);
+  font-family: var(--serif);
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 480ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ritualOverlay__summary.isVisible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ritualSkipBtn {
+  margin-top: 22px;
+  padding: 7px 16px;
+  border: 1px solid rgba(212, 175, 104, 0.34);
+  border-radius: 3px;
+  color: var(--muted);
+  background: rgba(16, 22, 24, 0.72);
+  cursor: pointer;
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.ritualSkipBtn:hover {
+  border-color: var(--gold-bright);
+  color: var(--gold-bright);
+}
+
+@keyframes ritualFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ==========================================================================
+   Feature 2 — Name Detail Export Action Row (拓印泥金名帖)
+   ========================================================================== */
+
+.detailHeroActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.detailHeroActions .favoriteButton--detail {
+  margin-top: 0;
+}
+
+.exportScrollButton {
+  min-height: 42px;
+  padding: 8px 18px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+
+/* ==========================================================================
+   Feature 3 — Live Celestial Ganzhi & Solar Term Clock (此刻天时)
+   ========================================================================== */
+
+.celestialClock {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 0 0 18px;
+  padding: 7px 14px;
+  border: 1px solid rgba(212, 175, 104, 0.28);
+  border-left: 2px solid var(--cinnabar);
+  border-radius: 3px;
+  background: rgba(14, 20, 22, 0.78);
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+
+.celestialClock strong {
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+
+.celestialClock span {
+  color: var(--ink);
+}
+
+.celestialClock em {
+  padding: 2px 7px;
+  border: 1px solid rgba(109, 184, 158, 0.36);
+  border-radius: 2px;
+  color: var(--jade);
+  background: rgba(79, 143, 125, 0.14);
+  font-size: 11px;
+  font-style: normal;
+}
+
+/* ==========================================================================
+   Feature 4 — Interactive Five-Element Linkage, Card Spotlight & Gilded Selects
+   ========================================================================== */
+
+.elementOrb {
+  cursor: pointer;
+  outline: none;
+  transition: transform 180ms ease;
+}
+
+.elementOrb:focus-visible circle:nth-of-type(2) {
+  stroke-width: 3;
+}
+
+.fiveElementCaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--subtle);
+  font-family: var(--serif);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.fiveElementCaption.isActive {
+  color: var(--ink);
+}
+
+.fiveElementCaption strong {
+  color: var(--gold-bright);
+  font-family: var(--calligraphy);
+  font-size: 14px;
+}
+
+.elementFilterLink {
+  padding: 5px 12px;
+  border: 1px solid rgba(223, 185, 109, 0.48);
+  border-radius: 3px;
+  color: var(--gold-bright);
+  background: rgba(212, 175, 104, 0.12);
+  cursor: pointer;
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  transition: all 160ms ease;
+}
+
+.elementFilterLink:hover {
+  border-color: var(--gold-bright);
+  background: rgba(212, 175, 104, 0.24);
+}
+
+.pillar--elementMatch {
+  background: radial-gradient(circle at 50% 42%, rgba(223, 185, 109, 0.13), transparent 72%);
+}
+
+.pillar strong[data-highlight="true"] {
+  transform: scale(1.1);
+  box-shadow:
+    0 0 0 3px rgba(240, 211, 148, 0.35),
+    0 0 24px rgba(223, 185, 109, 0.45);
+}
+
+.elementBar {
+  padding: 5px 8px;
+  margin-inline: -8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.elementBar:hover {
+  background: rgba(212, 175, 104, 0.06);
+}
+
+.elementBar.isSelected {
+  border-color: rgba(223, 185, 109, 0.42);
+  background: rgba(212, 175, 104, 0.11);
+}
+
+/* Mouse-Tracking Gilded Spotlight Glow across Daoist cards */
+.namingPanel,
+.contentCard,
+.nameResultCard,
+.characterCard,
+.processCard,
+.pillar,
+.localNameCard {
+  --mx: 50%;
+  --my: 0%;
+}
+
+.nameResultCard:hover,
+.characterCard:hover,
+.localNameCard:hover,
+.processCard:hover {
+  background-image:
+    radial-gradient(280px circle at var(--mx) var(--my), rgba(240, 211, 148, 0.11), transparent 70%),
+    linear-gradient(160deg, rgba(20, 27, 30, 0.92), rgba(11, 16, 18, 0.95));
+}
+
+.contentCard:hover,
+.namingPanel:hover {
+  background-image:
+    radial-gradient(420px circle at var(--mx) var(--my), rgba(240, 211, 148, 0.08), transparent 68%),
+    linear-gradient(180deg, rgba(22, 30, 33, 0.84) 0%, rgba(13, 18, 20, 0.88) 100%);
+}
+
+/* Refined select spacing and cursor across Yin & Yang realms */
+.formField select,
+.characterSearchRow select,
+.nameSortControl select {
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Feature 5 — Audio Tuning Popover & Yin/Yang Dual-Realm Theme (玄墨 / 古宣)
+   ========================================================================== */
+
+.daoistAudioBar {
+  position: relative;
+}
+
+.audioPill--theme .themeTaijiIcon {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.audioPill--theme.isYang .themeTaijiIcon {
+  transform: rotate(180deg);
+}
+
+.audioPopover {
+  position: fixed;
+  z-index: 70;
+  width: min(296px, calc(100vw - 28px));
+  padding: 16px;
+  border: 1px solid rgba(223, 185, 109, 0.48);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 211, 148, 0.2),
+    0 20px 54px rgba(0, 0, 0, 0.62);
+  animation: routeStageEnter 180ms ease both;
+}
+
+.audioPopover__title {
+  margin: 0 0 12px;
+  color: var(--gold-bright);
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+}
+
+.audioSceneGrid {
+  display: grid;
+  gap: 7px;
+}
+
+.audioSceneBtn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--ink);
+  background: rgba(8, 12, 14, 0.55);
+  cursor: pointer;
+  text-align: left;
+  transition: all 160ms ease;
+}
+
+.audioSceneBtn strong {
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.audioSceneBtn small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.audioSceneBtn:hover {
+  border-color: var(--gold);
+}
+
+.audioSceneBtn.isSelected {
+  border-color: var(--gold-bright);
+  background: linear-gradient(135deg, rgba(168, 46, 32, 0.34), rgba(212, 175, 104, 0.16));
+}
+
+.audioSceneBtn.isSelected strong {
+  color: var(--gold-bright);
+}
+
+.audioSliders {
+  display: grid;
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px dashed var(--line);
+  gap: 10px;
+}
+
+.audioSliders label {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  grid-template-columns: 56px 1fr 34px;
+  font-size: 12px;
+}
+
+.audioSliders span {
+  color: var(--muted);
+  font-family: var(--serif);
+}
+
+.audioSliders input[type="range"] {
+  width: 100%;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+.audioSliders em {
+  color: var(--gold-bright);
+  font-size: 11px;
+  font-style: normal;
+  text-align: right;
+}

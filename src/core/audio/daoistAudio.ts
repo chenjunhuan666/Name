@@ -55,7 +55,7 @@ function clampUnit(value: number, fallback: number): number {
 
 function readSavedPrefs(): SavedPrefs {
   const defaults: SavedPrefs = {
-    bgmEnabled: true,
+    bgmEnabled: false,
     sfxEnabled: true,
     bgmVolume: 0.65,
     sfxVolume: 0.75,
@@ -100,6 +100,7 @@ class DaoistAudioEngine {
 
   private ambientLayerStop: (() => void) | null = null;
   private guqinTimer: number | null = null;
+  private guqinAnswerTimer: number | null = null;
   private xiaoTimer: number | null = null;
   private bellTimer: number | null = null;
 
@@ -370,6 +371,10 @@ class DaoistAudioEngine {
       window.clearTimeout(this.guqinTimer);
       this.guqinTimer = null;
     }
+    if (this.guqinAnswerTimer !== null) {
+      window.clearTimeout(this.guqinAnswerTimer);
+      this.guqinAnswerTimer = null;
+    }
     if (this.xiaoTimer !== null) {
       window.clearTimeout(this.xiaoTimer);
       this.xiaoTimer = null;
@@ -559,7 +564,11 @@ class DaoistAudioEngine {
 
         if (this.scene === 'qingcheng' && Math.random() < 0.38) {
           const answerIdx = Math.max(0, this.lastPhraseIdx - 3);
-          window.setTimeout(() => {
+          if (this.guqinAnswerTimer !== null) {
+            window.clearTimeout(this.guqinAnswerTimer);
+          }
+          this.guqinAnswerTimer = window.setTimeout(() => {
+            this.guqinAnswerTimer = null;
             if (this.bgmPlaying && !document.hidden) {
               this.playGuqinNote(GUQIN_NOTES[answerIdx] * 2, 0.12);
             }
@@ -608,6 +617,13 @@ class DaoistAudioEngine {
     filter.connect(gain);
     gain.connect(this.bgmBus);
 
+    osc1.onended = () => {
+      osc1.disconnect();
+      osc2.disconnect();
+      osc2Gain.disconnect();
+      filter.disconnect();
+      gain.disconnect();
+    };
     osc1.start(now);
     osc2.start(now);
     osc1.stop(now + 4.5);
@@ -678,10 +694,22 @@ class DaoistAudioEngine {
       noise.connect(breathFilter);
       breathFilter.connect(breathGain);
       breathGain.connect(gain);
+      noise.onended = () => {
+        noise.disconnect();
+        breathFilter.disconnect();
+        breathGain.disconnect();
+      };
       noise.start(now);
       noise.stop(now + duration + 0.05);
     }
 
+    osc.onended = () => {
+      osc.disconnect();
+      vib.disconnect();
+      vibGain.disconnect();
+      filter.disconnect();
+      gain.disconnect();
+    };
     osc.start(now);
     vib.start(now);
     osc.stop(now + duration + 0.05);
@@ -740,6 +768,10 @@ class DaoistAudioEngine {
 
       osc.connect(g);
       g.connect(destination);
+      osc.onended = () => {
+        osc.disconnect();
+        g.disconnect();
+      };
       osc.start(now);
       osc.stop(now + tail + 0.05);
     });
@@ -839,6 +871,11 @@ class DaoistAudioEngine {
         noise.connect(filter);
         filter.connect(g);
         g.connect(this.sfxBus);
+        noise.onended = () => {
+          noise.disconnect();
+          filter.disconnect();
+          g.disconnect();
+        };
         noise.start(now);
         noise.stop(now + 0.92);
       }

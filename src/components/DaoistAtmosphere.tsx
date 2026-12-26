@@ -49,6 +49,9 @@ const BAGUA_GLYPHS = ['☰', '☱', '☲', '☳', '☴', '☵', '☶', '☷', '�
 const BRANCH_MARKS = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'] as const;
 const SPOTLIGHT_SELECTOR =
   '.namingPanel, .contentCard, .nameResultCard, .characterCard, .processCard, .pillar, .localNameCard';
+const INTERACTIVE_SFX_SELECTOR =
+  'button, a[href], [role="button"], summary';
+const IDLE_FRAME_INTERVAL_MS = 1000 / 30;
 
 export function DaoistAtmosphere() {
   const ambientRef = useRef<HTMLCanvasElement | null>(null);
@@ -167,24 +170,52 @@ export function DaoistAtmosphere() {
       }
     };
 
+    let hoveredCard: HTMLElement | null = null;
+    let hoveredRect: DOMRect | null = null;
+    let pendingSpotlight: { card: HTMLElement; x: number; y: number } | null = null;
+    let spotlightRafId = 0;
+
+    const invalidateCardRect = () => {
+      hoveredRect = null;
+    };
+
+    const flushSpotlight = () => {
+      spotlightRafId = 0;
+      if (!pendingSpotlight) return;
+      const { card, x, y } = pendingSpotlight;
+      pendingSpotlight = null;
+      if (card !== hoveredCard || !hoveredRect) {
+        hoveredCard = card;
+        hoveredRect = card.getBoundingClientRect();
+      }
+      card.style.setProperty('--mx', `${Math.round(x - hoveredRect.left)}px`);
+      card.style.setProperty('--my', `${Math.round(y - hoveredRect.top)}px`);
+    };
+
     const handlePointerMove = (event: PointerEvent) => {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.active = true;
 
-      // Update lightweight CSS spotlight coordinates on hovered Daoist cards
+      // Throttle CSS spotlight updates to animation frames and reuse hovered card rect
       if (event.target instanceof Element) {
         const card = event.target.closest<HTMLElement>(SPOTLIGHT_SELECTOR);
         if (card) {
-          const rect = card.getBoundingClientRect();
-          card.style.setProperty('--mx', `${Math.round(event.clientX - rect.left)}px`);
-          card.style.setProperty('--my', `${Math.round(event.clientY - rect.top)}px`);
+          pendingSpotlight = { card, x: event.clientX, y: event.clientY };
+          if (!spotlightRafId) {
+            spotlightRafId = window.requestAnimationFrame(flushSpotlight);
+          }
+        } else {
+          hoveredCard = null;
+          hoveredRect = null;
         }
       }
     };
 
     const handlePointerLeave = () => {
       pointer.active = false;
+      hoveredCard = null;
+      hoveredRect = null;
     };
 
     const handlePointerDown = (event: PointerEvent) => {
@@ -192,8 +223,11 @@ export function DaoistAtmosphere() {
 
       const target = event.target instanceof Element ? event.target : null;
       const isAudioControl = Boolean(target?.closest('[data-audio-control="true"]'));
+      const interactive = target?.closest(INTERACTIVE_SFX_SELECTOR);
+      if (!interactive) return;
 
-      if (!isAudioControl) {
+      const audioState = daoistAudio.getState();
+      if (!isAudioControl && (audioState.bgmEnabled || audioState.sfxEnabled)) {
         daoistAudio.unlockFromGesture();
       }
 
@@ -208,19 +242,25 @@ export function DaoistAtmosphere() {
         spawnBurst(event.clientX, event.clientY, kind);
       }
 
-      if (!isAudioControl) {
-        const isNavLink = Boolean(target?.closest('a[href]'));
-        daoistAudio.playSfx(isNavLink && kind === 'tap' ? 'tap' : kind);
+      if (!isAudioControl && audioState.sfxEnabled) {
+        daoistAudio.playSfx(kind);
       }
     };
 
-    window.addEventListener('resize', resize, { passive: true });
+    const handleResize = () => {
+      invalidateCardRect();
+      resize();
+    };
+
+    window.addEventListener('resize', handleResize, { passive: true });
+    window.addEventListener('scroll', invalidateCardRect, { passive: true });
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('pointerleave', handlePointerLeave, { passive: true });
     window.addEventListener('pointerdown', handlePointerDown, { passive: true });
 
     let rafId = 0;
     let lastTime = performance.now();
+    let lastRender = 0;
     let elapsed = 0;
 
     const drawLowerAstralWheel = (
@@ -440,7 +480,18 @@ export function DaoistAtmosphere() {
     };
 
     const drawFrame = (now: number) => {
-      const dt = Math.min(48, now - lastTime);
+      rafId = 0;
+      if (document.hidden && !prefersReducedMotion) {
+        return;
+      }
+
+      const hasActiveFx = bursts.length > 0 || sparks.length > 0;
+      if (!prefersReducedMotion && !hasActiveFx && lastRender > 0 && now - lastRender < IDLE_FRAME_INTERVAL_MS) {
+        rafId = window.requestAnimationFrame(drawFrame);
+        return;
+      }
+      lastRender = now;
+      const dt = Math.min(48, Math.max(0, now - lastTime));
       lastTime = now;
 
       if (!document.hidden) {
@@ -623,20 +674,39 @@ export function DaoistAtmosphere() {
         }
       }
 
-      if (!prefersReducedMotion) {
+      if (!prefersReducedMotion && !document.hidden) {
         rafId = window.requestAnimationFrame(drawFrame);
       }
     };
 
+    const handleVisibilityChange = () => {
+      if (prefersReducedMotion) return;
+      if (document.hidden) {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else if (!rafId) {
+        lastTime = performance.now();
+        lastRender = 0;
+        rafId = window.requestAnimationFrame(drawFrame);
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     if (prefersReducedMotion) {
       drawFrame(performance.now());
-    } else {
+    } else if (!document.hidden) {
       rafId = window.requestAnimationFrame(drawFrame);
     }
 
     return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener('resize', resize);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      if (spotlightRafId) window.cancelAnimationFrame(spotlightRafId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('scroll', invalidateCardRect);
       window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('pointerleave', handlePointerLeave);
       window.removeEventListener('pointerdown', handlePointerDown);

@@ -54,6 +54,8 @@ export function DaoistAudioControls() {
   useEffect(() => {
     if (!panelOpen) return;
 
+    popoverRef.current?.focus();
+
     const handleOutsideClick = (event: MouseEvent) => {
       const target = event.target as Node;
       if (
@@ -66,7 +68,9 @@ export function DaoistAudioControls() {
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        event.preventDefault();
         setPanelOpen(false);
+        tuneBtnRef.current?.focus();
       }
     };
     const handleReposition = () => {
@@ -187,6 +191,7 @@ export function DaoistAudioControls() {
               ref={popoverRef}
               role="dialog"
               style={{ top: `${popoverPos.top}px`, right: `${popoverPos.right}px` }}
+              tabIndex={-1}
             >
               <p className="audioPopover__title">仙乐调音台 · 切页自动淡出</p>
 

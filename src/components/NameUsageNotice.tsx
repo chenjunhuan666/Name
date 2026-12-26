@@ -22,9 +22,10 @@ export function NameUsageNotice({ name, usage, summary, onKeep }: NameUsageNotic
       {onKeep && (
         <div className="nameUsageActions">
           {name.characters.map(({ char }, index) => {
-            const other = name.characters[1 - index].char;
+            const other = name.characters[1 - index]?.char;
+            if (!other || char === other) return null;
             return (
-              <button key={char} type="button" onClick={() => onKeep(char, other)}>
+              <button key={`${char}-${index}`} type="button" onClick={() => onKeep(char, other)}>
                 保留“{char}”，排除“{other}”
               </button>
             );

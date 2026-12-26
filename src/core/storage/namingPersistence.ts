@@ -990,22 +990,69 @@ type UpdateNamingData = (data: NamingPersistenceData) => NamingPersistenceData;
 const namingRecordsDatabase = 'traditional-chinese-naming';
 const namingRecordsStore = 'records';
 
+function transactLocalStorageData(
+  update: UpdateNamingData | undefined,
+  storage?: StorageLike,
+): NamingPersistenceData | undefined {
+  const targetStorage = resolveStorage(storage);
+  if (!targetStorage) return undefined;
+  try {
+    const previousRaw = targetStorage.getItem(NAMING_STORAGE_KEY);
+    const current = previousRaw != null ? parseCurrentEnvelope(previousRaw, 'recover') : undefined;
+    if (previousRaw != null && !current) return undefined;
+    const source = current ?? readImportEnvelope(targetStorage);
+    const before = source
+      ? { favorites: source.favorites, namingHistory: source.namingHistory, recentViews: source.recentViews }
+      : { ...EMPTY_NAMING_DATA };
+    let result = update ? update(before) : before;
+    if ((!current && source) || result !== before) {
+      const serialized = JSON.stringify(createEnvelope(result, source?.migration, source?.quarantine));
+      if (!parseCurrentEnvelope(serialized)) return undefined;
+      targetStorage.setItem(NAMING_STORAGE_KEY, serialized);
+      const readbackRaw = targetStorage.getItem(NAMING_STORAGE_KEY);
+      const readback = readbackRaw ? parseCurrentEnvelope(readbackRaw) : undefined;
+      const valid =
+        readback?.favorites.length === result.favorites.length &&
+        readback.namingHistory.length === result.namingHistory.length &&
+        readback.recentViews.length === result.recentViews.length;
+      if (!readback || !valid) {
+        restoreDestination(targetStorage, previousRaw);
+        return undefined;
+      }
+    }
+    if (source?.quarantine?.length) result = { ...result, quarantinedCount: source.quarantine.length };
+    return result;
+  } catch {
+    return undefined;
+  }
+}
+
 function transactNamingData(
   update: UpdateNamingData | undefined,
   storage?: StorageLike,
 ): Promise<NamingPersistenceData | undefined> {
+  if (typeof indexedDB === 'undefined') {
+    return Promise.resolve(transactLocalStorageData(update, storage));
+  }
   return new Promise<NamingPersistenceData | undefined>((resolve) => {
     const open = indexedDB.open(namingRecordsDatabase, 1);
     // An open request cannot be cancelled. Never start a late write after reporting failure.
     let expired = false;
-    const timeout = setTimeout(() => {
+    const finish = (value: NamingPersistenceData | undefined) => {
+      if (expired) return;
       expired = true;
-      resolve(undefined);
+      clearTimeout(timeout);
+      resolve(value);
+    };
+    const timeout = setTimeout(() => {
+      finish(undefined);
     }, 5000);
     open.onupgradeneeded = () => { open.result.createObjectStore(namingRecordsStore); };
+    open.onblocked = () => {
+      finish(undefined);
+    };
     open.onerror = () => {
-      clearTimeout(timeout);
-      resolve(undefined);
+      finish(undefined);
     };
     open.onsuccess = () => {
       clearTimeout(timeout);

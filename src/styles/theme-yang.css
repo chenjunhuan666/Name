@@ -1,0 +1,342 @@
+/* ==========================================================================
+   Yang Realm (阳境 · 古宣丹砂昼境 — Daylight Daoist Scripture Palette)
+   ========================================================================== */
+
+:root[data-theme="yang"] {
+  color-scheme: light;
+  color: #222a26;
+  background: #f4ecda;
+
+  --obsidian: #f4ecda;
+  --obsidian-deep: #eadfc7;
+  --paper: #fcf7eb;
+  --paper-elevated: #fffcf3;
+  --paper-deep: #efe5cf;
+  --ink: #222a26;
+  --ink-strong: #151b18;
+  --muted: #565246;
+  --subtle: #746d5c;
+
+  --line: rgba(138, 103, 44, 0.24);
+  --line-soft: rgba(138, 103, 44, 0.14);
+  --line-strong: rgba(156, 113, 40, 0.48);
+
+  --gold: #9a6e25;
+  --gold-bright: #8a5e18;
+  --gold-dark: #744d11;
+  --cinnabar: #a82f21;
+  --cinnabar-dark: #8c2317;
+  --cinnabar-fill: #a82e20;
+  --cinnabar-fill-deep: #7f2116;
+  --jade: #285e4f;
+  --jade-soft: rgba(40, 94, 79, 0.12);
+
+  --el-wood: #287551;
+  --el-fire: #b83b29;
+  --el-earth: #98691a;
+  --el-metal: #5c574a;
+  --el-water: #2a6588;
+}
+
+:root[data-theme="yang"] body {
+  color: var(--ink);
+  background-color: #f4ecda;
+  background-image:
+    radial-gradient(ellipse 70% 45% at 15% 0%, rgba(43, 100, 84, 0.09), transparent 65%),
+    radial-gradient(ellipse 65% 42% at 86% 6%, rgba(186, 138, 56, 0.12), transparent 62%),
+    radial-gradient(ellipse 55% 40% at 50% 100%, rgba(168, 46, 32, 0.06), transparent 68%),
+    linear-gradient(180deg, #f7f0e0 0%, #f2e8d2 48%, #eee2c9 100%);
+}
+
+:root[data-theme="yang"] select option {
+  color: #222a26;
+  background: #fcf7eb;
+}
+
+:root[data-theme="yang"] .siteHeader {
+  border-bottom-color: rgba(156, 113, 40, 0.28);
+  background: rgba(248, 242, 227, 0.9);
+  box-shadow: 0 8px 24px rgba(84, 65, 36, 0.08);
+}
+
+:root[data-theme="yang"] .heroCopy h1 {
+  text-shadow: none;
+}
+
+:root[data-theme="yang"] .heroCopy h1 span {
+  background: linear-gradient(120deg, #8f2619 0%, #a83c24 55%, #9a6e25 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-theme="yang"] .heroDaoSeal,
+:root[data-theme="yang"] .heroTrust span,
+:root[data-theme="yang"] .celestialClock,
+:root[data-theme="yang"] .audioPill {
+  background: rgba(255, 251, 241, 0.86);
+  border-color: rgba(156, 113, 40, 0.32);
+}
+
+:root[data-theme="yang"] .audioPill.isActive {
+  color: #8c2317;
+  background: linear-gradient(135deg, rgba(168, 46, 32, 0.13), rgba(176, 130, 56, 0.16));
+}
+
+:root[data-theme="yang"] .audioPill--sfx.isActive {
+  color: #215748;
+  background: rgba(40, 94, 79, 0.12);
+}
+
+:root[data-theme="yang"] .audioPopover {
+  box-shadow: 0 18px 42px rgba(74, 56, 28, 0.16);
+}
+
+:root[data-theme="yang"] .audioSceneBtn {
+  background: rgba(244, 236, 218, 0.72);
+}
+
+:root[data-theme="yang"] .audioSceneBtn.isSelected {
+  background: linear-gradient(135deg, rgba(168, 46, 32, 0.14), rgba(176, 130, 56, 0.18));
+}
+
+:root[data-theme="yang"] .namingPanel,
+:root[data-theme="yang"] .contentCard,
+:root[data-theme="yang"] .scoreLegend,
+:root[data-theme="yang"] .generatedNamesPanel,
+:root[data-theme="yang"] .characterLibraryPanel,
+:root[data-theme="yang"] .characterFilters {
+  border-color: rgba(156, 113, 40, 0.3);
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(176, 130, 56, 0.08), transparent 65%),
+    linear-gradient(180deg, rgba(255, 252, 244, 0.9) 0%, rgba(250, 244, 230, 0.92) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    inset 0 0 0 4px rgba(244, 236, 218, 0.6),
+    inset 0 0 0 5px rgba(156, 113, 40, 0.14),
+    0 18px 44px rgba(84, 65, 36, 0.1);
+}
+
+:root[data-theme="yang"] .contentCard:hover,
+:root[data-theme="yang"] .namingPanel:hover {
+  background-image:
+    radial-gradient(420px circle at var(--mx) var(--my), rgba(176, 130, 56, 0.1), transparent 68%),
+    linear-gradient(180deg, rgba(255, 252, 244, 0.92) 0%, rgba(250, 244, 230, 0.94) 100%);
+}
+
+:root[data-theme="yang"] .modeTabs,
+:root[data-theme="yang"] .segmentedControl,
+:root[data-theme="yang"] .explanationModeSwitch {
+  background: #ede3cd;
+}
+
+:root[data-theme="yang"] .modeTab.isActive {
+  color: #8c2317;
+  background: linear-gradient(135deg, #fffcf3, #f8efd9);
+  box-shadow: 0 4px 14px rgba(84, 65, 36, 0.1);
+}
+
+:root[data-theme="yang"] .segmentedControl .isSelected {
+  color: #215748;
+  background: #fffcf3;
+  box-shadow: 0 2px 8px rgba(84, 65, 36, 0.1);
+}
+
+:root[data-theme="yang"] .formField input,
+:root[data-theme="yang"] .formField select,
+:root[data-theme="yang"] .characterSearchRow input,
+:root[data-theme="yang"] .characterSearchRow select,
+:root[data-theme="yang"] .nameSortControl select {
+  color: #1c2420;
+  background-color: #fffdf7;
+  border-color: rgba(138, 103, 44, 0.32);
+}
+
+:root[data-theme="yang"] .formField input:disabled,
+:root[data-theme="yang"] .formField select:disabled {
+  color: #6b6556;
+  background-color: #f0e7d4;
+}
+
+:root[data-theme="yang"] .principleStrip {
+  background: linear-gradient(90deg, rgba(242, 232, 210, 0.88), rgba(250, 243, 226, 0.9), rgba(242, 232, 210, 0.88));
+}
+
+:root[data-theme="yang"] .principleNumber {
+  color: #fff8ea;
+  background: linear-gradient(135deg, #b83424, #842115);
+}
+
+:root[data-theme="yang"] .processGrid {
+  background: rgba(255, 251, 241, 0.84);
+  box-shadow: 0 18px 46px rgba(84, 65, 36, 0.1);
+}
+
+:root[data-theme="yang"] .processCard:hover {
+  background-image:
+    radial-gradient(280px circle at var(--mx) var(--my), rgba(176, 130, 56, 0.12), transparent 70%),
+    linear-gradient(180deg, rgba(255, 252, 244, 0.95), rgba(248, 240, 224, 0.92));
+}
+
+:root[data-theme="yang"] .processCard__seal {
+  color: #fff6e5;
+  background: linear-gradient(135deg, #b83424, #822015);
+}
+
+:root[data-theme="yang"] .pillarGrid,
+:root[data-theme="yang"] .tendencyList,
+:root[data-theme="yang"] .detailName,
+:root[data-theme="yang"] .calendarEvidenceGrid > div {
+  background: rgba(253, 248, 237, 0.9);
+}
+
+:root[data-theme="yang"] .pillar strong,
+:root[data-theme="yang"] .elementBar > strong,
+:root[data-theme="yang"] .characterCard > strong,
+:root[data-theme="yang"] .nameCharacterDetails article > header > strong {
+  background: #fffcf4;
+  box-shadow: 0 4px 12px rgba(84, 65, 36, 0.1);
+}
+
+:root[data-theme="yang"] .pillarDayTag {
+  color: #fff8ea;
+  background: #a82e20;
+}
+
+:root[data-theme="yang"] .elementTracks i,
+:root[data-theme="yang"] .scoreBar {
+  background: #e5dac3;
+}
+
+:root[data-theme="yang"] .filterGroup button {
+  background: rgba(255, 252, 244, 0.85);
+}
+
+:root[data-theme="yang"] .filterGroup button.isSelected {
+  color: #fff8ea;
+  background: linear-gradient(135deg, #b83424, #8c2317);
+}
+
+:root[data-theme="yang"] .filterGroup button[data-element="木"].isSelected { background: #287551; }
+:root[data-theme="yang"] .filterGroup button[data-element="火"].isSelected { background: #b83b29; }
+:root[data-theme="yang"] .filterGroup button[data-element="土"].isSelected { background: #98691a; }
+:root[data-theme="yang"] .filterGroup button[data-element="金"].isSelected { background: #5c574a; }
+:root[data-theme="yang"] .filterGroup button[data-element="水"].isSelected { background: #2a6588; }
+
+:root[data-theme="yang"] .nameResultCard,
+:root[data-theme="yang"] .characterCard,
+:root[data-theme="yang"] .localNameCard,
+:root[data-theme="yang"] .explanationItem {
+  background: rgba(255, 252, 244, 0.88);
+  box-shadow: 0 10px 26px rgba(84, 65, 36, 0.08);
+}
+
+:root[data-theme="yang"] .nameResultCard:hover,
+:root[data-theme="yang"] .characterCard:hover,
+:root[data-theme="yang"] .localNameCard:hover {
+  background-image:
+    radial-gradient(280px circle at var(--mx) var(--my), rgba(176, 130, 56, 0.12), transparent 70%),
+    linear-gradient(160deg, rgba(255, 252, 245, 0.96), rgba(248, 240, 224, 0.94));
+}
+
+:root[data-theme="yang"] .nameCharacterMeanings > div {
+  background: rgba(244, 236, 218, 0.52);
+}
+
+:root[data-theme="yang"] .nameResultCard > header > strong {
+  color: #fff6e5;
+  background: linear-gradient(135deg, #b83424, #842115);
+}
+
+:root[data-theme="yang"] .nameUsageNotice,
+:root[data-theme="yang"] .libraryMessageWarning {
+  color: #784f14;
+  background: #fbf0d2;
+}
+
+:root[data-theme="yang"] .formMessage {
+  color: #8c2317;
+  background: rgba(168, 46, 32, 0.09);
+}
+
+:root[data-theme="yang"] .localRecordSummary {
+  background: rgba(255, 252, 244, 0.88);
+}
+
+:root[data-theme="yang"] .phaseNotice {
+  background: rgba(40, 94, 79, 0.07);
+}
+
+:root[data-theme="yang"] .siteFooter {
+  background: linear-gradient(180deg, rgba(238, 226, 201, 0.94), rgba(229, 215, 187, 0.98));
+}
+
+:root[data-theme="yang"] .daoistTransitionVeil {
+  background: radial-gradient(
+    circle at 50% 48%,
+    rgba(176, 130, 56, 0.18) 0%,
+    rgba(244, 236, 218, 0.84) 52%,
+    rgba(235, 223, 198, 0.92) 100%
+  );
+}
+
+:root[data-theme="yang"] .ritualOverlay {
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(252, 247, 235, 0.95) 0%,
+    rgba(238, 226, 201, 0.97) 70%
+  );
+}
+
+:root[data-theme="yang"] .ritualPillar {
+  background: rgba(255, 252, 244, 0.94);
+}
+
+:root[data-theme="yang"] .ritualPillar strong {
+  background: #fffcf4;
+}
+
+:root[data-theme="yang"] .secondaryButton,
+:root[data-theme="yang"] .quietButton {
+  background: rgba(255, 252, 244, 0.82);
+}
+
+@media (max-width: 720px) {
+  .ritualPillarRow {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .audioPopover {
+    right: 14px !important;
+  }
+
+  .detailHeroActions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 440px) {
+  .audioPill {
+    flex: 1;
+    justify-content: center;
+    padding: 0 6px;
+    font-size: 11px;
+  }
+
+  .celestialClock {
+    padding: 6px 10px;
+    font-size: 11px;
+    gap: 5px 8px;
+  }
+}
+
+/* Prevent awkward single-character Chinese orphan wraps on body copy */
+.principleGrid p,
+.processCard p,
+.pageIntro > div > p:last-child,
+.baziConfirmation > div > p:last-child,
+.footerInner p,
+.phaseNotice > div > p:last-child {
+  text-wrap: pretty;
+}

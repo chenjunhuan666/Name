@@ -211,7 +211,12 @@ export function NameFiltersPanel(props: FilterProps) {
         </div>
       </div>
 
-      {preferDistinct && <StyleExampleFilter key={gender} {...props} />}
+      {preferDistinct && (
+        <StyleExampleFilter
+          key={`${state.surname}-${gender}-${state.nameFilters.styleExamples?.join(',') ?? ''}`}
+          {...props}
+        />
+      )}
 
       <div className="filterGroup filterGroup--styles">
         <span>风格</span>

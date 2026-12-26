@@ -35,13 +35,21 @@ export function DaoistRouteTransition({ children }: { children: ReactNode }) {
     }
 
     if (routeState?.fromRitual) {
-      return;
+      const clearTimer = window.setTimeout(() => {
+        setVeilState((prev) => (prev.active ? { ...prev, active: false } : prev));
+      }, 0);
+      return () => window.clearTimeout(clearTimer);
     }
 
     daoistAudio.playSfx('navigate');
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion) {
+      const clearTimer = window.setTimeout(() => {
+        setVeilState((prev) => (prev.active ? { ...prev, active: false } : prev));
+      }, 0);
+      return () => window.clearTimeout(clearTimer);
+    }
 
     const label = getRouteSealLabel(location.pathname);
     let hideTimer = 0;
@@ -58,7 +66,7 @@ export function DaoistRouteTransition({ children }: { children: ReactNode }) {
     };
   }, [location.pathname, location.state]);
 
-  // Progressive scroll-reveal for lower-page cards & sections so scrolling feels alive
+  // Progressive scroll-reveal for lower-page cards & sections (including lazy-loaded routes)
   useEffect(() => {
     const root = stageRef.current;
     if (!root) return;
@@ -77,25 +85,31 @@ export function DaoistRouteTransition({ children }: { children: ReactNode }) {
       '.phaseNotice',
     ].join(',');
 
-    const nodes = Array.from(root.querySelectorAll<HTMLElement>(selector));
-    if (prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
-      nodes.forEach((node) => node.classList.add('isRevealed'));
-      return;
-    }
+    const observed = new WeakSet<HTMLElement>();
+    const observer =
+      !prefersReducedMotion && typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries, currentObserver) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('isRevealed');
+                  currentObserver.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.08, rootMargin: '0px 0px -30px 0px' },
+          )
+        : null;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('isRevealed');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' },
-    );
-
-    nodes.forEach((node, index) => {
+    let observedCount = 0;
+    const registerNode = (node: HTMLElement) => {
+      if (observed.has(node)) return;
+      observed.add(node);
+      const index = observedCount++;
+      if (!observer) {
+        node.classList.add('isRevealed');
+        return;
+      }
       const rect = node.getBoundingClientRect();
       node.style.setProperty('--reveal-delay', `${Math.min((index % 4) * 70, 210)}ms`);
       // The results grow after loading. On phones even a full viewport can
@@ -106,9 +120,42 @@ export function DaoistRouteTransition({ children }: { children: ReactNode }) {
         node.classList.add('daoReveal');
         observer.observe(node);
       }
-    });
+    };
 
-    return () => observer.disconnect();
+    root.querySelectorAll<HTMLElement>(selector).forEach(registerNode);
+
+    const pendingNodes = new Set<HTMLElement>();
+    let scanFrame = 0;
+    const flushPending = () => {
+      scanFrame = 0;
+      pendingNodes.forEach((element) => {
+        if (!element.isConnected) return;
+        if (element.matches(selector)) registerNode(element);
+        element.querySelectorAll<HTMLElement>(selector).forEach(registerNode);
+      });
+      pendingNodes.clear();
+    };
+    const mutationObserver =
+      typeof MutationObserver !== 'undefined'
+        ? new MutationObserver((records) => {
+            for (const record of records) {
+              for (const added of record.addedNodes) {
+                if (added instanceof HTMLElement) pendingNodes.add(added);
+              }
+            }
+            if (pendingNodes.size && !scanFrame) {
+              scanFrame = window.requestAnimationFrame(flushPending);
+            }
+          })
+        : null;
+    mutationObserver?.observe(root, { childList: true, subtree: true });
+
+    return () => {
+      if (scanFrame) window.cancelAnimationFrame(scanFrame);
+      pendingNodes.clear();
+      mutationObserver?.disconnect();
+      observer?.disconnect();
+    };
   }, [location.pathname, location.state]);
 
   return (

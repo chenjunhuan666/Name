@@ -25,6 +25,7 @@ export function NameDetailPage() {
   const { state: navigation } = useLocation();
   const { state, dispatch, loadingRecords, recordsReady } = useNaming();
   const [exportStatus, setExportStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const exportResetTimer = useRef<number | undefined>(undefined);
   const recordedNameId = useRef<string | undefined>(undefined);
   const current = state.generatedNames.find(({ id }) => id === nameId);
   const favorite = state.favorites.find(({ name }) => name.id === nameId)?.name;
@@ -53,6 +54,13 @@ export function NameDetailPage() {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [nameId]);
+
+  useEffect(() => () => {
+    if (exportResetTimer.current !== undefined) {
+      window.clearTimeout(exportResetTimer.current);
+      exportResetTimer.current = undefined;
+    }
+  }, []);
 
   useEffect(() => {
     if (!recordsReady && name !== current) return;
@@ -127,16 +135,26 @@ export function NameDetailPage() {
               className="secondaryButton exportScrollButton"
               disabled={exportStatus === 'saving'}
               onClick={() => {
+                if (exportResetTimer.current !== undefined) {
+                  window.clearTimeout(exportResetTimer.current);
+                  exportResetTimer.current = undefined;
+                }
                 setExportStatus('saving');
                 void exportDaoistNameScroll(name, daoistTheme.getTheme())
                   .then(() => {
                     daoistAudio.playSfx('favorite');
                     setExportStatus('saved');
-                    window.setTimeout(() => setExportStatus('idle'), 2400);
+                    exportResetTimer.current = window.setTimeout(() => {
+                      exportResetTimer.current = undefined;
+                      setExportStatus('idle');
+                    }, 2400);
                   })
                   .catch(() => {
                     setExportStatus('error');
-                    window.setTimeout(() => setExportStatus('idle'), 2600);
+                    exportResetTimer.current = window.setTimeout(() => {
+                      exportResetTimer.current = undefined;
+                      setExportStatus('idle');
+                    }, 2600);
                   });
               }}
               type="button"
@@ -181,12 +199,12 @@ export function NameDetailPage() {
         {advancedExplanations && <p className="namePairUsage"><NameLookupLink /></p>}
       </section>
       <section className="nameCharacterDetails" aria-label="单字解释">
-        {name.characters.map((character) => {
+        {name.characters.map((character, index) => {
           const primaryElement = Array.isArray(character.element)
             ? character.element[0]
             : character.element;
           return (
-            <article className="contentCard" key={character.char}>
+            <article className="contentCard" key={`${character.char}-${index}`}>
               <header>
                 <strong data-element={primaryElement}>{character.char}</strong>
                 <div>

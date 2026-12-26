@@ -679,4 +679,49 @@ describe('多标签页本地记录', () => {
     expect(saved?.namingHistory.map(({ id }) => id)).toEqual([firstHistory.id]);
     expect(saved?.recentViews.map(({ name: viewed }) => viewed.id)).toEqual([name.id]);
   });
+
+  it('无 IndexedDB 环境时自动降级到 localStorage 读写并保留损坏校验', async () => {
+    vi.stubGlobal('indexedDB', undefined);
+    const storage = createMemoryStorage();
+    expect(await loadStoredNamingData(storage)).toEqual({
+      favorites: [],
+      namingHistory: [],
+      recentViews: [],
+    });
+
+    const saved = await applyRecordAction(
+      { type: 'SET_FAVORITE', payload: { record: firstFavorite, saved: true } },
+      storage,
+    );
+    expect(saved?.favorites).toEqual([firstFavorite]);
+    expect((await loadStoredNamingData(storage))?.favorites).toEqual([firstFavorite]);
+
+    expect(
+      await updateNamingData(
+        (data) => ({ ...data, favorites: [{ ...firstFavorite, name: {} as GeneratedName }] }),
+        storage,
+      ),
+    ).toBeUndefined();
+    expect((await loadStoredNamingData(storage))?.favorites).toEqual([firstFavorite]);
+
+    storage.setItem(NAMING_STORAGE_KEY, '{broken');
+    expect(await loadStoredNamingData(storage)).toBeUndefined();
+  });
+
+  it('IndexedDB 打开被阻塞时立即返回失败，且迟到的连接会被关闭而不写入', async () => {
+    const close = vi.fn();
+    const transaction = vi.fn();
+    const open = {
+      result: { close, transaction },
+      onblocked: () => {},
+      onsuccess: () => {},
+    };
+    vi.stubGlobal('indexedDB', { open: () => open });
+    const pending = applyRecordAction({ type: 'CLEAR_NAMING_HISTORY' });
+    open.onblocked();
+    await expect(pending).resolves.toBeUndefined();
+    open.onsuccess();
+    expect(transaction).not.toHaveBeenCalled();
+    expect(close).toHaveBeenCalledOnce();
+  });
 });

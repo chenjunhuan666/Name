@@ -36,8 +36,16 @@ export function HomePage() {
   const { state, dispatch, markInputEdited } = useNaming();
   const surnameId = useId();
   const navigate = useNavigate();
-  const [draft, setBaziValues] = useState<ReturnType<typeof baziToInputValues>>();
-  const baziValues = draft ?? baziToInputValues(state.bazi);
+  const [draft, setDraft] = useState<{
+    source: Bazi | undefined;
+    values: ReturnType<typeof baziToInputValues>;
+  }>();
+  const baziValues = draft && draft.source === state.bazi
+    ? draft.values
+    : baziToInputValues(state.bazi);
+  const birthFormKey = state.birthInfo
+    ? `${state.birthInfo.lunarDate.year}-${state.birthInfo.lunarDate.month}-${state.birthInfo.lunarDate.isLeapMonth}-${state.birthInfo.lunarDate.day}-${state.birthInfo.hour}-${state.birthInfo.minute}-${state.birthInfo.location ?? ''}`
+    : 'new';
   const [baziErrors, setBaziErrors] = useState<BaziInputErrors>({});
   const [formMessage, setFormMessage] = useState('');
   const [ritualPayload, setRitualPayload] = useState<{
@@ -63,7 +71,7 @@ export function HomePage() {
 
   const updateBaziValue = (key: PillarKey, value: string) => {
     markInputEdited();
-    setBaziValues({ ...baziValues, [key]: value });
+    setDraft({ source: state.bazi, values: { ...baziValues, [key]: value } });
     setBaziErrors((current) => {
       const nextErrors = { ...current };
       delete nextErrors[key];
@@ -297,7 +305,7 @@ export function HomePage() {
               )}
             >
               <BirthForm
-                key={state.birthInfo ? 'restored' : 'new'}
+                key={birthFormKey}
                 initialValue={state.birthInfo}
                 onChange={() => { markInputEdited(); setFormMessage(''); }}
                 onSubmit={submitBirthInfo}

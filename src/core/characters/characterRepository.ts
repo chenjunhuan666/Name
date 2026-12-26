@@ -98,16 +98,37 @@ export function filterCharacters(
   });
 }
 
-export async function loadCharacterLibrary(): Promise<NamingCharacter[]> {
-  const response = await fetch(
-    `${import.meta.env.BASE_URL}data/characters/recommended-v2.json`,
-  );
+const LIBRARY_FETCH_TIMEOUT_MS = 15_000;
 
-  if (!response.ok) {
-    throw new Error(`汉字库加载失败（HTTP ${response.status}）`);
+async function fetchLibraryJson(path: string, label: string): Promise<unknown> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), LIBRARY_FETCH_TIMEOUT_MS);
+  try {
+    const response = await fetch(`${import.meta.env.BASE_URL}${path}`, {
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      throw new Error(`${label}加载失败（HTTP ${response.status}）`);
+    }
+    return await response.json();
+  } catch (error) {
+    if (controller.signal.aborted) {
+      throw new Error(`${label}加载超时`, { cause: error });
+    }
+    if (error instanceof SyntaxError) {
+      throw new Error(`${label}格式错误`, { cause: error });
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
   }
+}
 
-  const characters: unknown = await response.json();
+export async function loadCharacterLibrary(): Promise<NamingCharacter[]> {
+  const characters = await fetchLibraryJson(
+    'data/characters/recommended-v2.json',
+    '汉字库',
+  );
 
   if (!Array.isArray(characters)) {
     throw new Error('汉字库格式错误：根节点必须是数组');
@@ -140,15 +161,10 @@ export async function loadCharacterLibrary(): Promise<NamingCharacter[]> {
 export async function loadPronunciationLibrary(): Promise<
   CharacterPronunciation[]
 > {
-  const response = await fetch(
-    `${import.meta.env.BASE_URL}data/characters/pronunciations.json`,
+  const pronunciations = await fetchLibraryJson(
+    'data/characters/pronunciations.json',
+    '读音索引',
   );
-
-  if (!response.ok) {
-    throw new Error(`读音索引加载失败（HTTP ${response.status}）`);
-  }
-
-  const pronunciations: unknown = await response.json();
 
   if (!Array.isArray(pronunciations)) {
     throw new Error('读音索引格式错误：根节点必须是数组');

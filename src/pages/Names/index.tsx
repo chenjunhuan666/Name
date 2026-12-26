@@ -235,12 +235,12 @@ function Recommendations() {
                   }) : undefined}
                 />
                 <div className="nameCharacterMeanings">
-                  {name.characters.map((character) => {
+                  {name.characters.map((character, index) => {
                     const primaryElement = Array.isArray(character.element)
                       ? character.element[0]
                       : character.element;
                     return (
-                      <div key={character.char}>
+                      <div key={`${character.char}-${index}`}>
                         <strong data-element={primaryElement}>{character.char}</strong>
                         <span data-element={primaryElement}>
                           {Array.isArray(character.element)

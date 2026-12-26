@@ -28,16 +28,20 @@ export function QualityPage() {
   const { input, library, sortBy, visibleLimit, core, isLoadingClassics, loadError, classicLoadWarning } = useRecommendationOptions('陈');
   const isLoading = !core || isLoadingClassics;
   const { mode } = input;
-  const request = useMemo(
-    () => prepareRecommendation(library, input.surname, input.tendencies, input.filters),
-    [library, input],
-  );
-  const result = useMemo(() => inspectRecommendations(request, mode), [request, mode]);
-  const { rows, top10, violations } = useMemo(
-    () => evaluateRecommendations(request, result, { sortBy, visibleLimit }),
-    [request, result, sortBy, visibleLimit],
-  );
-  const { config, stages } = result.diagnostics;
+  const evaluation = useMemo(() => {
+    if (isLoading || loadError) return undefined;
+    const request = prepareRecommendation(library, input.surname, input.tendencies, input.filters);
+    const result = inspectRecommendations(request, mode);
+    const summary = evaluateRecommendations(request, result, { sortBy, visibleLimit });
+    return { request, result, ...summary };
+  }, [isLoading, loadError, library, input, mode, sortBy, visibleLimit]);
+  const request = evaluation?.request;
+  const result = evaluation?.result;
+  const rows = evaluation?.rows ?? [];
+  const top10 = evaluation?.top10;
+  const violations = evaluation?.violations ?? [];
+  const config = result?.diagnostics.config;
+  const stages = result?.diagnostics.stages ?? [];
 
   return (
     <div className="pageWidth innerPage qualityPage">
@@ -50,7 +54,9 @@ export function QualityPage() {
         aside={<Link to={state.surname ? '/names' : '/'}>{state.surname ? '返回姓名推荐' : '填写起名信息'}</Link>}
       />
       {classicLoadWarning && <p role="alert">{classicLoadWarning}</p>}
-      {isLoading || loadError ? <p role="status">{loadError || '正在加载本地字库…'}</p> : (
+      {isLoading || loadError || !result || !request || !config || !top10 ? (
+        <p role="status">{loadError || '正在加载本地字库…'}</p>
+      ) : (
         <>
           <section className="qualityOverview">
             <p className="eyebrow">

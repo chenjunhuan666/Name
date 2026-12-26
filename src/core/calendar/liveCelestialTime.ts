@@ -48,6 +48,9 @@ export function useLiveCelestialTime(): LiveCelestialTime | null {
 
   useEffect(() => {
     let active = true;
+    let intervalId: number | undefined;
+    let idleId: number | undefined;
+    let delayTimer: number | undefined;
 
     const refresh = () => {
       void computeCurrentCelestialTime()
@@ -59,11 +62,26 @@ export function useLiveCelestialTime(): LiveCelestialTime | null {
         });
     };
 
-    refresh();
-    const timer = window.setInterval(refresh, 60_000);
+    const start = () => {
+      if (!active) return;
+      refresh();
+      intervalId = window.setInterval(refresh, 60_000);
+    };
+
+    // Defer decorative lunar-typescript load off the initial render critical path
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(start, { timeout: 1500 });
+    } else {
+      delayTimer = window.setTimeout(start, 800);
+    }
+
     return () => {
       active = false;
-      window.clearInterval(timer);
+      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (delayTimer !== undefined) window.clearTimeout(delayTimer);
+      if (intervalId !== undefined) window.clearInterval(intervalId);
     };
   }, []);
 

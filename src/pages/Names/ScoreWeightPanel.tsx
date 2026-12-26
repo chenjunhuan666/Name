@@ -8,7 +8,18 @@ import './ScoreWeightPanel.css';
 export function ScoreWeightPanel() {
   const { state: { nameFilters }, dispatch } = useNaming();
   const applied = nameFilters.scoreWeights ?? defaultWeights;
-  const [draft, setDraft] = useState<ScoreWeights>(applied);
+  const [draftState, setDraftState] = useState<{
+    source: ScoreWeights;
+    values: ScoreWeights;
+  }>({ source: applied, values: applied });
+  const draft = draftState.source === applied ? draftState.values : applied;
+  const setDraft = (updater: ScoreWeights | ((prev: ScoreWeights) => ScoreWeights)) => {
+    setDraftState((current) => {
+      const base = current.source === applied ? current.values : applied;
+      const values = typeof updater === 'function' ? updater(base) : updater;
+      return { source: applied, values };
+    });
+  };
   const total = weightTotal(draft);
   const validSteps = NAMING_SCORE_DIMENSIONS.every(({ key }) => Number.isInteger(draft[key] * 2));
   const normalized = validSteps ? normalizeWeights(draft) : undefined;

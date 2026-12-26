@@ -160,8 +160,8 @@ function run(
       // A nonnegative cost cannot displace a winner whose cost is zero.
       // This also skips the entire second pass for narrow filters.
       const tailCost = input.gentle.tailCost;
-      if (original.names.slice(STYLE_TAIL_START).some(({ givenName, scoreBreakdown }) =>
-        tailCost(givenName[0], givenName[1], scoreBreakdown.modern ?? 0) > 0)) {
+      if (original.names.slice(STYLE_TAIL_START).some(({ characters: [firstChar, lastChar], scoreBreakdown }) =>
+        tailCost(firstChar.char, lastChar.char, scoreBreakdown.modern ?? 0) > 0)) {
         const alternate = pick(input);
         if (improvesStyle(original.names, alternate.names, input.gentle)) return alternate;
       }

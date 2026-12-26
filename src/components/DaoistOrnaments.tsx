@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { FiveElement } from '../types';
 
 /**
@@ -121,11 +121,12 @@ export function TaijiEmblem({
 }
 
 export function BrandSeal() {
+  const sealGradId = useId();
   return (
     <span className="brandMark" aria-hidden="true">
       <svg fill="none" height="44" viewBox="0 0 48 48" width="44">
         <rect
-          fill="url(#sealGrad)"
+          fill={`url(#${sealGradId})`}
           height="42"
           rx="4"
           stroke="#e5c782"
@@ -155,7 +156,7 @@ export function BrandSeal() {
         <circle cx="24" cy="18.25" fill="#9e2a1e" r="1.9" />
         <circle cx="24" cy="29.75" fill="#fbf1dc" r="1.9" />
         <defs>
-          <linearGradient id="sealGrad" x1="3" x2="45" y1="3" y2="45" gradientUnits="userSpaceOnUse">
+          <linearGradient id={sealGradId} x1="3" x2="45" y1="3" y2="45" gradientUnits="userSpaceOnUse">
             <stop stopColor="#b83424" />
             <stop offset="1" stopColor="#7a1f16" />
           </linearGradient>
@@ -174,6 +175,7 @@ export function BaguaCompass({
   variant?: 'hero' | 'subtle' | 'lower';
   activeBranch?: string;
 }) {
+  const compassAuraId = useId();
   return (
     <div
       aria-hidden="true"
@@ -181,14 +183,14 @@ export function BaguaCompass({
     >
       <svg fill="none" viewBox="0 0 600 600">
         <defs>
-          <radialGradient id="compassAura" cx="50%" cy="50%" r="50%">
+          <radialGradient id={compassAuraId} cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="var(--gold)" stopOpacity="0.18" />
             <stop offset="48%" stopColor="var(--jade)" stopOpacity="0.06" />
             <stop offset="100%" stopColor="var(--obsidian)" stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        <circle cx="300" cy="300" fill="url(#compassAura)" r="292" />
+        <circle cx="300" cy="300" fill={`url(#${compassAuraId})`} r="292" />
 
         {/* Outer celestial ticks & Heavenly Stems ring */}
         <g className="compassRing compassRing--outer">

@@ -32,8 +32,8 @@ function wrapCjkText(
       lines.push(current);
       current = ch;
       if (lines.length === maxLines) {
-        const last = lines[maxLines - 1];
-        lines[maxLines - 1] = last.length > 1 ? `${last.slice(0, -1)}…` : `${last}…`;
+        const lastChars = [...lines[maxLines - 1]];
+        lines[maxLines - 1] = lastChars.length > 1 ? `${lastChars.slice(0, -1).join('')}…` : `${lines[maxLines - 1]}…`;
         return lines;
       }
     } else {
