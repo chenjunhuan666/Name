@@ -49,7 +49,7 @@ export function detectZiweiPatterns(
 
   const patterns: ZiweiPattern[] = [];
 
-  // 1. 紫府同宫 / 紫府朝垣
+  // 1. 紫府同宫 / 紫府朝垣（紫微与天府均不坐命，于三方来朝）
   if (hasStar(ming, '紫微') && hasStar(ming, '天府')) {
     patterns.push({
       id: 'zi-fu-tong-gong',
@@ -60,16 +60,36 @@ export function detectZiweiPatterns(
       summary: '南北斗两大主星同坐命宫，传统结构讲究稳重持中、内外兼顾。',
       source: '《紫微斗数全集》《骨髓赋》',
     });
-  } else if (sanFangStars.has('紫微') && sanFangStars.has('天府')) {
-    patterns.push({
-      id: 'zi-fu-chao-yuan',
-      name: '紫府朝垣格',
-      category: 'major-structure',
-      palaces: sanFangNames,
-      conditions: ['紫微与天府分居三方四正会照命宫'],
-      summary: '紫微与天府在命宫三方四正遥相呼应，构成传统双星拱照结构。',
-      source: '《紫微斗数全集》',
-    });
+  } else if (
+    !hasStar(ming, '紫微') &&
+    !hasStar(ming, '天府') &&
+    sanFangStars.has('紫微') &&
+    sanFangStars.has('天府')
+  ) {
+    const ziweiPalace = sanFangPalaces.find((palace) => hasStar(palace, '紫微'));
+    const tianfuPalace = sanFangPalaces.find((palace) => hasStar(palace, '天府'));
+    if (ziweiPalace && tianfuPalace) {
+      const samePalace = ziweiPalace.branchIndex === tianfuPalace.branchIndex;
+      patterns.push({
+        id: 'zi-fu-chao-yuan',
+        name: '紫府朝垣格',
+        category: 'major-structure',
+        palaces: samePalace
+          ? [`${ming.name}（${ming.branch}）`, `${ziweiPalace.name}（${ziweiPalace.branch}）`]
+          : [
+              `${ming.name}（${ming.branch}）`,
+              `${ziweiPalace.name}（${ziweiPalace.branch}）`,
+              `${tianfuPalace.name}（${tianfuPalace.branch}）`,
+            ],
+        conditions: [
+          samePalace
+            ? `紫微与天府同居${ziweiPalace.name}（${ziweiPalace.branch}）朝拱命宫`
+            : `紫微居${ziweiPalace.name}（${ziweiPalace.branch}）、天府居${tianfuPalace.name}（${tianfuPalace.branch}）分朝命宫`,
+        ],
+        summary: '紫微与天府在命宫三方朝拱呼应，构成传统双星拱照结构。',
+        source: '《紫微斗数全集》',
+      });
+    }
   }
 
   // 2. 君臣庆会
@@ -124,17 +144,39 @@ export function detectZiweiPatterns(
     });
   }
 
-  // 6. 府相朝垣
-  if (sanFangStars.has('天府') && sanFangStars.has('天相') && !hasStar(ming, '天府')) {
-    patterns.push({
-      id: 'fu-xiang-chao-yuan',
-      name: '府相朝垣格',
-      category: 'major-structure',
-      palaces: sanFangNames,
-      conditions: ['天府与天相在三方会照命宫'],
-      summary: '天府禄库与天相印绶相会于三方，传统寓意守成有度、条理清晰。',
-      source: '《紫微斗数全集》',
-    });
+  // 6. 府相朝垣（天府、天相均不坐命，分居财帛/官禄三合两宫来朝）
+  if (
+    !hasStar(ming, '天府') &&
+    !hasStar(ming, '天相') &&
+    sanFangStars.has('天府') &&
+    sanFangStars.has('天相')
+  ) {
+    const trinePalaces = [sf.trineA, sf.trineB]
+      .map((branch) => byBranch.get(branch))
+      .filter((palace): palace is ZiweiPalace => Boolean(palace));
+    const tianfuPalace = trinePalaces.find((palace) => hasStar(palace, '天府'));
+    const tianxiangPalace = trinePalaces.find((palace) => hasStar(palace, '天相'));
+    if (
+      tianfuPalace &&
+      tianxiangPalace &&
+      tianfuPalace.branchIndex !== tianxiangPalace.branchIndex
+    ) {
+      patterns.push({
+        id: 'fu-xiang-chao-yuan',
+        name: '府相朝垣格',
+        category: 'major-structure',
+        palaces: [
+          `${ming.name}（${ming.branch}）`,
+          `${tianfuPalace.name}（${tianfuPalace.branch}）`,
+          `${tianxiangPalace.name}（${tianxiangPalace.branch}）`,
+        ],
+        conditions: [
+          `天府居${tianfuPalace.name}（${tianfuPalace.branch}）、天相居${tianxiangPalace.name}（${tianxiangPalace.branch}）分朝命宫`,
+        ],
+        summary: '天府禄库与天相印绶分居三合财官两宫来朝，传统寓意守成有度、条理清晰。',
+        source: '《紫微斗数全集》',
+      });
+    }
   }
 
   // 7. 日月同宫 / 日月并明

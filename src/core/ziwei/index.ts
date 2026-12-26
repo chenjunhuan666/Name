@@ -43,6 +43,14 @@ function normalizePalaceName(name: string): string {
   return name.endsWith('宫') ? name : `${name}宫`;
 }
 
+function normalizeBoShi12(name: string): string {
+  return name === '官府' ? '官符' : name;
+}
+
+function normalizeSuiQian12(name: string): string {
+  return name === '大耗' ? '岁破' : name;
+}
+
 function extractWuxingFromJu(fiveElementsClass: string): FiveElement {
   const first = fiveElementsClass[0];
   if (first === '木' || first === '火' || first === '土' || first === '金' || first === '水') {
@@ -172,9 +180,9 @@ export function generateZiweiChart(
       selfSihua: detectSelfSihua(stem, allStars),
       daXianRange: rawPalace.decadal.range,
       changSheng12: rawPalace.changsheng12,
-      boShi12: rawPalace.boshi12,
+      boShi12: normalizeBoShi12(rawPalace.boshi12),
       jiangQian12: rawPalace.jiangqian12,
-      suiQian12: rawPalace.suiqian12,
+      suiQian12: normalizeSuiQian12(rawPalace.suiqian12),
     });
   }
 
@@ -223,14 +231,31 @@ export function generateZiweiChart(
   const chartLunarDateText = astrolabe.lunarDate;
   const calendarNotices: string[] = [];
 
-  if (calendarResult.trueSolarTime && calendarResult.trueSolarTime.dayOffset !== 0) {
+  const hasTrueSolarDayShift = Boolean(
+    calendarResult.trueSolarTime && calendarResult.trueSolarTime.dayOffset !== 0,
+  );
+  if (hasTrueSolarDayShift && isLateZishi && calendarResult.trueSolarTime) {
+    const shiftLabel = calendarResult.trueSolarTime.dayOffset < 0 ? '前一日' : '次日';
+    calendarNotices.push(
+      `真太阳时跨日与晚子时叠加：原输入${inputLunarDateText}（北京时间 ${calendarResult.trueSolarTime.clockTimeText}），换算地方真太阳时 ${calendarResult.trueSolarTime.trueSolarDateText} 落入${shiftLabel}晚子时（23:00–23:59）；紫微斗数按晚子时归次日口径，以农历 ${chartLunarDateText} 子时排盘。`,
+    );
+  } else if (hasTrueSolarDayShift && calendarResult.trueSolarTime) {
     calendarNotices.push(
       `真太阳时跨日校准：原输入${inputLunarDateText}（北京时间 ${calendarResult.trueSolarTime.clockTimeText}），换算地方真太阳时 ${calendarResult.trueSolarTime.trueSolarDateText} 后按农历 ${chartLunarDateText} 排盘。`,
     );
-  }
-  if (isLateZishi) {
+  } else if (isLateZishi) {
     calendarNotices.push(
       `晚子时（23:00–23:59）：紫微斗数按通行传统归次日子时（农历 ${chartLunarDateText}）排盘。`,
+    );
+  }
+
+  const chartIsLeapMonth =
+    astrolabe.rawDates.lunarDate.isLeap || chartLunarDateText.includes('闰');
+  if (chartIsLeapMonth) {
+    const leapDay = astrolabe.rawDates.lunarDate.lunarDay;
+    const attribution = leapDay <= 15 ? '前 15 日归本月' : '16 日起归下月';
+    calendarNotices.push(
+      `闰月月中分界口径：实际排盘日期为农历 ${chartLunarDateText}，紫微斗数按通行《全书》「月中分界」规则（15 日及以前归本月、16 日起归下月），本盘按「${attribution}」定命身宫与星曜。`,
     );
   }
   if (yearStem !== calendarResult.bazi.year.stem) {

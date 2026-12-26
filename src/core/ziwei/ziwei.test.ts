@@ -149,4 +149,104 @@ describe('紫微斗数本命排盘引擎', () => {
     const combinedText = chart.classics.map((item) => `${item.book}${item.chapter}${item.text}`).join('');
     expect(combinedText).not.toMatch(/天纪|倪师|倪海厦/);
   });
+
+  it('十二神按《全书》通行名称输出官符与岁破', () => {
+    const chart = generateZiweiChart(sampleBirth, 'male');
+    const boShiSet = new Set(chart.palaces.map((palace) => palace.boShi12));
+    const suiQianSet = new Set(chart.palaces.map((palace) => palace.suiQian12));
+
+    expect(boShiSet.has('官符')).toBe(true);
+    expect(boShiSet.has('官府')).toBe(false);
+    expect(suiQianSet.has('岁破')).toBe(true);
+    expect(suiQianSet.has('大耗')).toBe(false);
+  });
+
+  it('府相朝垣格与紫府朝垣格严格排除命宫坐星情况', () => {
+    let seenTianXiangInMing = 0;
+    let seenFuXiangChaoYuan = 0;
+    let seenZiFuChaoYuan = 0;
+
+    for (const month of [1, 4, 7]) {
+      for (let hour = 0; hour < 24; hour += 2) {
+        const chart = generateZiweiChart(
+          {
+            calendar: 'lunar',
+            lunarDate: { year: 2026, month, day: 15, isLeapMonth: false },
+            hour,
+            minute: 0,
+          },
+          'male',
+        );
+        const ming = chart.palaces[chart.mingGongBranch];
+        const mingMajor = new Set(ming.majorStars.map((star) => star.name));
+        const patternIds = new Set(chart.patterns.map((pattern) => pattern.id));
+
+        if (mingMajor.has('天相')) {
+          seenTianXiangInMing += 1;
+          expect(patternIds.has('fu-xiang-chao-yuan')).toBe(false);
+        }
+        if (patternIds.has('fu-xiang-chao-yuan')) {
+          seenFuXiangChaoYuan += 1;
+          expect(mingMajor.has('天府')).toBe(false);
+          expect(mingMajor.has('天相')).toBe(false);
+        }
+        if (patternIds.has('zi-fu-chao-yuan')) {
+          seenZiFuChaoYuan += 1;
+          expect(mingMajor.has('紫微')).toBe(false);
+          expect(mingMajor.has('天府')).toBe(false);
+        }
+      }
+    }
+
+    expect(seenTianXiangInMing).toBeGreaterThan(0);
+    expect(seenFuXiangChaoYuan).toBeGreaterThan(0);
+    expect(seenZiFuChaoYuan).toBeGreaterThan(0);
+  });
+
+  it('真太阳时回退落入前日晚子时，合并为单条无歧义历法说明', () => {
+    // 农历 2026 年五月初二 01:15（乌鲁木齐开启真太阳时）-> 换算为五月初一 23:05（晚子时）-> 归回五月初二子时
+    const chart = generateZiweiChart(
+      {
+        calendar: 'lunar',
+        lunarDate: { year: 2026, month: 5, day: 2, isLeapMonth: false },
+        hour: 1,
+        minute: 15,
+        location: '乌鲁木齐',
+        useTrueSolarTime: true,
+      },
+      'male',
+    );
+
+    expect(chart.isLateZishi).toBe(true);
+    expect(chart.calendarNotices.filter((note) => note.includes('晚子时'))).toHaveLength(1);
+    expect(chart.calendarNotices.some((note) => note.includes('真太阳时跨日与晚子时叠加'))).toBe(
+      true,
+    );
+  });
+
+  it('闰月生人按月中分界规则排盘并明确披露分界口径', () => {
+    // 2025 年闰六月初六（<=15 归本月）与闰六月廿二（>=16 归下月）
+    const firstHalf = generateZiweiChart(
+      {
+        calendar: 'lunar',
+        lunarDate: { year: 2025, month: 6, day: 6, isLeapMonth: true },
+        hour: 10,
+        minute: 0,
+      },
+      'male',
+    );
+    const secondHalf = generateZiweiChart(
+      {
+        calendar: 'lunar',
+        lunarDate: { year: 2025, month: 6, day: 22, isLeapMonth: true },
+        hour: 10,
+        minute: 0,
+      },
+      'male',
+    );
+
+    expect(firstHalf.mingGongBranch).not.toBe(secondHalf.mingGongBranch);
+    expect(firstHalf.calendarNotices.some((note) => note.includes('前 15 日归本月'))).toBe(true);
+    expect(secondHalf.calendarNotices.some((note) => note.includes('16 日起归下月'))).toBe(true);
+  });
 });
