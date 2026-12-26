@@ -85,6 +85,22 @@ describe('姓名推荐 Worker 请求队列', () => {
       .toEqual([[true, 1], [false, 1], [false, 3]]);
   });
 
+  it('渐进补全典籍时只增量传输变化的 classicWorks，避免重复克隆字库与读音', () => {
+    const send = vi.fn();
+    const queue = createRecommendationQueue(send);
+    const listener = vi.fn();
+
+    queue.enqueue(job, listener);
+    queue.complete(result(1));
+    const enrichedLibrary = { ...job.library, classicWorks: [{ id: 'w1', source: 'shijing', book: '诗经', title: '关雎', display: '《诗经·关雎》', lines: ['关关雎鸠'] }] as typeof job.library.classicWorks };
+    queue.enqueue({ ...job, library: enrichedLibrary }, listener);
+
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(send.mock.calls[1][0].library).toEqual({ classicWorks: enrichedLibrary.classicWorks });
+    expect(send.mock.calls[1][0].library?.characters).toBeUndefined();
+    expect(send.mock.calls[1][0].library?.pronunciations).toBeUndefined();
+  });
+
   it('卸载时忽略未返回的结果，后台失效时仅通知最新请求', () => {
     const send = vi.fn();
     const queue = createRecommendationQueue(send);

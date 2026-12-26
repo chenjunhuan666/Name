@@ -3,6 +3,7 @@ import { GENERATOR_LIMITS } from '../../config/namingScore';
 import { matchesClassicSource, type ClassicPreference } from '../classics/classicRepository';
 import { attachNameExplanations } from '../explanation/nameExplanation';
 import { isDefaultWeights, normalizeWeights } from '../scoreWeights';
+import { resolveSurnamePronunciations } from '../../data/surnamePronunciations';
 import { isValidSurname } from '../validators/surnameValidator';
 import type { GenerateNamesOptions } from '../naming/nameGenerator';
 import type { ClassicWork, GeneratedName, NamingStyle } from '../../types';
@@ -57,6 +58,7 @@ export interface EngineConfig extends MasculineOptions, StyleOptions {
   masculineSupply?: boolean;
   refineOrder?: boolean;
   protectHead?: boolean;
+  synergyOrder?: boolean;
   // Offline control only. Restrict admission before selection and never
   // fall back to an unrestricted combination if this slice is empty.
   candidateSubset?: ReadonlySet<string>;
@@ -100,14 +102,19 @@ function run(
   // Scope works before the phrase index keeps only the strongest reference.
   // Otherwise a match from another book can hide the requested source.
   const classicWorks = selectWorks(options);
-  const pronunciations = options.pronunciations?.filter(({ char }) => surname.includes(char));
+  const pronunciations = config.synergyOrder
+    ? resolveSurnamePronunciations(surname, options.pronunciations)
+    : options.pronunciations?.filter(({ char }) => surname.includes(char));
   const ending = [...surname].at(-1);
   const surnameChar = options.surnameChar ?? options.characters.find(({ char }) => char === surname);
-  const request = { ...options, surname, surnameChar, pronunciations, classicWorks, scoreWeights };
+  const request = {
+    ...options, surname, surnameChar, pronunciations, classicWorks, scoreWeights,
+    synergyOrder: config.synergyOrder,
+  };
   const required = new Set(request.preference?.includeCharacters).size;
   const shortlist = config.dynamicRetrieval && !replay && required < 2 ? retrieve(request) : undefined;
   const scorer = createCandidateScorer(request, config.rankingModel, config.conversationScoring,
-    config.dailyOrder && required < 2);
+    config.dailyOrder && required < 2, Boolean(config.synergyOrder));
   if (diagnostics && shortlist) {
     diagnostics.retrieval = { input: request.characters.length, selected: shortlist.length, expanded: false };
   }
@@ -187,7 +194,10 @@ function run(
       masculineSupply: masculine && config.masculineSupply,
       dailyOrder: config.dailyOrder,
       fineOrder: regular && Boolean(expand?.gender) && config.fineOrder,
+      femaleWarmFine: Boolean(config.synergyOrder),
+      toneSandhi: Boolean(config.synergyOrder),
       gentle,
+      hasTendencies: Boolean(config.synergyOrder && request.tendencies?.length),
     }) : names;
     const selected = ranked.slice(0, limit);
     if (diagnostics && rows) {
@@ -253,6 +263,7 @@ const defaults: EngineConfig = {
   maleCohort: 'balanced',
   partnerModel: 'contrast',
   literary: 'matched',
+  synergyOrder: true,
 };
 const production = createRecommendationEngine(defaults);
 const warmPreview = createRecommendationEngine({ ...defaults, gentleStyle: true, warmInference: true });

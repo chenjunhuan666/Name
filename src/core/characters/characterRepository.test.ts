@@ -893,4 +893,29 @@ describe('V2 两层汉字库', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('紧凑运行时字库 404 时自动回退到 recommended-v2.json，500 等服务端错误直接抛出不重复请求', async () => {
+    const fallbackFetch = vi.fn()
+      .mockResolvedValueOnce({ ok: false, status: 404 })
+      .mockResolvedValueOnce({ ok: true, json: async () => recommended });
+    vi.stubGlobal('fetch', fallbackFetch);
+    try {
+      const characters = await loadCharacterLibrary();
+      expect(fallbackFetch).toHaveBeenCalledTimes(2);
+      expect(String(fallbackFetch.mock.calls[0][0])).toContain('runtime/recommended-characters.json');
+      expect(String(fallbackFetch.mock.calls[1][0])).toContain('data/characters/recommended-v2.json');
+      expect(characters).toHaveLength(2160);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+
+    const serverErrorFetch = vi.fn().mockResolvedValue({ ok: false, status: 503 });
+    vi.stubGlobal('fetch', serverErrorFetch);
+    try {
+      await expect(loadCharacterLibrary()).rejects.toThrow('HTTP 503');
+      expect(serverErrorFetch).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

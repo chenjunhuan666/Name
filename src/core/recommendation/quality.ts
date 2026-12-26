@@ -5,13 +5,14 @@ import {
 } from '../../config/namingBenchmark';
 import { GENERATOR_LIMITS, NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
 import type { GeneratedName, NameBenchmarkClass, NameBenchmarkJudgement } from '../../types';
+import { resolveSurnamePronunciations } from '../../data/surnamePronunciations';
 import { normalizePinyin } from '../naming/phonetic';
 import { MAX_READING_USES, READING_GAP, STYLE_TAIL_START } from './selectNames';
 import { defaultWeights, isDefaultWeights, normalizeWeights, weightedScore, weightsFor } from '../scoreWeights';
 import { usesContemporaryStyle } from './everydayStyle';
 import { dailyPriority, wordReading } from './dailyOrder';
 import { fineOrderEnabled, fineProfile, MAX_SPACING_SHIFT, planFineOrder } from './fineOrder';
-import type { FinalRank } from './finalRanking';
+import { baziElementAdjustment, sandhiAdjustment, type FinalRank } from './finalRanking';
 import { eraPenalty } from './eraContext';
 import type { NameFilters } from './filters';
 import type { inspectRecommendations, RecommendationRequest } from './index';
@@ -47,15 +48,19 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
     ? selectStyleSource(request.styleSource, request.preference, config) : undefined;
   const scope = source === 'everyday' ? styleRequest : undefined;
   const ending = [...request.surname.trim()].at(-1);
+  const surnameEnding = config.synergyOrder
+    ? resolveSurnamePronunciations(request.surname, request.pronunciations).at(-1)
+    : request.pronunciations?.find((c) => c.char === ending);
   const context = styleRequest && diagnostics.stages[0]?.source === 'everyday'
     ? gentleContext(styleRequest.library, styleRequest.style, config,
-      request.pronunciations?.find((c) => c.char === ending), styleRequest.gender,
+      surnameEnding, styleRequest.gender,
       request.favoritePreference?.surname === request.surname.trim() || !!request.preferDistinct) : undefined;
   const gentle = scope && context;
   const allowed = new Set((scope ? scope.eligible : request.characters).map(({ char }) => char));
   const violations: string[] = [];
   const fine = gentle && scope?.gender && config.dailyOrder === 'supported' && !request.preferDistinct &&
-    request.favoritePreference?.surname !== request.surname.trim() && fineOrderEnabled(request.preference, config.fineOrder);
+    request.favoritePreference?.surname !== request.surname.trim() &&
+    fineOrderEnabled(request.preference, config.fineOrder, Boolean(config.synergyOrder));
   const fineRows = new Map<number, NonNullable<FinalRank['fine']>>();
   const fineOrigins = new Set<number>();
   if (traces.size !== names.length || diagnostics.rows.length !== names.length) violations.push('轨迹数量不符');
@@ -74,7 +79,15 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
     if (!name.homophoneAssessment.safe) fail('命中负面谐音');
     if (!scope && context?.allowFallback && !context.allowFallback(name)) fail('自动回退绕过温润男名筛选');
     if (diagnostics.config.dailyOrder && required.length < 2 && wordReading(...characters)?.fixed) fail('固定词语占据自动推荐');
-    if (required.length < 2 && pairUsage().popularity(givenName, request.preferDistinct, required.length === 1).reason) {
+    const pop = required.length < 2 ? pairUsage().popularity(givenName, request.preferDistinct, required.length === 1) : undefined;
+    const softHomophone = Boolean(
+      config.synergyOrder &&
+      gentle &&
+      !request.preferDistinct &&
+      pop?.reason === 'homophone' &&
+      (pop.surnames ?? 0) <= pairUsage().median,
+    );
+    if (pop?.reason && !softHomophone) {
       fail('命中高频搭配或读音');
     }
     if (request.preferDistinct && required.length < 2 && request.styleExamples?.surname === name.surname &&
@@ -155,8 +168,14 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
         fail('日常使用或流行度判断无法复算');
       }
       dailyOrigins.add(initialRank);
-      const expected = row.naturalness.score - final.orderCost - final.preferenceCost - final.familiarityCost;
+      const expectedElement =
+        baziElementAdjustment(
+          scoreBreakdown.element,
+          Boolean(config.synergyOrder && request.tendencies?.length),
+        ) + sandhiAdjustment(name.tones, Boolean(config.synergyOrder));
+      const expected = row.naturalness.score - final.orderCost - final.preferenceCost - final.familiarityCost + expectedElement;
       if (final.rank !== index + 1 || !Number.isFinite(expected) ||
+          Math.abs((final.elementAdjustment ?? 0) - expectedElement) > 1e-8 ||
           !Number.isFinite(final.priority) || Math.abs(expected - final.priority) > 1e-8) {
         fail('最终推荐顺序或优先级无法复算');
       }

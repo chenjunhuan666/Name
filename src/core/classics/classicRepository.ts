@@ -155,8 +155,15 @@ export function createClassicPhraseIndex(
           for (let second = first + 1; second < characters.length; second += 1) {
             const givenName = characters[first] + characters[second];
             const isAdjacent = second === first + 1;
-            putReference(
-              index,
+            const nextPriority = isAdjacent ? REFERENCE_PRIORITY.A : REFERENCE_PRIORITY.B;
+            const current = index.get(givenName);
+            const currentPriority = current?.level
+              ? REFERENCE_PRIORITY[current.level]
+              : 0;
+            if (current && currentPriority >= nextPriority) {
+              continue;
+            }
+            index.set(
               givenName,
               toClassicReference(
                 work,

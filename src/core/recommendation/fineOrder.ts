@@ -7,10 +7,19 @@ import { READING_GAP } from './selectNames';
 
 type Gender = NamingPreference['genderExpression'];
 
-export function fineOrderEnabled(preference: NamingPreference | undefined, enabled?: boolean) {
+export function fineOrderEnabled(
+  preference: NamingPreference | undefined,
+  enabled?: boolean,
+  femaleWarm = false,
+) {
   if (!enabled || !preference || preference.styles.length !== 1) return false;
   const [style] = preference.styles;
-  return style === '儒雅' || (style === '温润' && preference.genderExpression === 'masculine');
+  return (
+    style === '儒雅' ||
+    (style === '温润' &&
+      (preference.genderExpression === 'masculine' ||
+        (femaleWarm && preference.genderExpression === 'feminine')))
+  );
 }
 
 // The selection prior, the style tag and the period profile have already

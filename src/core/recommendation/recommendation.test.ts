@@ -1502,14 +1502,18 @@ describe('男宝整名风格', () => {
     expect(evaluateRecommendations(request, result, filters).violations.join()).toContain('首屏细排依据无法复算');
   });
 
-  it('偏好细排不覆盖用户指定的方向和旧版放宽条件', () => {
-    for (const options of [{ preferDistinct: true }, { warmPreview: true }, { gender: 'female' as const },
+  it('偏好细排覆盖女宝温润且不覆盖用户指定的方向和旧版放宽条件', () => {
+    for (const options of [{ preferDistinct: true }, { warmPreview: true },
       { style: '书卷' as const }, { includeCharacters: '安' }, { scoreWeights: { ...defaultWeights, meaning: 50 } }]) {
       const request = input(options);
       const result = inspectRecommendations(request);
       expect(result.diagnostics.rows.every((r) => !r.final?.fine && !r.final?.spacingFrom)).toBe(true);
       expect(createRecommendationEngine({ ...result.diagnostics.config, fineOrder: false }).recommend(request).names).toEqual(result.names);
     }
+    const femaleWarm = input({ gender: 'female' as const });
+    const femaleResult = inspectRecommendations(femaleWarm);
+    expect(femaleResult.diagnostics.rows.some((r) => Boolean(r.final?.fine))).toBe(true);
+    expect(evaluateRecommendations(femaleWarm, femaleResult, filters).violations).toEqual([]);
   });
 
   it('温润实验按当前复姓尾音独立复算，不能把上次姓氏或实验参数带回试用结果', () => {

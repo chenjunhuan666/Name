@@ -8,7 +8,13 @@ export function digest(value) {
 
 // Continue checking the release defaults while replaying the exact
 // earlier configuration. Never run a new generator on a frozen subset.
-export function version21Config({ literary, ...prior }) {
+export function version22Config({ synergyOrder, ...prior }) {
+  if (synergyOrder !== true) throw new Error('协同排序默认配置漂移');
+  return prior;
+}
+
+export function version21Config(config) {
+  const { literary, ...prior } = version22Config(config);
   if (literary !== 'matched') throw new Error('儒雅男名搭配配置漂移');
   return prior;
 }

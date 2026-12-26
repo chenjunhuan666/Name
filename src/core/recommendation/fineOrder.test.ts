@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { MAX_SPACING_SHIFT, planFineOrder } from './fineOrder';
+import { fineOrderEnabled, MAX_SPACING_SHIFT, planFineOrder } from './fineOrder';
 
 const sequence = ['ān', 'bó', 'chén', 'dǐng', 'ér', 'fēng', 'guāng', 'hǎi', 'yī', 'jūn', 'án', 'kǎi', 'lín'];
 const names = sequence.map((pinyin) => ({ characters: [{ pinyin, char: pinyin }] }));
@@ -42,4 +42,13 @@ it('轻微的连读特点不构成障碍，明确的性别、听写和整名风�
   expect(compare({ voice: 0.5 })).toEqual([1, 0]);
   for (const risk of [{ order: 0.2 }, { neutral: true }, { voice: 1.5 }, { writing: 1.5 },
     { genderFit: -0.1 }, { marked: 5 }, { naturalness: 86 }]) expect(compare(risk)).toEqual([0, 1]);
+});
+
+it('男女儒雅与男女温润在开启扩展后均启用首屏细排，旧版默认仅男宝温润启用', () => {
+  expect(fineOrderEnabled({ styles: ['温润'], genderExpression: 'masculine', rarityPreference: 'balanced' }, true)).toBe(true);
+  expect(fineOrderEnabled({ styles: ['温润'], genderExpression: 'feminine', rarityPreference: 'balanced' }, true, false)).toBe(false);
+  expect(fineOrderEnabled({ styles: ['温润'], genderExpression: 'feminine', rarityPreference: 'balanced' }, true, true)).toBe(true);
+  expect(fineOrderEnabled({ styles: ['儒雅'], genderExpression: 'feminine', rarityPreference: 'balanced' }, true)).toBe(true);
+  expect(fineOrderEnabled({ styles: ['温润'], genderExpression: 'neutral', rarityPreference: 'balanced' }, true, true)).toBe(false);
+  expect(fineOrderEnabled({ styles: ['温润'], genderExpression: 'feminine', rarityPreference: 'balanced' }, false, true)).toBe(false);
 });

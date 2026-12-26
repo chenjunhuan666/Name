@@ -92,7 +92,7 @@ export function createPairUsage(
       const association = affinity(a, b);
       if ((distinct || association < 0.1) && familiarity(given, association).pattern >= 1) reason = 'formulaic';
     }
-    return { reason, joint, recorded, peak };
+    return { reason, joint, recorded, peak, surnames: n };
   }
 
   // Common path only. Keep the two different screening thresholds and
@@ -196,5 +196,5 @@ export function createPairUsage(
     const { written, pattern } = familiarity(given);
     return Math.min(1.5, 0.4 * (written + pattern));
   }
-  return { describe, familiarity, popularity, penalty, supportCost, balanceCost, orderCost, spellingPressure };
+  return { median, describe, familiarity, popularity, penalty, supportCost, balanceCost, orderCost, spellingPressure };
 }

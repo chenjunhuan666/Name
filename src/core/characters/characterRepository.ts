@@ -100,6 +100,8 @@ export function filterCharacters(
 
 const LIBRARY_FETCH_TIMEOUT_MS = 15_000;
 
+class LibraryNotFoundError extends Error {}
+
 async function fetchLibraryJson(path: string, label: string): Promise<unknown> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), LIBRARY_FETCH_TIMEOUT_MS);
@@ -108,7 +110,11 @@ async function fetchLibraryJson(path: string, label: string): Promise<unknown> {
       signal: controller.signal,
     });
     if (!response.ok) {
-      throw new Error(`${label}加载失败（HTTP ${response.status}）`);
+      const message = `${label}加载失败（HTTP ${response.status}）`;
+      if (response.status === 404 || response.status === 410) {
+        throw new LibraryNotFoundError(message);
+      }
+      throw new Error(message);
     }
     return await response.json();
   } catch (error) {
@@ -124,14 +130,45 @@ async function fetchLibraryJson(path: string, label: string): Promise<unknown> {
   }
 }
 
-export async function loadCharacterLibrary(): Promise<NamingCharacter[]> {
-  const characters = await fetchLibraryJson(
-    'data/characters/recommended-v2.json',
-    '汉字库',
+function isCompactRuntimeCharacter(
+  entry: unknown,
+): entry is Omit<NamingCharacter, 'negative'> {
+  return (
+    typeof entry === 'object' &&
+    entry !== null &&
+    'meaning' in entry &&
+    !('naming' in entry)
   );
+}
+
+export async function loadCharacterLibrary(): Promise<NamingCharacter[]> {
+  let characters: unknown;
+  try {
+    characters = await fetchLibraryJson(
+      'runtime/recommended-characters.json',
+      '汉字库',
+    );
+  } catch (error) {
+    if (!(error instanceof LibraryNotFoundError)) {
+      throw error;
+    }
+    characters = await fetchLibraryJson(
+      'data/characters/recommended-v2.json',
+      '汉字库',
+    );
+  }
 
   if (!Array.isArray(characters)) {
     throw new Error('汉字库格式错误：根节点必须是数组');
+  }
+
+  if (characters.length > 0 && isCompactRuntimeCharacter(characters[0])) {
+    return (characters as Omit<NamingCharacter, 'negative'>[]).map(
+      (character) => ({
+        ...character,
+        negative: false,
+      }),
+    );
   }
 
   return (characters as NamingCharacterV2[])

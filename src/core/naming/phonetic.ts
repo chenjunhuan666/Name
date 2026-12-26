@@ -70,9 +70,15 @@ function countAdjacentMatches<T>(values: T[]): number {
   );
 }
 
+export interface AssessPhoneticsOptions {
+  toneSandhi?: boolean;
+}
+
 export function assessPhonetics(
   syllables: PhoneticSyllable[],
+  options?: AssessPhoneticsOptions,
 ): PhoneticAssessment {
+  const useSandhi = Boolean(options?.toneSandhi);
   const parts = syllables.map(({ pinyin }) => splitPinyin(pinyin));
   const tones = syllables.map(({ tone }) => tone);
   const initials = parts.map(({ initial }) => initial);
@@ -85,8 +91,33 @@ export function assessPhonetics(
     tones.length >= PHONETIC_SCORE.allSameToneMinimumLength &&
     new Set(tones).size === 1
   ) {
-    score -= PHONETIC_SCORE.allSameTonePenalty;
-    notes.push('姓名连续三个字为同声调，节奏变化较少。');
+    if (useSandhi && tones[0] === 3) {
+      score -= Math.round(PHONETIC_SCORE.allSameTonePenalty / 2);
+      notes.push('姓名连续三个字为上声，普通话连读触发上声变调，已按变调口径减轻扣分。');
+    } else {
+      score -= PHONETIC_SCORE.allSameTonePenalty;
+      notes.push('姓名连续三个字为同声调，节奏变化较少。');
+    }
+  } else if (useSandhi) {
+    let sandhiPairs = 0;
+    let nonSandhiRepeats = 0;
+    for (let i = 1; i < tones.length; i += 1) {
+      if (tones[i] === tones[i - 1]) {
+        if (tones[i] === 3) {
+          sandhiPairs += 1;
+        } else {
+          nonSandhiRepeats += 1;
+        }
+      }
+    }
+    if (nonSandhiRepeats) {
+      score -= nonSandhiRepeats * PHONETIC_SCORE.repeatedTonePenalty;
+      notes.push(`有 ${nonSandhiRepeats} 处相邻同声调，已适度降分。`);
+    }
+    if (sandhiPairs) {
+      score -= sandhiPairs * Math.round(PHONETIC_SCORE.repeatedTonePenalty / 2);
+      notes.push(`有 ${sandhiPairs} 处相邻上声，普通话连读自动变调为阳平接上声，扣分已减半。`);
+    }
   } else {
     const repeatedTones = countAdjacentMatches(tones);
     if (repeatedTones) {

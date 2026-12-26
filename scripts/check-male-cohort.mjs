@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
-import { digest, loadScenarios, version21Config } from './lib/recommendation-scenarios.mjs';
+import { digest, loadScenarios, version21Config, version22Config } from './lib/recommendation-scenarios.mjs';
 import { familyPool, previousSpellings, show, labelsFor, styleReview } from './lib/style-holdout.mjs';
 import { auditStyleSupply } from './lib/warm-supply.mjs';
 
@@ -94,6 +94,9 @@ async function capture(runtime, load, arm, pool) {
     : arm === 'baseline' ? v19 : { ...v19, maleCohort: arm === 'catalog' ? 'catalog' : 'balanced',
     ...(transfer && { partnerModel: arm === 'catalog' ? 'supply' : 'contrast' }) };
   const engine = createRecommendationEngine({ ...config, candidateSubset: pool });
+  const live = literary && !pool && arm === 'trial'
+    ? createRecommendationEngine(version22Config(inspectRecommendations({ surname: '', characters: [] }).diagnostics.config))
+    : engine;
   const rows = [];
   for (const surname of protocol.surnames) {
     if (!runtime.library.pronunciations.some((c) => c.char === surname)) throw new Error('缺少读音');
@@ -101,7 +104,7 @@ async function capture(runtime, load, arm, pool) {
     for (const style of protocol.styles) {
       const filters = { ...runtime.initialNameFilters, style, gender };
       const request = runtime.prepareRecommendation(runtime.library, surname, undefined, filters);
-      const result = literary && !pool && arm === 'trial' ? inspectRecommendations(request) : engine.inspect(request);
+      const result = live.inspect(request);
       const { violations } = evaluateRecommendations(request, result, filters);
       if (result.source !== 'everyday' || violations.length) throw new Error('约束违规 ' + violations.join(' '));
       const inferred = result.diagnostics.rows.filter((r) => r.gentle?.inferred).map((r) => r.givenName);

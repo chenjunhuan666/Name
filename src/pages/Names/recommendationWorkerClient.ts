@@ -2,6 +2,7 @@ import type {
   NameDetailRequest,
   NameDetailResponse,
   RecommendationJob,
+  RecommendationLibraryPatch,
   RecommendationViewResult,
   RecommendationOutcome,
   RecommendationWorkerRequest,
@@ -36,11 +37,26 @@ export function createRecommendationQueue(send: (request: RecommendationWorkerRe
     const { id, job: { library, input, sortBy, visibleLimit } } = pending;
     waiting = undefined;
     running = pending;
-    const sameLibrary = previous?.job.library === library;
+    const prevLibrary = previous?.job.library;
+    const sameLibrary = prevLibrary === library || (
+      prevLibrary?.characters === library.characters &&
+      prevLibrary?.pronunciations === library.pronunciations &&
+      prevLibrary?.classicWorks === library.classicWorks
+    );
+    let libraryPatch: RecommendationLibraryPatch | undefined;
+    if (!sameLibrary) {
+      const patch: RecommendationLibraryPatch = {};
+      if (prevLibrary?.characters !== library.characters) patch.characters = library.characters;
+      if (prevLibrary?.pronunciations !== library.pronunciations) patch.pronunciations = library.pronunciations;
+      if (prevLibrary?.classicWorks !== library.classicWorks || library.classicWorks.length === 0) {
+        patch.classicWorks = library.classicWorks;
+      }
+      libraryPatch = patch;
+    }
     const key = inputKey(pending.job);
     const generationId = sameLibrary && previous?.key === key ? previous.generationId : id;
     try {
-      send({ id, generationId, input, sortBy, visibleLimit, library: sameLibrary ? undefined : library });
+      send({ id, generationId, input, sortBy, visibleLimit, library: libraryPatch });
       previous = { job: pending.job, key, generationId };
     } catch {
       running = undefined;

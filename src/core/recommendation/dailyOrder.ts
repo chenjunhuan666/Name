@@ -56,7 +56,7 @@ export function dailyPriority(name: GeneratedName, prior: FinalRank, distinct: b
   // Replace overlapping costs rather than adding the same observation twice.
   const order = prior.refinement
     ? refinementPriority(name, prior, { familiarity, usageCost }) - (prior.refinement.protection ?? 0)
-    : (name.scoreBreakdown.modern ?? 0) - prior.orderCost - prior.preferenceCost - familiarity - usageCost;
+    : (name.scoreBreakdown.modern ?? 0) + (prior.elementAdjustment ?? 0) - prior.orderCost - prior.preferenceCost - familiarity - usageCost;
   const signals = { familiarity, wording, calling, spelling, support, usageCost, order };
   if (policy !== 'supported') return signals;
   // A very small coverage count can reflect an unusual combination or

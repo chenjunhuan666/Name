@@ -1,6 +1,7 @@
 import type {
   ClassicReference,
   ElementTendency,
+  FiveElement,
   HomophoneAssessment,
   NameScoreBreakdown,
   NameScoreDimension,
@@ -43,6 +44,26 @@ function characterElements(character: NamingCharacter) {
     : [character.element];
 }
 
+const NAMING_SCORE_WEIGHT_ENTRIES = Object.entries(
+  NAMING_SCORE_WEIGHTS,
+) as [NameScoreDimension, number][];
+
+const tendencyMapCache = new WeakMap<
+  readonly ElementTendency[],
+  Map<FiveElement, number>
+>();
+
+function getTendencyMap(
+  tendencies: readonly ElementTendency[],
+): Map<FiveElement, number> {
+  let cached = tendencyMapCache.get(tendencies);
+  if (!cached) {
+    cached = new Map(tendencies.map(({ element, level }) => [element, level]));
+    tendencyMapCache.set(tendencies, cached);
+  }
+  return cached;
+}
+
 function calculateElementScore(
   characters: [NamingCharacter, NamingCharacter],
   tendencies?: ElementTendency[],
@@ -51,9 +72,7 @@ function calculateElementScore(
     return ELEMENT_SCORE.fallback;
   }
 
-  const tendencyMap = new Map(
-    tendencies.map(({ element, level }) => [element, level]),
-  );
+  const tendencyMap = getTendencyMap(tendencies);
   const scores = characters.map((character) =>
     Math.max(
       ...characterElements(character).map(
@@ -209,13 +228,11 @@ function scoreNameInternal({
     shape,
     rarity,
   };
-  const weightedScore = (
-    Object.entries(NAMING_SCORE_WEIGHTS) as [NameScoreDimension, number][]
-  ).reduce(
-    (total, [dimension, weight]) =>
-      total + (scoreBreakdown[dimension] ?? 0) * weight,
-    0,
-  );
+  let weightedScore = 0;
+  for (let i = 0; i < NAMING_SCORE_WEIGHT_ENTRIES.length; i += 1) {
+    const [dimension, weight] = NAMING_SCORE_WEIGHT_ENTRIES[i];
+    weightedScore += (scoreBreakdown[dimension] ?? 0) * weight;
+  }
   const elements = characters.flatMap(characterElements).join('、');
 
   return {

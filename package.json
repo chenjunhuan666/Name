@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "pnpm run knowledge:build && pnpm run notices:sync",
+    "prebuild": "node scripts/build-runtime-assets.mjs && pnpm run knowledge:build && pnpm run notices:sync",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "vitest run",

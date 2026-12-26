@@ -1,6 +1,6 @@
 import type { GeneratedName, NamingCharacter } from '../../types';
 import { createClassicPhraseIndex } from '../classics/classicRepository';
-import { generateNamesV2 } from '../naming/nameGenerator';
+import { createPairVerifierV2 } from '../naming/nameGenerator';
 import { searchNamePairs, type PairSearchOptions } from '../naming/retrieval/pairSearch';
 import { assessSemanticPair, assessSemanticPairRepair, assessSemanticPairV3 } from '../naming/semanticPair';
 import { classicWeightCost, defaultWeights, remainingWeightCost, withScoreWeights } from '../scoreWeights';
@@ -15,7 +15,7 @@ const semanticModels = { v2: assessSemanticPair, v3: assessSemanticPairV3, repai
 // reusable if the generator independently verified it for this surname.
 export function createCandidateScorer(
   request: PairRequest, rankingModel: RankingModel = 'v2', conversationScoring = false,
-  avoidFixedExpressions = false,
+  avoidFixedExpressions = false, synergyOrder = Boolean(request.synergyOrder),
 ) {
   const { scoreWeights: weights } = request;
   const increase = weights ? weights.classic - defaultWeights.classic : 0;
@@ -26,16 +26,25 @@ export function createCandidateScorer(
   const readings = new Map<string, NaturalnessAssessment>();
   let skippedExpression = false;
   const surnameChar = request.surnameChar ?? request.characters.find((item) => item.char === request.surname.trim());
+  const verifyPairV2 = rankingModel === 'v2'
+    ? createPairVerifierV2({ ...request, surnameReadings: synergyOrder })
+    : undefined;
 
   function verify(first: NamingCharacter, last: NamingCharacter) {
     const given = first.char + last.char;
     if (!cache.has(given)) {
-      const options = { ...request, characters: [first, last], limit: 2 };
-      const names = rankingModel === 'v2' ? generateNamesV2(options)
-        : searchNamePairs({ ...options, rankingModel, beamWidthPerFirst: 1 }).names;
-      cache.set(given, undefined);
-      cache.set(last.char + first.char, undefined);
-      for (const name of names) cache.set(name.givenName, name);
+      if (verifyPairV2) {
+        cache.set(given, verifyPairV2(first, last));
+      } else {
+        const options = { ...request, characters: [first, last], limit: 2 };
+        const names = searchNamePairs({
+          ...options, rankingModel, beamWidthPerFirst: 1,
+          surnameReadings: synergyOrder,
+        }).names;
+        cache.set(given, undefined);
+        cache.set(last.char + first.char, undefined);
+        for (const name of names) cache.set(name.givenName, name);
+      }
     }
     const raw = cache.get(given);
     if (!raw) return;

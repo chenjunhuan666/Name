@@ -16,6 +16,7 @@ export interface FinalRank {
   orderCost: number;
   preferenceCost: number;
   familiarityCost: number;
+  elementAdjustment?: number;
   daily?: ReturnType<typeof dailyPriority> & { from: number };
   fine?: ReturnType<typeof fineProfile> & { from: number };
   spacingFrom?: number;
@@ -26,7 +27,31 @@ export interface FinalRank {
   refill?: { from: number; against: string; margin: number };
 }
 
-function describe(name: GeneratedName, index: number, gender: NamingPreference['genderExpression'], distinct: boolean, gentle?: GentleContext) {
+export function baziElementAdjustment(elementScore: number | undefined, hasTendencies: boolean): number {
+  if (!hasTendencies) return 0;
+  const score = elementScore ?? 70;
+  return score < 70 ? -Math.min(2, (70 - score) / 15) : score >= 90 ? 0.5 : 0;
+}
+
+export function sandhiAdjustment(tones: readonly number[], enabled: boolean): number {
+  if (!enabled || tones.length < 2) return 0;
+  if (tones.length >= 3 && tones.every((tone) => tone === 3)) return 1.5;
+  let pairs = 0;
+  for (let i = 1; i < tones.length; i += 1) {
+    if (tones[i] === 3 && tones[i - 1] === 3) pairs += 1;
+  }
+  return pairs * 0.5;
+}
+
+function describe(
+  name: GeneratedName,
+  index: number,
+  gender: NamingPreference['genderExpression'],
+  distinct: boolean,
+  gentle?: GentleContext,
+  hasTendencies = false,
+  toneSandhi = false,
+) {
   const letters = name.characters;
   const readings = letters.map(({ pinyin }) => splitPinyin(pinyin));
   // Carry the first-stage evidence as a diminishing rank prior. A strong
@@ -35,14 +60,20 @@ function describe(name: GeneratedName, index: number, gender: NamingPreference['
   const evidence = pairContext.evidence(letters[0].char, letters[1].char);
   const expressionCost = gender === 'neutral' || !evidence || gender === evidence.gender
     ? 0 : evidence.gender === 'neutral' ? 2 : 5;
+  const elementAdjustment =
+    baziElementAdjustment(name.scoreBreakdown.element, hasTendencies) +
+    sandhiAdjustment(name.tones, toneSandhi);
   const preferenceCost = expressionCost + (gentle?.assess(name.surname, letters[0].char, letters[1].char).cost ?? 0);
   const naturalness = name.scoreBreakdown.modern ?? 0;
   // Familiarity breaks close choices within a group. It must not make an
   // otherwise weaker name eligible for a cross-group promotion.
   const familiarityCost = pairUsage().orderCost(name.givenName, distinct);
-  const basePriority = naturalness - orderCost - preferenceCost;
-  const final: FinalRank = { rank: index + 1, orderCost, preferenceCost, familiarityCost,
-    priority: basePriority - familiarityCost };
+  const basePriority = naturalness - orderCost - preferenceCost + elementAdjustment;
+  const final: FinalRank = {
+    rank: index + 1, orderCost, preferenceCost, familiarityCost,
+    ...(elementAdjustment ? { elementAdjustment } : {}),
+    priority: basePriority - familiarityCost,
+  };
   return {
     name, index, naturalness, basePriority, final, terms: new Set(letters.flatMap(meaningTerms)),
     sounds: readings.map(({ plain }, i) => plain || letters[i].char),
@@ -77,7 +108,7 @@ type Repetitions = ReturnType<typeof repetitions>;
 
 // A new member must improve both the individual reading and the group.
 // Never trade a worse rhyme or image cluster for more variety elsewhere.
-function improveGroup(list: Entry[], start: number, end: number) {
+function improveGroup(list: Entry[], start: number, end: number, hasTendencies = false) {
   const previous = list.slice(Math.max(0, start - READING_GAP), start);
   let best: { left: number; right: number; value: number; fewer: Repetitions } | undefined;
   for (let left = start; left < end; left++) {
@@ -88,6 +119,14 @@ function improveGroup(list: Entry[], start: number, end: number) {
     if (!Object.values(before).some(Boolean)) continue;
     for (let right = end; right < Math.min(list.length, end + READING_GAP); right++) {
       const other = list[right];
+      if (
+        hasTendencies &&
+        start === 0 &&
+        (current.name.scoreBreakdown.element ?? 70) >= 80 &&
+        (other.name.scoreBreakdown.element ?? 70) < 65
+      ) {
+        continue;
+      }
       const gain = other.basePriority - current.basePriority;
       if (other.naturalness <= current.naturalness || gain <= 0 || !canSwap(list, left, right)) continue;
       const after = repetitions(other, peers, previous);
@@ -134,7 +173,7 @@ function preservesVariety(list: Entry[], i: number, j: number, start: number, bo
 
 // Hold the existing order fixed while comparing alternatives. Only
 // disjoint, reversible exchanges near the two visible boundaries qualify.
-function compareBands(list: Entry[]) {
+function compareBands(list: Entry[], hasTendencies = false) {
   if (list.length <= READING_GAP) return;
   const profiles = new Map(list.slice(0, READING_GAP * 3).map((item) => [item, comparisonProfile(item.name)]));
   const moved = new Set<number>();
@@ -149,6 +188,14 @@ function compareBands(list: Entry[]) {
       for (let j = boundary; j < end; j++) {
         const other = list[j];
         if (other.index < boundary || other.index >= end) continue;
+        if (
+          hasTendencies &&
+          start === 0 &&
+          (current.name.scoreBreakdown.element ?? 70) >= 80 &&
+          (other.name.scoreBreakdown.element ?? 70) < 65
+        ) {
+          continue;
+        }
         const decision = compareCandidates(profiles.get(current)!, profiles.get(other)!, current.final, other.final);
         if (decision) choices.push({ i, j, decision, established: profiles.get(other)!.established });
       }
@@ -285,8 +332,11 @@ function rankDaily(list: Entry[], distinct: boolean, policy: DailyOrder, gender?
 
 interface RankingOptions {
   fineOrder?: boolean;
+  femaleWarmFine?: boolean;
+  toneSandhi?: boolean;
   dailyOrder?: DailyOrder;
   gentle?: GentleContext;
+  hasTendencies?: boolean;
   masculineSupply?: boolean;
   preferDistinct?: boolean;
   pairedRanking?: boolean;
@@ -299,13 +349,13 @@ interface RankingOptions {
 export function rankEveryday(
   names: readonly GeneratedName[], preference?: NamingPreference, trace?: Map<string, FinalRank>,
   { preferDistinct = false, pairedRanking = false, refineOrder = false, protectHead = false, masculineSupply = false,
-    gentle, dailyOrder, fineOrder }: RankingOptions = {},
+    gentle, dailyOrder, fineOrder, femaleWarmFine = false, toneSandhi = false, hasTendencies = false }: RankingOptions = {},
 ) {
-  const list = names.map((name, index) => describe(name, index, preference?.genderExpression ?? 'neutral', preferDistinct, gentle));
+  const list = names.map((name, index) => describe(name, index, preference?.genderExpression ?? 'neutral', preferDistinct, gentle, hasTendencies, toneSandhi));
   for (let start = 0; start < list.length; start += READING_GAP) {
     const end = Math.min(start + READING_GAP, list.length);
     for (let swaps = 0; swaps < 2; swaps++) {
-      if (!improveGroup(list, start, end)) break;
+      if (!improveGroup(list, start, end, hasTendencies)) break;
     }
     for (let i = start; i < end; i++) {
       let winner = i;
@@ -317,12 +367,12 @@ export function rankEveryday(
       trace?.set(list[i].name.givenName, list[i].final);
     }
   }
-  if (pairedRanking) compareBands(list);
+  if (pairedRanking) compareBands(list, hasTendencies);
   if (refineOrder) refineBands(list);
   if (masculineSupply) refillSecondBand(list);
   if (refineOrder && protectHead) protectFirstBand(list);
   if (dailyOrder) rankDaily(list, preferDistinct, dailyOrder, preference?.genderExpression);
-  if (gentle && preference && dailyOrder === 'supported' && fineOrderEnabled(preference, fineOrder)) {
+  if (gentle && preference && dailyOrder === 'supported' && fineOrderEnabled(preference, fineOrder, femaleWarmFine)) {
     const before = list.slice();
     const profiles = before.slice(0, READING_GAP).map(({ name, final }, index) => {
       final.fine = { ...fineProfile(name, final.orderCost, final.daily!, gentle, preference.genderExpression), from: index + 1 };

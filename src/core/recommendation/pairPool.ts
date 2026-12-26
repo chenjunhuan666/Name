@@ -61,6 +61,7 @@ export interface PairRequest extends GenerateNamesOptions {
   styleExamples?: StyleExamples;
   gentle?: GentleContext;
   fallbackGender?: StyleGender;
+  synergyOrder?: boolean;
 }
 
 export interface PairDetails {
@@ -182,7 +183,15 @@ export function createPairPool(
   function assess({ first, last, upperBound, styleMatch = 0 }: CandidatePair): PairDetails | PairRejection {
     const given = first.char + last.char;
     const popularity = usageIndex?.popularity(given, preferDistinct, required.length === 1);
-    if (popularity?.reason) return 'popularity';
+    const softHomophone = Boolean(
+      request.synergyOrder &&
+      request.gentle &&
+      !preferDistinct &&
+      popularity?.reason === 'homophone' &&
+      usageIndex &&
+      (popularity.surnames ?? 0) <= usageIndex.median,
+    );
+    if (popularity?.reason && !softHomophone) return 'popularity';
     const reading = readLanguage(surname, given);
     const usage = nameUsagePriority(surname, given, required, [first, last], reading);
     if (usage === 'skip') return 'everyday';
@@ -205,8 +214,9 @@ export function createPairPool(
     const styleCost = semantic.overlyPopular || semantic.overlyWebNovel ? 5 : rarityCost;
     // Reuse the leave-one-out estimate and avoid doing a full affinity lookup
     // for every combination before the lazy selection can prune the pool.
-    const distinctCost = usageIndex && (preferDistinct || (contemporary && !required.length))
+    const baseDistinctCost = usageIndex && (preferDistinct || (contemporary && !required.length))
       ? usageIndex.penalty(given, context.affinity, Boolean(preferDistinct), popularity) : 0;
+    const distinctCost = baseDistinctCost + (softHomophone ? 2.5 : 0);
     // Matching the reference style should not cancel the preference for
     // uncommon combinations. Retain 1 / (1 + cost) of the positive bonus.
     const styleDiscount = Math.max(0, styleMatch) * distinctCost / (1 + distinctCost);

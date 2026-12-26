@@ -50,7 +50,13 @@ export function admissionCost(name: GeneratedName) {
   return risk * Math.max(0, evidence.cost - 0.5, conflict) * (1 - evidence.corroboration);
 }
 
-type Prior = { orderCost: number; preferenceCost: number; familiarityCost: number; priority: number };
+type Prior = {
+  orderCost: number;
+  preferenceCost: number;
+  familiarityCost: number;
+  elementAdjustment?: number;
+  priority: number;
+};
 
 export function refinementPriority(name: GeneratedName, prior: Prior, daily?: { familiarity: number; usageCost: number }) {
   const [a, b] = name.givenName;
@@ -60,9 +66,11 @@ export function refinementPriority(name: GeneratedName, prior: Prior, daily?: { 
     : 0.55 * prior.priority;
   const voice = daily ?? comparisonProfile(name);
   const cost = 'usageCost' in voice ? voice.usageCost : 2 * voice.spelling + (voice.ambiguity ? 3 : 0);
+  const scale = daily ? 0.7 : 0.55;
   // Keep naturalness as the main signal but reduce its spread within an
   // already selected band. Strong evidence can distinguish close scores.
-  return (daily ? 0.7 : 0.55) * (name.scoreBreakdown.modern ?? 0) - 0.4 * prior.orderCost - (daily?.familiarity ?? prior.familiarityCost)
+  return scale * ((name.scoreBreakdown.modern ?? 0) + (prior.elementAdjustment ?? 0))
+    - 0.4 * prior.orderCost - (daily?.familiarity ?? prior.familiarityCost)
     - 0.4 * prior.preferenceCost - 1.6 * evidence.cost + 3 * evidence.corroboration
     - cost;
 }

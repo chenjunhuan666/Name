@@ -19,10 +19,12 @@ export interface RecommendationJob extends RecommendationView {
   input: RecommendationInput;
 }
 
+export type RecommendationLibraryPatch = Partial<RecommendationLibrary>;
+
 export interface RecommendationWorkerRequest extends RecommendationView {
   id: number;
   generationId: number;
-  library?: RecommendationLibrary;
+  library?: RecommendationLibraryPatch;
   input: RecommendationInput;
 }
 

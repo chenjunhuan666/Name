@@ -8,9 +8,12 @@ import type {
   ClassicWork,
   ElementTendency,
   GeneratedName,
+  HomophoneAssessment,
   NamingCharacter,
   NamingPreference,
+  SemanticPairAssessment,
 } from '../../../types';
+import { resolveSurnamePronunciations } from '../../../data/surnamePronunciations';
 import { createClassicPhraseIndex } from '../../classics/classicRepository';
 import { rerankForDiversity } from '../diversity';
 import { passesHomophoneFilter } from '../filters/homophoneFilter';
@@ -32,6 +35,8 @@ export interface PairSearchOptions {
   beamWidthPerFirst: number;
   rankingModel?: 'v2' | 'v3' | 'repair';
   traceGivenNames?: readonly string[];
+  surnameReadings?: boolean;
+  toneSandhi?: boolean;
 }
 
 export interface PairTrace {
@@ -56,6 +61,8 @@ interface BeamCandidate {
   first: NamingCharacter;
   second: NamingCharacter;
   classic?: ClassicReference;
+  semantic: SemanticPairAssessment;
+  homophone: HomophoneAssessment;
   cheapScore: number;
 }
 
@@ -129,36 +136,27 @@ function buildGeneratedName(
   context: {
     surname: string;
     surnamePinyin: string[];
-    surnamePronunciations: CharacterPronunciation[];
+    surnameSyllables: { pinyin: string; tone: number }[];
+    surnamePinyinDisplay: string;
+    surnameTones: CharacterPronunciation['tone'][];
     surnameStrokes: number[];
     hasCompleteSurnamePronunciation: boolean;
     tendencies?: ElementTendency[];
     rankingModel: 'v2' | 'v3' | 'repair';
+    toneSandhi?: boolean;
   },
-): GeneratedName | undefined {
-  const { first, second, classic } = candidate;
-  const semanticAssessment = context.rankingModel === 'repair'
-    ? assessSemanticPairRepair(first, second)
-    : context.rankingModel === 'v3'
-    ? assessSemanticPairV3(first, second)
-    : assessSemanticPair(first, second);
+): GeneratedName {
+  const { first, second, classic, semantic: semanticAssessment, homophone: homophoneAssessment } = candidate;
   const givenName = first.char + second.char;
   const givenPinyin = [first.pinyin, second.pinyin];
-  const homophoneAssessment = assessHomophone(
-    context.surnamePinyin,
-    givenPinyin,
+  const phoneticAssessment = assessPhonetics(
+    [
+      ...context.surnameSyllables,
+      { pinyin: first.pinyin, tone: first.tone },
+      { pinyin: second.pinyin, tone: second.tone },
+    ],
+    { toneSandhi: context.toneSandhi },
   );
-  if (!passesHomophoneFilter(homophoneAssessment)) {
-    return undefined;
-  }
-  const phoneticAssessment = assessPhonetics([
-    ...context.surnamePronunciations.map(({ pinyin, tone }) => ({
-      pinyin,
-      tone,
-    })),
-    { pinyin: first.pinyin, tone: first.tone },
-    { pinyin: second.pinyin, tone: second.tone },
-  ]);
   if (!context.hasCompleteSurnamePronunciation) {
     phoneticAssessment.notes.push(
       '姓氏读音未完整收录，音律分仅基于已知读音与名字两字。',
@@ -182,17 +180,8 @@ function buildGeneratedName(
     surname: context.surname,
     givenName,
     fullName,
-    pinyin: [
-      context.hasCompleteSurnamePronunciation
-        ? context.surnamePinyin.join(' ')
-        : context.surname,
-      ...givenPinyin,
-    ].join(' '),
-    tones: [
-      ...context.surnamePronunciations.map(({ tone }) => tone),
-      first.tone,
-      second.tone,
-    ],
+    pinyin: `${context.surnamePinyinDisplay} ${givenPinyin[0]} ${givenPinyin[1]}`,
+    tones: [...context.surnameTones, first.tone, second.tone],
     elements,
     characters: [first, second],
     meaning: `${first.char}：${first.meaning}；${second.char}：${second.meaning}`,
@@ -219,42 +208,56 @@ export function searchNamePairs({
   beamWidthPerFirst,
   rankingModel = 'v2',
   traceGivenNames = [],
+  surnameReadings = false,
+  toneSandhi = false,
 }: PairSearchOptions): PairSearchResult {
   const normalizedSurname = surname.trim();
   const safeBeamWidth = Math.max(1, Math.floor(beamWidthPerFirst));
-  const pronunciationMap = new Map(
-    pronunciations.map((item) => [item.char, item]),
-  );
+  const pronunciationMap = surnameReadings
+    ? undefined
+    : new Map(pronunciations.map((item) => [item.char, item]));
   const classicPhraseIndex = createClassicPhraseIndex(classicWorks);
-  const surnamePronunciations = [...normalizedSurname]
-    .map((character) => pronunciationMap.get(character))
-    .filter((item): item is CharacterPronunciation => Boolean(item));
+  const surnamePronunciations = surnameReadings
+    ? resolveSurnamePronunciations(normalizedSurname, pronunciations)
+    : [...normalizedSurname]
+        .map((character) => pronunciationMap!.get(character))
+        .filter((item): item is CharacterPronunciation => Boolean(item));
   const surnamePinyin = surnamePronunciations.map(({ pinyin }) => pinyin);
   const surnameStrokes = surnamePronunciations
     .map(({ strokes }) => strokes)
     .filter((value): value is number => typeof value === 'number');
   const hasCompleteSurnamePronunciation =
     surnamePronunciations.length === [...normalizedSurname].length;
+  const surnameSyllables = surnamePronunciations.map(({ pinyin, tone }) => ({
+    pinyin,
+    tone,
+  }));
+  const surnamePinyinDisplay = hasCompleteSurnamePronunciation
+    ? surnamePinyin.join(' ')
+    : normalizedSurname;
+  const surnameTones = surnamePronunciations.map(({ tone }) => tone);
+  const evaluateSemantic = rankingModel === 'repair'
+    ? assessSemanticPairRepair
+    : rankingModel === 'v3'
+      ? assessSemanticPairV3
+      : assessSemanticPair;
   const beam: BeamCandidate[] = [];
   let consideredPairCount = 0;
   const traces: Record<string, PairTrace> = {};
-  const tracked = new Set(traceGivenNames);
+  const tracked = !traceGivenNames.length ? undefined : new Set(traceGivenNames);
 
   for (const first of characters) {
+    const firstScore = scoreNamingCharacter(first, tendencies, preference);
     const perFirst: BeamCandidate[] = [];
     for (const second of characters) {
       consideredPairCount += 1;
       const givenName = first.char + second.char;
-      const trace: PairTrace | undefined = tracked.has(givenName) ? {
+      const trace: PairTrace | undefined = tracked?.has(givenName) ? {
         pairEligible: false, beamSelected: false, scored: false,
         rankBeforeDiversity: null, finalRank: null, stoppedAt: 'pair-filter',
       } : undefined;
       if (trace) traces[givenName] = trace;
-      const semantic = rankingModel === 'repair'
-        ? assessSemanticPairRepair(first, second)
-        : rankingModel === 'v3'
-        ? assessSemanticPairV3(first, second)
-        : assessSemanticPair(first, second);
+      const semantic = evaluateSemantic(first, second);
       if (!passesPairFilter(first, second, semantic, preference)) {
         continue;
       }
@@ -264,22 +267,31 @@ export function searchNamePairs({
         continue;
       }
       // Full-name hard rejects must never consume the limited Beam quota.
-      if (!passesHomophoneFilter(assessHomophone(surnamePinyin, [first.pinyin, second.pinyin]))) {
+      const homophone = assessHomophone(surnamePinyin, [first.pinyin, second.pinyin]);
+      if (!passesHomophoneFilter(homophone)) {
         if (trace) trace.stoppedAt = 'homophone-filter';
         continue;
       }
       if (trace) { trace.pairEligible = true; trace.stoppedAt = 'beam'; }
+      const toneDifference = first.tone === second.tone ? 0 : 20;
+      const styleOverlap = first.styleTags.some((style) =>
+        second.styleTags.includes(style),
+      )
+        ? 10
+        : 0;
+      const cheapScore =
+        firstScore +
+        scoreNamingCharacter(second, tendencies, preference) +
+        semantic.score * 5 +
+        toneDifference +
+        styleOverlap;
       perFirst.push({
         first,
         second,
         classic,
-        cheapScore: cheapPairScore(
-          first,
-          second,
-          semantic.score,
-          tendencies,
-          preference,
-        ),
+        semantic,
+        homophone,
+        cheapScore,
       });
     }
     perFirst
@@ -303,16 +315,17 @@ export function searchNamePairs({
     const name = buildGeneratedName(candidate, {
       surname: normalizedSurname,
       surnamePinyin,
-      surnamePronunciations,
+      surnameSyllables,
+      surnamePinyinDisplay,
+      surnameTones,
       surnameStrokes,
       hasCompleteSurnamePronunciation,
       tendencies,
       rankingModel,
+      toneSandhi,
     });
-    if (name) {
-      generated.push(name);
-      if (trace) { trace.scored = true; trace.stoppedAt = 'retained-capacity'; }
-    }
+    generated.push(name);
+    if (trace) { trace.scored = true; trace.stoppedAt = 'retained-capacity'; }
     if (
       generated.length >=
       retainedCapacity * GENERATOR_LIMITS.compactionTriggerFactor

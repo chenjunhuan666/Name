@@ -10,11 +10,11 @@ const reports = new URL('../docs/naming-benchmark/reports/', import.meta.url);
 const option = process.argv[2];
 const conversation = option === '--check-conversation';
 const paired = option === '--check-paired' || option === '--write-paired';
-const version = Number(/^--check-v(6|9|1[0-9]|2[01])$/u.exec(option)?.[1]);
+const version = Number(/^--check-v(6|9|1[0-9]|2[0-2])$/u.exec(option)?.[1]);
 const historical = conversation || paired || Number.isInteger(version);
 const flag = option === '--write-paired' ? '--write' : historical ? '--check' : option;
 if (process.argv.length > 3 || (flag && !['--check', '--shadow', '--write', '--unreviewed'].includes(flag))) {
-  throw new Error('Use --check, --check-v6, --check-v9 through --check-v21, --check-conversation, --check-paired, --write-paired, --shadow, --write, --unreviewed or no arguments.');
+  throw new Error('Use --check, --check-v6, --check-v9 through --check-v22, --check-conversation, --check-paired, --write-paired, --shadow, --write, --unreviewed or no arguments.');
 }
 
 const server = await createServer({
@@ -40,7 +40,8 @@ try {
       ...(version >= 18 && { warmPeers: true }),
       ...(version >= 19 && { familyFit: 'guarded' }),
       ...(version >= 20 && { maleCohort: 'balanced' }),
-      ...(version >= 21 && { partnerModel: 'contrast' }) })
+      ...(version >= 21 && { partnerModel: 'contrast' }),
+      ...(version >= 22 && { literary: 'matched' }) })
     : { inspect: production.inspectRecommendations, recommend: production.recommendNames, replay: production.replayRecommendations };
   const { evaluateRecommendations, evaluateJudgments } = await load('quality');
   const { splitPinyin } = await server.ssrLoadModule('/src/core/naming/phonetic.ts');
@@ -198,7 +199,7 @@ try {
   }
 
   const release = measure(engine, true);
-  const schema = conversation ? 7 : release.config.literary ? 22 : release.config.partnerModel ? 21
+  const schema = conversation ? 7 : release.config.synergyOrder ? 23 : release.config.literary ? 22 : release.config.partnerModel ? 21
     : release.config.maleCohort ? 20 : release.config.familyFit ? 19
     : release.config.warmPeers ? 18 : release.config.fineOrder ? 17 : release.config.styleGeneration ? 16
     : release.config.dailyOrder === 'supported' ? 15 : release.config.dailyOrder ? 14
