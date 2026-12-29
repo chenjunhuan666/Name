@@ -16,7 +16,7 @@ import {
   type NamingPersistenceData,
 } from '../core/storage/namingPersistence';
 import { initialNameFilters, type NameFilters } from './nameFilters';
-import { canPreviewWarm } from '../core/recommendation/filters';
+import { canPreviewWarm, defaultSort } from '../core/recommendation/filters';
 
 export interface NamingState extends NamingPersistenceData {
   inputMode: InputMode;
@@ -189,6 +189,9 @@ export function namingReducer(
       }
       if (nameFilters.mode === 'combined' || genderChanged) nameFilters.favoritePreference = undefined;
       if (!nameFilters.preferDistinct || genderChanged) nameFilters.styleExamples = undefined;
+      if (nameFilters.sortBy === 'element' && !state.analysis?.namingTendencies?.length) {
+        nameFilters.sortBy = defaultSort(nameFilters.mode, nameFilters.scoreWeights);
+      }
       return { ...state, nameFilters };
     }
     case 'SET_GENERATED_NAMES':

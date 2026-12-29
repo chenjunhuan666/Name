@@ -6,7 +6,8 @@ import { assessSemanticPair, assessSemanticPairRepair, assessSemanticPairV3 } fr
 import { classicWeightCost, defaultWeights, remainingWeightCost, withScoreWeights } from '../scoreWeights';
 import type { PairRequest } from './pairPool';
 import { wordReading } from './dailyOrder';
-import { assessNaturalness, withNaturalness, type NaturalnessAssessment } from './naturalness';
+import { assessNameReading, withNaturalness, type NaturalnessAssessment } from './naturalness';
+import { withWholeMeaning } from './wholeMeaning';
 
 export type RankingModel = NonNullable<PairSearchOptions['rankingModel']>;
 const semanticModels = { v2: assessSemanticPair, v3: assessSemanticPairV3, repair: assessSemanticPairRepair };
@@ -58,9 +59,14 @@ export function createCandidateScorer(
       skippedExpression = true;
       return;
     }
-    const naturalness = readings.get(given) ?? assessNaturalness(raw, surnameChar, conversationScoring);
-    readings.set(given, naturalness);
-    const name = withScoreWeights(withNaturalness(raw, naturalness), weights);
+    let naturalness = readings.get(given);
+    if (!naturalness) {
+      const reading = assessNameReading(raw, surnameChar, conversationScoring);
+      naturalness = reading.naturalness;
+      readings.set(given, naturalness);
+      if (request.wholeMeaning) cache.set(given, withWholeMeaning(raw, reading));
+    }
+    const name = withScoreWeights(withNaturalness(cache.get(given)!, naturalness), weights);
     return {
       name, naturalness,
       cost: weights ? remainingWeightCost(name.scoreBreakdown, weights) : 0,

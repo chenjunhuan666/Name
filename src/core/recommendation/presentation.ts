@@ -2,6 +2,7 @@ import { RARITY_LIMITS } from '../../config/namingScore';
 import { filterCharacters } from '../characters/characterRepository';
 import { collectStyleExamples } from './favoritePreference';
 import { gentleStyles } from './gentleStyle';
+import { isWholeStyle } from './wholeStyle';
 import type { RecommendationRequest } from './index';
 import { parseCharacterInput, type NameFilters } from './filters';
 import type { CharacterPronunciation, ClassicWork, ElementTendency, Gender, GeneratedName, NamingCharacter } from '../../types';
@@ -34,9 +35,12 @@ export function prepareRecommendation(
     query,
   });
   const includeCharacters = parseCharacterInput(filters.includeCharacters);
-  const usePartners = style !== '全部' && !includeCharacters.length && filters.classicPreference === 'none' &&
-    ((gender === 'male' && gentleStyles.includes(style)) ||
-      (gender === 'female' && (style === '儒雅' || style === '温润')));
+  const genderExpression = gender === 'male' ? 'masculine' : gender === 'female' ? 'feminine' : 'neutral';
+  const usePartners = style !== '全部' && (isWholeStyle(style, genderExpression)
+    ? includeCharacters.length < 2
+    : !includeCharacters.length && filters.classicPreference === 'none' &&
+      ((gender === 'male' && gentleStyles.includes(style)) ||
+        (gender === 'female' && (style === '儒雅' || style === '温润'))));
   return {
     ...library,
     surname,
@@ -54,7 +58,7 @@ export function prepareRecommendation(
       styles, excludeStyles: excludedStyles, rarityPreference,
       includeCharacters,
       excludeCharacters: parseCharacterInput(filters.excludeCharacters),
-      genderExpression: gender === 'male' ? 'masculine' : gender === 'female' ? 'feminine' : 'neutral',
+      genderExpression,
       classicPreference: filters.classicPreference,
     },
   };

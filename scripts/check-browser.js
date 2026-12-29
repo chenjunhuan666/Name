@@ -71,6 +71,53 @@ async (page) => {
     };
   };
 
+  // Run in a separate tab so the style selections don't change later fixtures.
+  const styles = await tab(monitor);
+  try {
+    await names(styles, '陈');
+    await first(styles).waitFor();
+    check(await styles.locator('.nameSortControl option[value="element"]').isDisabled(), '缺少八字仍可按五行适配排序');
+    await styles.locator('.characterFilters').getByRole('button', { name: '女宝', exact: true }).click();
+    const group = styles.locator('.filterGroup').filter({ has: styles.getByText('风格', { exact: true }) });
+    for (const style of ['中性', '简约', '大气', '书卷', '古典']) {
+      await group.getByRole('button', { name: style, exact: true }).click();
+      await styles.getByText('「' + style + '」按整名匹配。', { exact: false }).waitFor();
+      await styles.waitForFunction(() => window.batch?.length >= 30 &&
+        document.querySelector('.generatedNamesPanel')?.ariaBusy === 'false');
+      check(await cards(styles).count() === 30, style + ' 未填满第一页');
+      check(await styles.evaluate(() => [...document.querySelectorAll('.characterCard strong')]
+        .every((c) => window.batch.some((name) => name.givenName.includes(c.textContent)))), '本批用字与实际候选不同');
+      check(!await styles.getByText('以下为按相同条件自由组合', { exact: false }).count(), style + ' 意外回退');
+    }
+    await styles.locator('.nameClassicReference q').first().waitFor();
+    await first(styles).getByText('查看详情', { exact: false }).click();
+    await styles.locator('.explanationMore summary').click();
+    await styles.getByText('五行适配未评估。', { exact: true }).waitFor();
+    await styles.getByRole('button', { name: '专业解释', exact: true }).click();
+    await styles.getByText('未评估，基准分 70', { exact: false }).waitFor();
+    await styles.getByText(/整名组合语义分为 \d+ 分/).first().waitFor();
+    check(await styles.evaluate(() => window.batch.every((n) => n.semanticAssessment?.wholeMeaning &&
+      n.scoreExplanations.meaning.includes(n.semanticAssessment.wholeMeaning))), '整名评分缺少对应的语义说明');
+    check(!await styles.getByText('按当前八字五档倾向评估', { exact: false }).count(), '无八字仍显示个性化评分解释');
+    await styles.getByRole('link', { name: '返回姓名推荐' }).click();
+    await group.getByRole('button', { name: '自然', exact: true }).click();
+    await styles.getByRole('button', { name: /查看候补整名/ }).click();
+    const reserve = styles.locator('.reviewAlternatives .nameResultCard').first();
+    const reserveId = await reserve.getAttribute('id');
+    for (const back of ['history', 'link']) {
+      await reserve.getByText('查看详情', { exact: false }).click();
+      const link = styles.getByRole('link', { name: '返回姓名推荐' });
+      await link.waitFor();
+      if (back === 'history') await styles.goBack();
+      else await link.click();
+      await styles.waitForFunction((id) => document.activeElement?.id === id, reserveId);
+    }
+    await styles.getByRole('button', { name: '收起候补' }).click();
+    check(await cards(styles).count() === 30, '候补返回后无法收起或影响主名单');
+  } finally {
+    await styles.close();
+  }
+
   // Keep an unrelated package pending while selecting a source that has already arrived.
   const main = await tab(monitor);
   try {
@@ -308,6 +355,7 @@ async (page) => {
   }
 
   // A partial library is still the active batch until an explicit retry or scope change.
+  let ordinary;
   const partial = await tab(monitor);
   try {
     let failed = 0;
@@ -331,7 +379,7 @@ async (page) => {
     await partial.getByLabel('排序方式').selectOption('score');
     await partial.waitForFunction(() => window.jobs === 2 && window.lastResult === window.requests.at(-1).id &&
       document.querySelector('.generatedNamesPanel')?.ariaBusy === 'false');
-    const ordinary = await partial.evaluate(() => window.visible);
+    ordinary = await partial.evaluate(() => window.visible);
     releaseFirst();
     await partial.getByText(/部分典籍数据未加载/).waitFor();
     await partial.waitForFunction(() => window.batch?.some((item) => item.classic)
@@ -422,8 +470,14 @@ async (page) => {
     await names(interrupted, '陈');
     await interrupted.getByText(/部分典籍数据未加载/).waitFor();
     await interrupted.getByLabel('排序方式').selectOption('score');
-    const target = 'candidate-9648-4e50-7136'; // 陈乐然 only appears in the enriched top 30.
-    await interrupted.locator('#' + target).waitFor();
+    // Same surname and score sort as above. Require a real admission from
+    // the enriched batch without depending on a particular model's ranking.
+    await interrupted.waitForFunction(() => window.batch?.some((item) => item.classic) &&
+      window.requests.at(-1).id === window.lastResult &&
+      document.querySelector('.generatedNamesPanel')?.ariaBusy === 'false' &&
+      document.querySelectorAll('.nameResultCard').length === 30);
+    const target = await interrupted.evaluate((plain) => window.visible.find((id) => !plain.includes(id)), ordinary);
+    check(target, '索引缺包后未选到仅在典籍补充后进入前 30 的目标');
     const before = await interrupted.evaluate(() => window.jobs);
     await interrupted.locator('#' + target).getByText('查看详情', { exact: false }).click();
     await interrupted.locator('.conversationExamples dd').first().waitFor();
@@ -796,5 +850,5 @@ async (page) => {
     await damagedRecords.close();
   }
   check(!errors.length, errors.join('\n'));
-  return 'PASS: nested record isolation, stale dictionary fallback, refreshed favorite styles, partial worker patches, stale paths, cross-filter versions, stable retries, repeated detail return, exclusion limits, pending views and storage conflicts';
+  return 'PASS: whole-name styles, missing birth data, nested record isolation, stale dictionary fallback, refreshed favorite styles, partial worker patches, stale paths, cross-filter versions, stable retries, repeated detail return, exclusion limits, pending views and storage conflicts';
 }

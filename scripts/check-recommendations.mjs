@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import { loadRecommendationReview } from './lib/recommendation-review.mjs';
-import { checkExamples, digest, loadScenarios, signature } from './lib/recommendation-scenarios.mjs';
+import { checkExamples, digest, loadScenarios, signature, version26Config, version27Config, version28Config, version29Config, version30Config, version31Config, version32Config, version33Config, version34Config, version35Config } from './lib/recommendation-scenarios.mjs';
 import { measureVariety, sumVariety } from './lib/recommendation-variety.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -10,15 +10,15 @@ const reports = new URL('../docs/naming-benchmark/reports/', import.meta.url);
 const option = process.argv[2];
 const conversation = option === '--check-conversation';
 const paired = option === '--check-paired' || option === '--write-paired';
-const version = Number(/^--check-v(6|9|1[0-9]|2[0-2])$/u.exec(option)?.[1]);
+const version = Number(/^--check-v(6|9|1[0-9]|2[0-9]|3[012345])$/u.exec(option)?.[1]);
 const historical = conversation || paired || Number.isInteger(version);
 const flag = option === '--write-paired' ? '--write' : historical ? '--check' : option;
 if (process.argv.length > 3 || (flag && !['--check', '--shadow', '--write', '--unreviewed'].includes(flag))) {
-  throw new Error('Use --check, --check-v6, --check-v9 through --check-v22, --check-conversation, --check-paired, --write-paired, --shadow, --write, --unreviewed or no arguments.');
+  throw new Error('Use --check, --check-v6, --check-v9 through --check-v35, --check-conversation, --check-paired, --write-paired, --write, --shadow, --unreviewed or no arguments.');
 }
 
 const server = await createServer({
-  root, appType: 'custom', logLevel: 'error', server: { middlewareMode: true, watch: null, hmr: false },
+  root, appType: 'custom', logLevel: 'error', server: { middlewareMode: true, watch: null, hmr: false, ws: false },
 });
 
 try {
@@ -41,13 +41,28 @@ try {
       ...(version >= 19 && { familyFit: 'guarded' }),
       ...(version >= 20 && { maleCohort: 'balanced' }),
       ...(version >= 21 && { partnerModel: 'contrast' }),
-      ...(version >= 22 && { literary: 'matched' }) })
+      ...(version >= 22 && { literary: 'matched' }),
+      ...(version >= 23 && { synergyOrder: true }),
+      ...(version >= 24 && { balancedStyles: true }),
+      ...(version >= 25 && { wholeMeaning: true, surnameOrder: true }),
+      ...(version >= 26 && { styleQuality: true }),
+      ...(version >= 27 && { firstChoices: true }),
+      ...(version >= 28 && { styleImagery: true }),
+      ...(version >= 29 && { styleOrder: true }),
+      ...(version >= 30 && { classicalReading: true }),
+      ...(version >= 31 && { classicalAssociations: true }),
+      ...(version >= 32 && { styleDiversity: true }),
+      ...(version >= 33 && { structureOrder: true }),
+      ...(version >= 34 && { reviewChoices: true }),
+      ...(version >= 35 && { enrichStyles: true }) })
     : { inspect: production.inspectRecommendations, recommend: production.recommendNames, replay: production.replayRecommendations };
   const { evaluateRecommendations, evaluateJudgments } = await load('quality');
   const { splitPinyin } = await server.ssrLoadModule('/src/core/naming/phonetic.ts');
   const previous = JSON.parse(await readFile(new URL('recommendation-quality-v2.json', reports), 'utf8'));
   const review = await loadRecommendationReview(server, scenarios, evaluateJudgments, conversation,
-    !historical || version >= 16, !historical || version >= 19, !historical || version >= 23);
+    !historical || version >= 16, !historical || version >= 19, !historical || version >= 23,
+    !historical || version >= 24, !historical || version >= 25, !historical || version >= 26,
+    !historical || version >= 27, !historical || version >= 34, !historical || version >= 35);
   const refillSample = JSON.parse(await readFile(new URL('../recommendation-refill-sample-v1.json', reports), 'utf8'));
   const baseline = JSON.parse(await readFile(new URL('recommendation-quality-v5.json', reports), 'utf8'));
   const failures = [];
@@ -152,14 +167,17 @@ try {
     if (flag === '--unreviewed') {
       for (let i = 0; i < missing.length; i += 10) console.log(missing.slice(i, i + 10).join(' '));
     }
+    function head(lists, k) {
+      return review.summarize(Object.fromEntries(Object.entries(lists).map(([id, row]) => [id, row.order.slice(0, k)])));
+    }
     function summarizeLists(lists) {
-      const head = (k) => review.summarize(Object.fromEntries(Object.entries(lists)
-        .map(([id, row]) => [id, row.order.slice(0, k)])));
-      return { top10: head(10), top20: head(20), variety: sumVariety(lists) };
+      return { top10: head(lists, 10), top20: head(lists, 20), variety: sumVariety(lists) };
     }
     const ranking = { admission: summarizeLists(initial), recommended: summarizeLists(rankedLists) };
     const refill = { sampleSha256: digest(refillSample), male: measureRefill(orders, 'male'), female: measureRefill(orders, 'female') };
     return { config, totals, examples, cases, ranking, refill, unreviewed: missing.length,
+      ...(config.firstChoices && { top5: review.summarize(Object.fromEntries(Object.entries(orders)
+        .map(([id, order]) => [id, order.slice(0, 5)]))), dailyTop5: head(rankedLists, 5) }),
       top20: review.summarize(orders), naturalTop20: review.summarize(naturalOrders) };
   }
 
@@ -199,7 +217,12 @@ try {
   }
 
   const release = measure(engine, true);
-  const schema = conversation ? 7 : release.config.synergyOrder ? 23 : release.config.literary ? 22 : release.config.partnerModel ? 21
+  const schema = conversation ? 7 : release.config.distinguishStyles ? 36 : release.config.enrichStyles ? 35 : release.config.reviewChoices ? 34 : release.config.structureOrder ? 33 : release.config.styleDiversity ? 32 : release.config.classicalAssociations ? 31
+    : release.config.classicalReading ? 30 : release.config.styleOrder ? 29
+    : release.config.styleImagery ? 28 : release.config.firstChoices ? 27
+    : release.config.styleQuality ? 26 : release.config.wholeMeaning ? 25
+    : release.config.balancedStyles ? 24 : release.config.synergyOrder ? 23
+    : release.config.literary ? 22 : release.config.partnerModel ? 21
     : release.config.maleCohort ? 20 : release.config.familyFit ? 19
     : release.config.warmPeers ? 18 : release.config.fineOrder ? 17 : release.config.styleGeneration ? 16
     : release.config.dailyOrder === 'supported' ? 15 : release.config.dailyOrder ? 14
@@ -207,6 +230,35 @@ try {
     : release.config.gentleStyle ? 11 : release.config.masculineFit ? 10
     : release.config.refineOrder ? 9 : release.config.pairedRanking ? 8 : 6;
   const target = new URL('recommendation-quality-v' + schema + '.json', reports);
+  if (schema >= 27 && flag !== '--unreviewed') {
+    // Verify the original full orders before taking the same five positions.
+    const priorKey = 'v' + (schema - 1);
+    const prior = JSON.parse(await readFile(new URL('recommendation-quality-' + priorKey + '.json', reports), 'utf8'));
+    const defaults = production.inspectRecommendations({ surname: '', characters: [] }).diagnostics.config;
+    const old = createRecommendationEngine(schema === 36 ? version35Config(defaults) : schema === 35 ? version34Config(defaults) : schema === 34 ? version33Config(defaults) : schema === 33 ? version32Config(defaults) : schema === 32 ? version31Config(defaults) : schema === 31 ? version30Config(defaults)
+      : schema === 30 ? version29Config(defaults) : schema === 29 ? version28Config(defaults)
+      : schema === 28 ? version27Config(defaults) : version26Config(defaults));
+    const orders = {}, daily = {};
+    for (const { id, request, filters } of scenarios) {
+      const result = old.inspect(request, filters.mode);
+      const visible = visibleRecommendations(result.names, filters);
+      if (signature(result, visible).sha256 !== prior.cases[id].sha256) throw new Error(id + ' ' + priorKey + ' 排序变化');
+      orders[id] = visible.slice(0, 5).map((n) => n.fullName);
+      if (result.diagnostics.rows.some((r) => r.final) && filters.sortBy === 'recommended') daily[id] = orders[id];
+    }
+    release[priorKey] = { top5: review.summarize(orders), dailyTop5: review.summarize(daily) };
+    console.log('前五评阅', release[priorKey], release.top5, release.dailyTop5);
+    for (const key of ['top5', 'dailyTop5']) {
+      const before = release[priorKey][key], after = release[key];
+      if (before.scenarios !== after.scenarios || before.returned !== after.returned ||
+          before.coverage !== 1 || after.coverage !== 1 || after.good < before.good ||
+          (schema === 27 && after.good === before.good) ||
+          (schema === 28 && after.meanNdcg <= before.meanNdcg) ||
+          (schema >= 29 && after.meanNdcg < before.meanNdcg)) {
+        failures.push(key + ' 前五评阅覆盖、良好数量或排序未达标，基线 ' + priorKey);
+      }
+    }
+  }
   const styleExamples = ['思远', '书恒'];
   const usage = {
     median, p90, styleExamples,
@@ -241,6 +293,17 @@ try {
     }
   }
   if (failures.length) throw new Error(failures.join('\n'));
+  if (schema >= 26 && (flag === '--check' || flag === '--write')) {
+    const prior = JSON.parse(await readFile(new URL('recommendation-quality-v25.json', reports), 'utf8'));
+    const compare = (current, previous, label) => {
+      if (current.scenarios !== previous.scenarios || current.judged !== previous.judged ||
+          current.coverage !== 1 || current.good < previous.good) {
+        throw new Error(label + '评阅覆盖或良好及以上数量低于 V25');
+      }
+    };
+    compare(release.top20, prior.top20, '通用前二十');
+    compare(release.ranking.recommended.top10, prior.ranking.recommended.top10, '日常重排前十');
+  }
   if (flag === '--check') {
     const expected = JSON.parse(await readFile(target, 'utf8'));
     const ids = new Set([...Object.keys(expected.cases), ...Object.keys(release.cases)]);

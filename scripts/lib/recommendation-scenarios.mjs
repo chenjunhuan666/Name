@@ -8,7 +8,85 @@ export function digest(value) {
 
 // Continue checking the release defaults while replaying the exact
 // earlier configuration. Never run a new generator on a frozen subset.
-export function version22Config({ synergyOrder, ...prior }) {
+export function version35Config({ distinguishStyles, ...prior }) {
+  if (distinguishStyles !== true) throw new Error('风格复核配置漂移');
+  return prior;
+}
+
+export function version34Config(config) {
+  const { enrichStyles, ...prior } = version35Config(config);
+  if (enrichStyles !== true) throw new Error('整名候补配置漂移');
+  return prior;
+}
+
+export function version33Config(config) {
+  const { reviewChoices, ...prior } = version34Config(config);
+  if (reviewChoices !== true) throw new Error('候选质量复核配置漂移');
+  return prior;
+}
+
+export function version32Config(config) {
+  const { structureOrder, ...prior } = version33Config(config);
+  if (structureOrder !== true) throw new Error('单字与搭配结构配置漂移');
+  return prior;
+}
+
+export function version31Config(config) {
+  const { styleDiversity, ...prior } = version32Config(config);
+  if (styleDiversity !== true) throw new Error('推荐集中度与候补搭配配置漂移');
+  return prior;
+}
+
+export function version30Config(config) {
+  const { classicalAssociations, ...prior } = version31Config(config);
+  if (classicalAssociations !== true) throw new Error('古典原句与联想配置漂移');
+  return prior;
+}
+
+export function version29Config(config) {
+  const { classicalReading, ...prior } = version30Config(config);
+  if (classicalReading !== true) throw new Error('古典搭配及试读配置漂移');
+  return prior;
+}
+
+export function version28Config(config) {
+  const { styleOrder, ...prior } = version29Config(config);
+  if (styleOrder !== true) throw new Error('风格复排配置漂移');
+  return prior;
+}
+
+export function version27Config(config) {
+  const { styleImagery, ...prior } = version28Config(config);
+  if (styleImagery !== true) throw new Error('风格意象与首位比较配置漂移');
+  return prior;
+}
+
+export function version26Config(config) {
+  const { firstChoices, ...prior } = version27Config(config);
+  if (firstChoices !== true) throw new Error('整名审美与姓氏搭配配置漂移');
+  return prior;
+}
+
+export function version25Config(config) {
+  const { styleQuality, ...prior } = version26Config(config);
+  if (styleQuality !== true) throw new Error('风格与日常语感配置漂移');
+  return prior;
+}
+
+export function version24Config(config) {
+  const { wholeMeaning, surnameOrder, ...prior } = version25Config(config);
+  if (wholeMeaning !== true || surnameOrder !== true) throw new Error('整名语义或连姓排序配置漂移');
+  return prior;
+}
+
+export function version23Config(config) {
+  const { balancedStyles, ...prior } = version24Config(config);
+  if (balancedStyles !== true) throw new Error('整名风格与性别配置漂移');
+  return prior;
+}
+
+export function version22Config(config) {
+  const { synergyOrder, ...prior } = version23Config(config);
   if (synergyOrder !== true) throw new Error('协同排序默认配置漂移');
   return prior;
 }

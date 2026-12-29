@@ -198,4 +198,18 @@ describe('Phase 9 命名状态', () => {
     expect(restored.nameFilters).toEqual(initialNamingState.nameFilters);
     expect(restored.favorites).toHaveLength(1);
   });
+
+  it('未提供八字倾向时禁止落入禁用的 element 排序，有八字分析时允许按五行排序', () => {
+    const withoutBazi = namingReducer(initialNamingState, {
+      type: 'UPDATE_NAME_FILTERS',
+      payload: { sortBy: 'element' },
+    });
+    expect(withoutBazi.nameFilters.sortBy).toBe('recommended');
+
+    const withBazi = namingReducer(
+      { ...initialNamingState, bazi, analysis },
+      { type: 'UPDATE_NAME_FILTERS', payload: { sortBy: 'element' } },
+    );
+    expect(withBazi.nameFilters.sortBy).toBe('element');
+  });
 });

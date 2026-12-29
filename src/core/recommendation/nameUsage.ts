@@ -59,6 +59,14 @@ function everydayMeaning(text: string): string | undefined {
 // A few conventional formulas also have established personal readings.
 const ambiguous = new Set('可达 周全 焕新 立新 建国 国庆 清秀 清丽 清亮 苏宁 凯悦 大方 大宝'.split(' '));
 
+// Supplemental whole-word readings. A missing entry in the prose sample
+// is not proof of a personal reading. Never match a single constituent.
+const officeTerms = new Set('传真 邮件 短信 文件 发票 合同 印章 报表 快递'.split(' '));
+const descriptions = new Set('敏锐 灵敏 聪敏 机敏 敏捷 天真'.split(' '));
+export function competingMeaning(given: string) {
+  return officeTerms.has(given) ? 'office' : descriptions.has(given) ? 'description' : undefined;
+}
+
 // A short set of easy-to-mishear expressions. Compare both tones exactly,
 // never the tone-free keys used for spacing similar names.
 const everydaySounds = new Map([
@@ -158,9 +166,12 @@ export function nameUsageWarning(surname: string, givenName: string, reading?: R
 
 // A strong competing call is worth mentioning even for a requested name.
 // Do not feed this display notice back into the hard filter or score it twice.
-export function fullNameWarning(name: Pick<GeneratedName, 'surname' | 'givenName' | 'characters'>) {
+export function fullNameWarning(name: Pick<GeneratedName, 'surname' | 'givenName' | 'characters' | 'semanticAssessment'>) {
   const usage = nameUsageWarning(name.surname, name.givenName, name.characters);
   if (usage) return usage;
+  const reading = name.semanticAssessment?.wholeMeaning && competingMeaning(name.givenName);
+  if (reading === 'office') return `“${name.givenName}”是常见办公用语，单独称呼时容易被听成普通名词。`;
+  if (reading === 'description') return `“${name.givenName}”也常用来形容人的特点，建议连姓试读。`;
   const [first, last] = name.characters;
   const call = spokenCall(name.surname, first, last);
   return call && call.strength >= 2 ? call.detail + '。' : undefined;
@@ -176,10 +187,12 @@ export function reversesPhrase(surname: string, first: string, last: string) {
 export function nameUsagePriority(
   surname: string, givenName: string, required: readonly string[], reading?: Reading,
   language = readLanguage(surname.trim(), givenName),
+  wholeMeaning = false,
 ) {
   const usage = assessNameUsage(surname, givenName, reading, language);
-  if (!usage) return 'normal';
-  if (usage.kind === 'ambiguous' || usage.kind === 'sound' || usage.kind === 'alternative') return 'lower';
+  const competing = wholeMeaning && competingMeaning(givenName);
+  if (!usage && !competing) return 'normal';
+  if (competing !== 'office' && (!usage || usage.kind === 'ambiguous' || usage.kind === 'sound' || usage.kind === 'alternative')) return 'lower';
   // Only an explicit request for both characters can override avoidance.
   const requested = required.length === 2 && required[0] !== required[1]
     && required.every((char) => givenName.includes(char));

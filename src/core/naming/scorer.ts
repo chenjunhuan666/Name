@@ -87,7 +87,7 @@ function calculateElementScore(
   return Math.round((scores[0] + scores[1]) / 2);
 }
 
-function calculateMeaningScore(
+export function calculateMeaningScore(
   characters: [NamingCharacter, NamingCharacter],
   semantic?: SemanticPairAssessment,
 ): number {
@@ -239,7 +239,9 @@ function scoreNameInternal({
     score: roundToOneDecimal(weightedScore),
     scoreBreakdown,
     scoreExplanations: {
-      element: `按当前八字五档倾向评估名字中的${elements}。`,
+      element: tendencies?.length
+        ? `按当前八字五档倾向评估名字中的${elements}。`
+        : `未提供八字起名倾向，五行适配未评估。计算综合分时统一使用 ${ELEMENT_SCORE.fallback} 分作为基准。`,
       meaning: semantic
         ? `结合单字正向准入和组合语义评估：${semantic.notes.join('；')}。`
         : '仅按正向字库准入、字义与风格标注完整度评分。',

@@ -12,7 +12,7 @@ import { defaultWeights, isDefaultWeights, normalizeWeights, weightedScore, weig
 import { usesContemporaryStyle } from './everydayStyle';
 import { dailyPriority, wordReading } from './dailyOrder';
 import { fineOrderEnabled, fineProfile, MAX_SPACING_SHIFT, planFineOrder } from './fineOrder';
-import { baziElementAdjustment, type FinalRank } from './finalRanking';
+import { baziElementAdjustment, leadValue, type FinalRank } from './finalRanking';
 import { eraPenalty } from './eraContext';
 import type { NameFilters } from './filters';
 import type { inspectRecommendations, RecommendationRequest } from './index';
@@ -22,6 +22,22 @@ import { refinementPriority } from './partnerEvidence';
 import { headCost, masculineFitCost, preferenceMargin, REFILL_MARGIN } from './masculineQuality';
 import { visibleRecommendations } from './presentation';
 import { gentleContext, selectStyleSource } from './gentleStyle';
+import { CLASSICAL_MINIMUM, wholeStyleFit, wholeStyleSource } from './wholeStyle';
+import { assessWholeMeaning, meaningCost } from './wholeMeaning';
+import { assessNameReading } from './naturalness';
+import { calculateMeaningScore } from '../naming/scorer';
+import { styleQualityCost, styleEvidence } from './styleQuality';
+import { surnameFit } from './surnameUsage';
+import { additionalPairs, expandedStyle, familyContrast, firstChoiceCost } from './firstChoices';
+import { imageryAdjustment, imageryCost, styleSupplements } from './styleImagery';
+import { planStyleOrder } from './styleOrder';
+import { neutralAnchors, neutralSearchCost, refineStyleChoices, structurePlan, structureStyle } from './structureOrder';
+import { distinguishStyles } from './styleContrastOrder';
+import { eligibleAlternative, enrichStyle, focusStyle } from './styleEnrichment';
+import { exposureStyle, reserveCost } from './styleExposure';
+import { diversityPlans } from './styleDiversity';
+import { createClassicPhraseIndex } from '../classics/classicRepository';
+import { classicalPairs } from './classicalReading';
 
 type Inspection = ReturnType<typeof inspectRecommendations>;
 type Display = Pick<NameFilters, 'sortBy' | 'visibleLimit'>;
@@ -44,6 +60,14 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
     request.preference?.genderExpression === 'masculine' && (!request.scoreWeights || isDefaultWeights(expectedWeights));
   const hasMatch = guard && names.some((n) => masculineFitCost(n) === 0);
   const config = diagnostics.config;
+  const wholeMeaning = config.wholeMeaning && config.rankingModel === 'v2';
+  const styleQuality = config.styleQuality && config.balancedStyles && config.rankingModel === 'v2' &&
+    !required.length && isDefaultWeights(expectedWeights) && !request.preferDistinct && !request.styleSource?.preview &&
+    (diagnostics.stages[0]?.source === 'combined' || request.favoritePreference?.surname !== request.surname.trim()) &&
+    (!request.preference?.classicPreference || request.preference.classicPreference === 'none');
+  const surnameChar = request.surnameChar ?? request.characters.find(({ char }) => char === request.surname.trim());
+  const automatic = config.balancedStyles && diagnostics.stages.some((stage) => stage.source === 'everyday');
+  const whole = automatic ? wholeStyleSource(request.styleSource, request.preference) : undefined;
   const styleRequest = config.masculineFit && isDefaultWeights(expectedWeights)
     ? selectStyleSource(request.styleSource, request.preference, config) : undefined;
   const scope = source === 'everyday' ? styleRequest : undefined;
@@ -55,13 +79,103 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
       surnameEnding, styleRequest.gender,
       request.favoritePreference?.surname === request.surname.trim() || !!request.preferDistinct) : undefined;
   const gentle = scope && context;
-  const allowed = new Set((scope ? scope.eligible : request.characters).map(({ char }) => char));
+  const firstChoices = config.firstChoices && styleQuality && source === 'everyday';
+  const styleImagery = firstChoices && config.styleImagery && (request.preference?.styles.length ?? 0) <= 1;
+  const gender = request.preference?.genderExpression;
+  const classicalReading = config.classicalReading && config.styleOrder && styleImagery && whole?.style === '古典' &&
+    Boolean(request.classicWorks?.length);
+  const supplement = firstChoices && !gentle && gender && gender !== 'neutral' && expandedStyle(request.preference?.styles[0])
+    ? classicalReading ? classicalPairs(gender, createClassicPhraseIndex(request.classicWorks ?? []))
+      : styleImagery ? styleSupplements(gender, request.preference?.styles[0]) : additionalPairs(gender)
+    : undefined;
+  const allowed = new Set((whole?.eligible ?? scope?.eligible ?? request.characters).map(({ char }) => char));
   const violations: string[] = [];
+  if (whole && (source !== 'everyday' || result.matchedStyle !== whole.style)) violations.push('整名风格回退或标记不符');
   const fine = gentle && scope?.gender && config.dailyOrder === 'supported' && !request.preferDistinct &&
     request.favoritePreference?.surname !== request.surname.trim() &&
     fineOrderEnabled(request.preference, config.fineOrder, Boolean(config.synergyOrder));
+  const expectBalance = Boolean(
+    automatic &&
+    request.preference?.genderExpression === 'neutral' &&
+    !required.length &&
+    isDefaultWeights(expectedWeights) &&
+    request.favoritePreference?.surname !== request.surname.trim() &&
+    !request.preferDistinct &&
+    whole?.style !== '中性' &&
+    (!request.preference?.classicPreference || request.preference.classicPreference === 'none'),
+  );
+  let balancedCount = 0;
   const fineRows = new Map<number, NonNullable<FinalRank['fine']>>();
-  const fineOrigins = new Set<number>();
+  const fineOrigins = new Map<number, number>();
+  const origins = names.map((n, i) => (traces.get(n.givenName)?.styleFrom ?? i + 1) - 1);
+  const diversity = styleImagery && config.styleOrder && config.styleDiversity && !config.candidateSubset
+    ? exposureStyle(request.preference) : undefined;
+  if (diagnostics.reserve && !diversity) violations.push('候补搭配不符合当前筛选条件');
+  const structure = styleImagery && config.styleOrder && config.styleDiversity === true && config.structureOrder &&
+    !config.candidateSubset ? structureStyle(request.preference) : undefined;
+  const reference = diagnostics.neutralReference;
+  const supply = diagnostics.supply;
+  if (supply || result.alternatives) {
+    if (!config.enrichStyles || !config.reviewChoices || !focusStyle(structure)) {
+      violations.push('候补整名不符合筛选条件');
+    } else {
+      const used = new Set(names.map((n) => n.givenName));
+      for (const n of result.alternatives ?? []) {
+        if (used.has(n.givenName) || n.surname !== request.surname.trim() || !n.homophoneAssessment.safe ||
+            !eligibleAlternative(n, structure) || n.characters.some((c) => excluded.has(c.char) || !allowed.has(c.char))) {
+          violations.push('候补整名重复或未达到质量要求');
+        }
+        used.add(n.givenName);
+      }
+      if (supply) {
+        const admitted = enrichStyle(supply, structure, gender === 'neutral', surnameEnding);
+        const proposed = config.distinguishStyles && structure !== '中性'
+          ? distinguishStyles(admitted, admitted.map((_, i) => i), structure, gender === 'neutral', surnameEnding)
+            .map((id) => admitted[id]) : admitted;
+        if (proposed.length !== supply.origins.length || proposed.length < names.length ||
+            names.some((n, i) => proposed[i]?.givenName !== n.givenName || supply.origins[origins[i]] !== n.givenName)) {
+          violations.push('整名扩充顺序无法复算');
+        }
+      }
+    }
+  }
+  const wideReview = diversity || (config.reviewChoices && structure === '温润');
+  const anchors = reference?.length === 5 ? neutralAnchors(reference) : undefined;
+  if (reference && (structure !== '中性' || !anchors || diagnostics.reserve || reference[0].givenName !== names[0]?.givenName)) {
+    violations.push('中性候补与原名单不符');
+  }
+  const styleOrder = styleImagery && config.styleOrder && request.preference?.styles.length === 1 &&
+    (request.preference.styles[0] !== '中性' || !!diversity);
+  const full = request.limit === undefined || names.length < request.limit || request.limit >= GENERATOR_LIMITS.defaultResultLimit;
+  const beforeStyle = names.slice();
+  // A reserve promoted into the first five can be displaced again by
+  // the second review. Full lists must still reproduce every origin.
+  const repeatedReview = classicalReading && config.classicalAssociations && request.preference?.rarityPreference === 'balanced';
+  const valid = new Set(origins).size === names.length && origins.every((from, i) =>
+    Number.isInteger(from) && from >= 0 && (Math.floor(from / READING_GAP) === Math.floor(i / READING_GAP) ||
+      ((wideReview || (classicalReading && (i < 5 || from < READING_GAP || repeatedReview))) &&
+        from < Math.max(names.length, GENERATOR_LIMITS.defaultResultLimit))) &&
+    (!full || from < names.length) && (styleOrder || from === i));
+  if (!valid) violations.push('风格复排位置异常');
+  else if (full && styleOrder) {
+    origins.forEach((from, i) => { beforeStyle[from] = names[i]; });
+    const review = config.classicalAssociations ? { ending: surnameEnding } : undefined;
+    const initial = planStyleOrder(beforeStyle, request.preference, classicalReading, review);
+    const plans = !reference && diversity && config.styleDiversity === true && names.length >= 5
+      ? diversityPlans(beforeStyle, initial, diversity, gender === 'neutral', surnameEnding) : [{ order: initial }];
+    if (!supply && !plans.some(({ order }) => {
+      if (!structure) return order.every((from, i) => from === origins[i]);
+      const plan = structurePlan(beforeStyle, order, structure, gender === 'neutral', surnameEnding, anchors ? reference : undefined);
+      const reviewed = config.reviewChoices
+        ? refineStyleChoices(beforeStyle, plan.order, structure, gender === 'neutral', surnameEnding) : plan.order;
+      const final = config.distinguishStyles && config.reviewChoices && config.enrichStyles &&
+        (structure === '自然' || structure === '温润')
+        ? distinguishStyles(beforeStyle, reviewed, structure, gender === 'neutral', surnameEnding) : reviewed;
+      return (!reference || Number.isFinite(plan.value)) && final.every((from, i) => from === origins[i]);
+    })) {
+      violations.push('风格复排顺序无法复算');
+    }
+  }
   if (traces.size !== names.length || diagnostics.rows.length !== names.length) violations.push('轨迹数量不符');
 
   for (const [index, name] of names.entries()) {
@@ -91,8 +205,16 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
     }
     if (request.preferDistinct && required.length < 2 && request.styleExamples?.surname === name.surname &&
         request.styleExamples.sounds.has(soundKey(givenName))) fail('与风格参考同名或同音同调');
-    const additional = gentle?.isExtra(first, last);
-    const direct = pairContext.expression(first, last);
+    const supplied = !!supplement?.has(givenName);
+    const additional = gentle?.isExtra(first, last) || supplied;
+    const direct = supplied ? gender : pairContext.expression(first, last);
+    const target = request.preference?.genderExpression;
+    if (automatic && required.length < 2 && target && target !== 'neutral' &&
+        direct && direct !== 'neutral' && direct !== target) fail('自动推荐与指定性别不符');
+    if (whole && (wholeStyleFit(whole.style, characters[0], characters[1], direct, name.classic) === undefined ||
+        (whole.style === '古典' && (scoreBreakdown.modern ?? 0) < CLASSICAL_MINIMUM))) {
+      fail('整名搭配未达到所选风格条件');
+    }
     if (styleRequest?.gender && diagnostics.stages.some((s) => s.source === 'everyday') &&
         direct && direct !== 'neutral' && direct !== styleRequest.gender) fail('风格搭配与性别不符');
     if (source === 'everyday' && !pairContext.evidence(first, last) && !additional) fail('缺少顺序搭配记录');
@@ -107,7 +229,7 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
         readings.set(sound, [...positions, index]);
       }
     }
-    if (nameUsagePriority(name.surname, givenName, required, characters) === 'skip') fail('应避让的日常用语');
+    if (nameUsagePriority(name.surname, givenName, required, characters, undefined, wholeMeaning) === 'skip') fail('应避让的日常用语');
     const weights = weightsFor(name);
     if (NAMING_SCORE_DIMENSIONS.some(({ key }) => weights[key] !== expectedWeights[key])) fail('权重与请求不符');
     if (NAMING_SCORE_DIMENSIONS.some(({ key }) => !Number.isFinite(scoreBreakdown[key])) ||
@@ -116,6 +238,10 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
     if (!row) {
       fail('缺少入选轨迹');
       continue;
+    }
+    if (Boolean(row.supplemental) !== supplied || (supplied && (row.naturalness.score < 90 ||
+        scoreBreakdown.meaning < 86 || scoreBreakdown.phonetic < 90 || row.naturalness.expression > 0))) {
+      fail('新增搭配依据或质量不符');
     }
     // The upper bound already accounts for citations and era. The language
     // sub-signals overlap and are included once inside contextCost.
@@ -134,15 +260,46 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
     const tail = !diagnostics.retainedOriginal && row.selectionRank > STYLE_TAIL_START
       ? gentle?.tailCost?.(first, last, row.naturalness.score) : undefined;
     if (row.tailCost !== tail) fail('长列表风格比较无法复算');
+    if (wholeMeaning) {
+      const evidence = assessWholeMeaning(characters, assessNameReading(name, surnameChar, config.conversationScoring));
+      const saved = name.semanticAssessment;
+      if (!saved || saved.score !== evidence.score || saved.roleRelation !== evidence.roleRelation ||
+          saved.wholeMeaning !== evidence.wholeMeaning || calculateMeaningScore(characters, saved) !== scoreBreakdown.meaning) {
+        fail('整名语义或字义分无法复算');
+      }
+    }
+    const meaning = wholeMeaning && source === 'everyday' && !required.length && isDefaultWeights(expectedWeights)
+      ? meaningCost(name) : 0;
+    if ((row.meaningCost ?? 0) !== meaning) fail('整名语义排序无法复算');
+    const fit = styleQuality
+      ? styleQualityCost(name, pairContext.affinity(first, last), request.preference?.styles[0], source) : undefined;
+    const targetStyle = styleQuality && source === 'everyday' && request.preference?.styles.length === 1
+      ? request.preference.styles[0] : undefined;
+    const evidence = targetStyle && styleEvidence(characters[0], characters[1], targetStyle, Boolean(name.classic),
+      surnameEnding, surnameFit(name.surname, first, last).total);
+    if (fit !== row.styleQuality || evidence?.distance !== row.evidence?.distance ||
+        evidence?.cadence !== row.evidence?.cadence) fail('风格与语感排序无法复算');
+    const choice = firstChoices ? firstChoiceCost(name) + (diversity && diagnostics.reserve ? reserveCost(name, diversity) : 0)
+      + (anchors ? neutralSearchCost(name, anchors) : 0)
+      + (styleImagery ? imageryCost(name, targetStyle) : 0) : undefined;
+    const contrast = firstChoices ? familyContrast(characters[0], characters[1], targetStyle, surnameEnding,
+      surnameFit(name.surname, first, last).total, evidence?.distance, !!request.tendencies?.length) : undefined;
+    if (choice !== row.choiceCost || contrast !== row.contrast) fail('整名审美与姓氏搭配无法复算');
+    const theme = styleImagery && targetStyle
+      ? imageryAdjustment(characters[0], characters[1], targetStyle, surnameFit(name.surname, first, last).total, !!name.classic)
+      : undefined;
+    if (theme !== row.imageryAdjustment) fail('风格意象与用字位置无法复算');
     const priority = row.upperBound - row.contextCost - row.usageCost - row.styleCost - (assessment?.cost ?? 0) - (tail ?? 0)
-      - row.naturalnessCost - row.distinctCost - row.styleDiscount - row.partnerCost - row.fitCost - row.remainingWeightCost - row.spacingCost;
+      - row.naturalnessCost - row.distinctCost - row.styleDiscount - row.partnerCost - row.fitCost - row.remainingWeightCost - meaning
+      - (fit ?? 0) - (choice ?? 0) - row.spacingCost;
     if (guard && (pairContext.expression(first, last) === 'feminine' ||
         row.fitCost !== masculineFitCost(name) || (hasMatch && row.fitCost > 0))) fail('男宝搭配与性别协调判断不符');
     if (row.naturalness.score !== scoreBreakdown.modern) fail('整名语感与现代审美分不符');
     if (expectDaily && !row.final) fail('缺少日常使用比较记录');
     if (row.final) {
       const final = row.final;
-      if (fine && gentle && scope?.gender && final.daily && index < READING_GAP) {
+      const prior = origins[index];
+      if (fine && gentle && scope?.gender && final.daily && prior < READING_GAP) {
         const profile = fineProfile(name, final.orderCost, final.daily, gentle, scope.gender);
         const record = final.fine;
         if (!record || !Number.isInteger(record.from) || record.from < 1 || record.from > READING_GAP || fineRows.has(record.from) ||
@@ -150,18 +307,18 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
           fail('首屏细排依据无法复算');
         } else fineRows.set(record.from, record);
       } else if (final.fine) fail('超出首屏细排范围');
-      const from = final.fine?.from ?? final.spacingFrom ?? index + 1;
-      if (fineOrigins.has(from) || (final.spacingFrom !== undefined && (!fine || index < READING_GAP ||
-          !Number.isInteger(from) || Math.abs(from - index - 1) > MAX_SPACING_SHIFT || from === index + 1 ||
-          Math.floor((from - 1) / READING_GAP) !== Math.floor(index / READING_GAP)))) {
+      const from = final.fine?.from ?? final.spacingFrom ?? prior + 1;
+      if (fineOrigins.has(from) || (final.spacingFrom !== undefined && (!fine || prior < READING_GAP ||
+          !Number.isInteger(from) || Math.abs(from - prior - 1) > MAX_SPACING_SHIFT || from === prior + 1 ||
+          Math.floor((from - 1) / READING_GAP) !== Math.floor(prior / READING_GAP)))) {
         fail('首屏细排读音间隔调整异常');
       }
-      fineOrigins.add(from);
+      fineOrigins.set(from, prior);
       const daily = expectDaily ? dailyPriority(name, final, Boolean(request.preferDistinct),
         diagnostics.config.dailyOrder, request.preference?.genderExpression) : undefined;
       const initialRank = final.daily?.from ?? final.rank;
       const validOrigin = Number.isInteger(initialRank) && !dailyOrigins.has(initialRank) &&
-        Math.floor((initialRank - 1) / READING_GAP) === Math.floor(index / READING_GAP);
+        Math.floor((initialRank - 1) / READING_GAP) === Math.floor(prior / READING_GAP);
       if (daily ? !final.daily || !validOrigin ||
           Object.entries(daily).some(([key, value]) => value !== final.daily?.[key as keyof typeof daily]) : final.daily) {
         fail('日常使用或流行度判断无法复算');
@@ -200,7 +357,34 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
         const { from, order, protection } = final.refinement;
         const cost = protection === undefined ? 0 : headCost(name);
         if ((protection ?? 0) !== cost || !Number.isFinite(order) || Math.abs(order + cost - refinementPriority(name, final)) > 1e-8 ||
-            Math.floor((from - 1) / READING_GAP) !== Math.floor(((final.refill?.from ?? final.rank) - 1) / READING_GAP)) fail('组内细排无法复算');
+            Math.floor((from - 1) / READING_GAP) !== Math.floor(((final.refill?.from ?? prior + 1) - 1) / READING_GAP)) fail('组内细排无法复算');
+      }
+      if (final.lead) {
+        const { from, gain, against } = final.lead;
+        const other = names.find((item) => item.givenName === against);
+        const peer = traces.get(against)?.final?.lead;
+        if (!styleImagery || from < 1 || from > 5 || !Number.isInteger(from) || (gain > 0) !== (from > 1) ||
+            !Number.isFinite(gain) || Math.abs(gain) < 1.5 || (!other && (wideReview ? full : names.length >= READING_GAP)) ||
+            (other && (!peer || peer.against !== givenName || peer.gain !== -gain ||
+              Math.abs(leadValue(name, targetStyle) - leadValue(other, targetStyle) - gain) > 1e-8))) {
+          fail('前五名语感与意象比较无法复算');
+        }
+      }
+      if (final.balanced) {
+        balancedCount++;
+        const { from, against } = final.balanced;
+        const other = traces.get(against);
+        const promoted = prior < 5;
+        const oppositeDir = direct === 'masculine' ? 'feminine' : direct === 'feminine' ? 'masculine' : undefined;
+        if (!expectBalance || prior === 0 || prior >= READING_GAP || from < 2 || from > READING_GAP ||
+            promoted !== (from > 5) || !oppositeDir ||
+            ((full || other) && (!other?.final?.balanced || other.final.balanced.from !== prior + 1 ||
+              other.final.balanced.against !== givenName ||
+              pairContext.expression(other.givenName[0], other.givenName[1]) !== oppositeDir ||
+              (promoted && (other.naturalness.score - row.naturalness.score > 3 ||
+                other.final.priority - final.priority > 3 + 1e-8))))) {
+          fail('首屏性别均衡无法复算');
+        }
       }
     }
     if (!Number.isFinite(priority) || !Number.isFinite(row.priority) || Math.abs(priority - row.priority) > 1e-8) {
@@ -208,12 +392,14 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
     }
   }
 
+  if (balancedCount !== 0 && balancedCount !== 2 && !((wideReview ? !full : names.length < READING_GAP) && balancedCount === 1)) {
+    violations.push('首屏性别均衡互换数量异常');
+  }
   // A truncated view cannot reconstruct unseen syllables in the suffix.
-  if (fine && fineRows.size === Math.min(READING_GAP, names.length) && fineOrigins.size === names.length &&
-      (request.limit === undefined || names.length < request.limit || request.limit >= GENERATOR_LIMITS.defaultResultLimit)) {
+  if (valid && full && fine && fineRows.size === Math.min(READING_GAP, names.length) && fineOrigins.size === names.length) {
     const profiles = [...fineRows.values()].sort((a, b) => a.from - b.from);
-    const order = [...fineOrigins].map((position) => position - 1);
-    const original = order.map((_, i) => names[order.indexOf(i)]);
+    const order = [...fineOrigins].sort((a, b) => a[1] - b[1]).map(([position]) => position - 1);
+    const original = order.map((_, i) => beforeStyle[order.indexOf(i)]);
     if (original.some((name) => !name) ||
         planFineOrder(original, profiles).some((from, i) => order[i] !== from)) {
       violations.push('首屏成对偏好顺序无法复算');
@@ -227,7 +413,7 @@ export function evaluateRecommendations(request: RecommendationRequest, result: 
       ? eraPenalty(first, last, required, source === 'everyday' ? evidence?.strength : undefined) : 0;
     return {
       name, rank: index + 1, trace: traces.get(name.givenName), era,
-      recorded: Boolean(evidence || gentle?.isExtra(first, last)), warning: fullNameWarning(name),
+      recorded: Boolean(evidence || gentle?.isExtra(first, last) || supplement?.has(name.givenName)), warning: fullNameWarning(name),
     };
   });
   const head = rows.slice(0, 10);

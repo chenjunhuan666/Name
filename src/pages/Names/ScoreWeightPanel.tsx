@@ -6,7 +6,8 @@ import { useNaming } from '../../store/useNaming';
 import './ScoreWeightPanel.css';
 
 export function ScoreWeightPanel() {
-  const { state: { nameFilters }, dispatch } = useNaming();
+  const { state: { nameFilters, analysis }, dispatch } = useNaming();
+  const hasTendencies = Boolean(analysis?.namingTendencies?.length);
   const applied = nameFilters.scoreWeights ?? defaultWeights;
   const [draftState, setDraftState] = useState<{
     source: ScoreWeights;
@@ -47,7 +48,7 @@ export function ScoreWeightPanel() {
         event.preventDefault();
         if (normalized) apply(normalized);
       }}>
-        <p>「现代审美」会连姓评估自然度，考虑姓名搭配、日常用语和年代倾向。应用权重后按综合分排序，负面谐音等筛选仍然生效。</p>
+        <p>「现代审美」会连姓评估自然度，考虑姓名搭配、日常用语和年代倾向。{!hasTendencies && '当前未提供生辰四柱，五行方向统一按 70 基准分计入综合分。'}应用权重后按综合分排序，负面谐音等筛选仍然生效。</p>
         <div className="scoreWeightGrid">
           {NAMING_SCORE_DIMENSIONS.map(({ key, label }) => {
             const value = draft[key];

@@ -10,6 +10,8 @@ import { headCost, preferenceMargin, REFILL_MARGIN } from './masculineQuality';
 import { READING_GAP } from './selectNames';
 import type { GentleContext } from './gentleStyle';
 import { fineOrderEnabled, fineProfile, planFineOrder } from './fineOrder';
+import { firstChoiceCost } from './firstChoices';
+import { themeFit } from './styleImagery';
 
 export interface FinalRank {
   rank: number;
@@ -25,6 +27,8 @@ export interface FinalRank {
   comparison?: NonNullable<ReturnType<typeof compareCandidates>> & { from: number; against: string };
   refinement?: { from: number; order: number; protection?: number };
   refill?: { from: number; against: string; margin: number };
+  balanced?: { from: number; against: string };
+  lead?: { from: number; against: string; gain: number };
 }
 
 export function baziElementAdjustment(elementScore: number | undefined, hasTendencies: boolean): number {
@@ -40,6 +44,7 @@ function describe(
   distinct: boolean,
   gentle?: GentleContext,
   hasTendencies = false,
+  balanceGender = false,
 ) {
   const letters = name.characters;
   const readings = letters.map(({ pinyin }) => splitPinyin(pinyin));
@@ -63,6 +68,7 @@ function describe(
   };
   return {
     name, index, naturalness, basePriority, final, terms: new Set(letters.flatMap(meaningTerms)),
+    balanceGroup: balanceGender ? evidence?.gender : undefined,
     sounds: readings.map(({ plain }, i) => plain || letters[i].char),
     tones: letters.map(({ tone }) => tone).join('-'), ending: readings.at(-1)?.final,
   };
@@ -106,6 +112,9 @@ function improveGroup(list: Entry[], start: number, end: number, hasTendencies =
     if (!Object.values(before).some(Boolean)) continue;
     for (let right = end; right < Math.min(list.length, end + READING_GAP); right++) {
       const other = list[right];
+      // The selector has already balanced the ten-name window. Cross-window
+      // replacements should keep its mix while improving the individual names.
+      if (current.balanceGroup !== other.balanceGroup) continue;
       if (
         hasTendencies &&
         start === 0 &&
@@ -174,6 +183,7 @@ function compareBands(list: Entry[], hasTendencies = false) {
       if (moved.has(i) || current.index < start || current.index >= boundary) continue;
       for (let j = boundary; j < end; j++) {
         const other = list[j];
+        if (current.balanceGroup !== other.balanceGroup) continue;
         if (other.index < boundary || other.index >= end) continue;
         if (
           hasTendencies &&
@@ -317,7 +327,103 @@ function rankDaily(list: Entry[], distinct: boolean, policy: DailyOrder, gender?
   }
 }
 
+// The first ten already respect style and syllable spacing. Consider one
+// exchange across fifth place, with a clear improvement on both readings.
+function refineFirstFive(list: Entry[]) {
+  let best: { left: number; right: number; gain: number } | undefined;
+  const end = Math.min(READING_GAP, list.length);
+  for (let left = 0; left < Math.min(5, end); left++) {
+    const current = list[left];
+    const before = current.name.scoreBreakdown;
+    if (current.naturalness >= 94) continue;
+    for (let right = 5; right < end; right++) {
+      const next = list[right];
+      const after = next.name.scoreBreakdown;
+      if (next.balanceGroup !== current.balanceGroup || next.naturalness < current.naturalness + 2 ||
+          after.meaning < before.meaning || after.phonetic < before.phonetic ||
+          next.final.preferenceCost > current.final.preferenceCost ||
+          (next.final.elementAdjustment ?? 0) < (current.final.elementAdjustment ?? 0) ||
+          (next.final.daily?.usageCost ?? 0) > (current.final.daily?.usageCost ?? 0)) continue;
+      const gain = firstChoiceCost(current.name) - firstChoiceCost(next.name);
+      if (gain < 1 || (best && gain <= best.gain) || !canSwap(list, left, right) ||
+          !preservesVariety(list, left, right, 0, 5)) continue;
+      best = { left, right, gain };
+    }
+  }
+  if (!best) return;
+  const { left, right } = best;
+  [list[left], list[right]] = [list[right], list[left]];
+  list[left].final.rank = left + 1;
+  list[right].final.rank = right + 1;
+}
+
+// Only compare the five already chosen. A second matching image or a
+// coherent reading can break a near tie, never remove a candidate.
+export function leadValue(name: GeneratedName, style?: NamingPreference['styles'][number]) {
+  const { modern = 0, meaning, phonetic } = name.scoreBreakdown;
+  const fit = style ? themeFit(name.characters[0], name.characters[1], style) : 0;
+  const linked = name.semanticAssessment?.roleRelation === 'coherent';
+  return modern + Math.max(2 * fit, linked ? 2.5 : 0)
+    + Math.min(1, (meaning - 92) / 6) - Math.max(0, 98 - phonetic) / 3;
+}
+
+function refineLead(list: Entry[], style?: NamingPreference['styles'][number]) {
+  const head = list.slice(0, 5);
+  const values = head.map(({ name }) => leadValue(name, style));
+  const current = head[0];
+  let winner = 0;
+  for (let j = 1; j < head.length; j++) {
+    const next = head[j];
+    if (values[j] - values[0] < 1.5 || values[j] <= values[winner] ||
+        next.balanceGroup !== current.balanceGroup || next.naturalness < current.naturalness - 2 ||
+        next.final.preferenceCost > current.final.preferenceCost ||
+        (next.final.elementAdjustment ?? 0) < Math.min(0, current.final.elementAdjustment ?? 0) ||
+        (next.final.daily?.usageCost ?? 0) > (current.final.daily?.usageCost ?? 0) + 0.5 ||
+        !canSwap(list, 0, j)) continue;
+    winner = j;
+  }
+  if (!winner) return;
+  const gain = values[winner] - values[0];
+  const next = head[winner];
+  next.final.lead = { from: winner + 1, against: current.name.givenName, gain };
+  current.final.lead = { from: 1, against: next.name.givenName, gain: -gain };
+  [list[0], list[winner]] = [next, current];
+  next.final.rank = 1;
+  current.final.rank = winner + 1;
+}
+
+// A naturalness sort can put all the names of one expression first again.
+// Move at most one close alternative into the first five, keeping the same
+// ten names, the leading choice and every neighbouring sound gap.
+function balanceFirstFive(list: Entry[]) {
+  const head = list.slice(0, 5);
+  for (const missing of ['masculine', 'feminine']) {
+    if (head.some((entry) => entry.balanceGroup === missing)) continue;
+    const opposite = missing === 'masculine' ? 'feminine' : 'masculine';
+    if (head.filter((entry) => entry.balanceGroup === opposite).length < 3) continue;
+    for (let j = 5; j < Math.min(READING_GAP, list.length); j++) {
+      const next = list[j];
+      if (next.balanceGroup !== missing) continue;
+      for (let i = 4; i > 0; i--) {
+        const current = list[i];
+        if (current.balanceGroup !== opposite || current.naturalness - next.naturalness > 3 ||
+            current.final.priority - next.final.priority > 3 || !canSwap(list, i, j)) continue;
+        list[i] = next;
+        list[j] = current;
+        next.final.balanced = { from: j + 1, against: current.name.givenName };
+        current.final.balanced = { from: i + 1, against: next.name.givenName };
+        next.final.rank = i + 1;
+        current.final.rank = j + 1;
+        return;
+      }
+    }
+  }
+}
+
 interface RankingOptions {
+  styleImagery?: boolean;
+  firstChoices?: boolean;
+  balanceGender?: boolean;
   fineOrder?: boolean;
   femaleWarmFine?: boolean;
   dailyOrder?: DailyOrder;
@@ -335,9 +441,11 @@ interface RankingOptions {
 export function rankEveryday(
   names: readonly GeneratedName[], preference?: NamingPreference, trace?: Map<string, FinalRank>,
   { preferDistinct = false, pairedRanking = false, refineOrder = false, protectHead = false, masculineSupply = false,
-    gentle, dailyOrder, fineOrder, femaleWarmFine = false, hasTendencies = false }: RankingOptions = {},
+    gentle, dailyOrder, fineOrder, femaleWarmFine = false, hasTendencies = false, balanceGender = false,
+    firstChoices = false, styleImagery = false }: RankingOptions = {},
 ) {
-  const list = names.map((name, index) => describe(name, index, preference?.genderExpression ?? 'neutral', preferDistinct, gentle, hasTendencies));
+  const list = names.map((name, index) => describe(name, index, preference?.genderExpression ?? 'neutral',
+    preferDistinct, gentle, hasTendencies, balanceGender));
   for (let start = 0; start < list.length; start += READING_GAP) {
     const end = Math.min(start + READING_GAP, list.length);
     for (let swaps = 0; swaps < 2; swaps++) {
@@ -358,6 +466,9 @@ export function rankEveryday(
   if (masculineSupply) refillSecondBand(list);
   if (refineOrder && protectHead) protectFirstBand(list);
   if (dailyOrder) rankDaily(list, preferDistinct, dailyOrder, preference?.genderExpression);
+  if (firstChoices) refineFirstFive(list);
+  if (styleImagery) refineLead(list, preference?.styles[0]);
+  if (balanceGender) balanceFirstFive(list);
   if (gentle && preference && dailyOrder === 'supported' && fineOrderEnabled(preference, fineOrder, femaleWarmFine)) {
     const before = list.slice();
     const profiles = before.slice(0, READING_GAP).map(({ name, final }, index) => {

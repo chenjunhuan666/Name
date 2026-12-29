@@ -30,6 +30,10 @@ export function meaningTerms(item: NamingCharacter): readonly string[] {
   return sensesOf(item).terms;
 }
 
+export function meaningRoles(item: NamingCharacter) {
+  return sensesOf(item).roles;
+}
+
 type Senses = ReturnType<typeof describe>;
 
 function commonConcepts(a: Senses, b: Senses) {
@@ -157,6 +161,7 @@ export function assessNameContext(
     : relation === 'fragment' && !recorded ? 2 : 0;
   return {
     affinity, relation, redundancy, emphasis, wholeName, harmony, language, calling, echo, conversation, substitutes, support, routine,
+    sameSense, repetition,
     // All costs are nonnegative, so the lazy selector can still stop at
     // the current upper bound. Context can influence, never exclude, a name.
     penalty: (1 - affinity) * 2.25 + (1 - harmony) * 0.75 + wholeName + overlap + structure

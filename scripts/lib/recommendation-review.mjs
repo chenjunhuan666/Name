@@ -33,7 +33,8 @@ export function compareModernScores(panels, grades) {
 }
 
 export async function loadRecommendationReview(server, scenarios, evaluateJudgments, conversation = false,
-  generation = false, family = false, synergy = false) {
+  generation = false, family = false, synergy = false, wholeStyles = false, wholeMeaning = false, styleQuality = false,
+  firstChoices = false, reviewChoices = false, enrichment = false) {
   const [sample, review, supplement, rankingReview, distinctReview, popularityReview, refillReview, conversationReview,
     previous, config, { createCandidateScorer }] = await Promise.all([
     read('recommendation-sample-v1.json'), read('recommendation-review-v1.json'),
@@ -133,6 +134,18 @@ export async function loadRecommendationReview(server, scenarios, evaluateJudgme
   if (familyReview) addReview(familyReview);
   const synergyReview = synergy && await read('recommendation-review-synergy-v1.json');
   if (synergyReview) addReview(synergyReview);
+  const wholeStyleReview = wholeStyles && await read('recommendation-review-whole-styles-v1.json');
+  if (wholeStyleReview) addReview(wholeStyleReview);
+  const meaningReview = wholeMeaning && await read('recommendation-review-whole-meaning-v1.json');
+  if (meaningReview) addReview(meaningReview);
+  const qualityReview = styleQuality && await read('recommendation-review-style-quality-v1.json');
+  if (qualityReview) addReview(qualityReview);
+  const choices = firstChoices && await read('recommendation-review-first-choices-v1.json');
+  if (choices) addReview(choices);
+  const reviewed = reviewChoices && await read('recommendation-review-choices-v1.json');
+  if (reviewed) addReview(reviewed);
+  const calibration = enrichment && await read('recommendation-review-calibration-v1.json');
+  if (calibration) addReview(calibration);
   return {
     summary: { protocol: review.review, sha256: digest([sample, review]), unique: unique.size, fixed, before,
       supplemental: grades.size - unique.size, supplementSha256: digest(supplement),
@@ -140,7 +153,13 @@ export async function loadRecommendationReview(server, scenarios, evaluateJudgme
       refillSha256: digest(refillReview), ...(conversation && { conversationSha256: digest(conversationReview) }),
       ...(generationReview && { generationSha256: digest(generationReview) }),
       ...(familyReview && { familySha256: digest(familyReview) }),
-      ...(synergyReview && { synergySha256: digest(synergyReview) }) },
+      ...(synergyReview && { synergySha256: digest(synergyReview) }),
+      ...(wholeStyleReview && { wholeStyleSha256: digest(wholeStyleReview) }),
+      ...(meaningReview && { wholeMeaningSha256: digest(meaningReview) }),
+      ...(qualityReview && { styleQualitySha256: digest(qualityReview) }),
+      ...(choices && { firstChoicesSha256: digest(choices) }),
+      ...(reviewed && { reviewChoicesSha256: digest(reviewed) }),
+      ...(calibration && { calibrationSha256: digest(calibration) }) },
     summarize,
     unreviewed: (orders) => [...new Set(Object.entries(orders).flatMap(([id, order]) =>
       sample.cases[id].preview ? [] : order.filter((name) => !labels.has(name))))].sort((a, b) => digest(a).localeCompare(digest(b), 'en')),

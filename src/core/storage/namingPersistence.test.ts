@@ -491,6 +491,8 @@ describe('多标签页本地记录', () => {
     { characters: [{ ...name.characters[0], traditionalStrokes: [] }, name.characters[1]] },
     { scoreBreakdown: { ...name.scoreBreakdown, modern: {} } },
     { scoreExplanations: { ...name.scoreExplanations, modern: {} } },
+    { elementEvaluated: 'false' },
+    { semanticAssessment: { ...name.semanticAssessment, wholeMeaning: { bad: true } } },
     { classic: { display: '《诗经》', text: { bad: true } } },
     { classic: { display: {}, text: '清扬' } },
   ])('隔离详情字段异常的收藏和浏览记录，兼容缺少可选字段的旧快照 %#', async (fields) => {

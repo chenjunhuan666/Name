@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><link rel="icon" href="data:,"><title>听名 · 匿名取名盲选</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#203c36;background:#f6f6f0;font:15px/1.7 system-ui,'Microsoft YaHei',sans-serif}
+main{max-width:840px;padding:42px 24px 60px;margin:auto}h1,h2,strong{font-family:STSong,SimSun,serif}h1{font-size:34px;letter-spacing:2px;margin:2px 0 12px}h2{font-size:24px;margin:8px 0}
+small,.note{font-size:13px;color:#546c63}header,.row,.nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+button,select,.file{border:1px solid #b3c8bc;padding:8px 14px;font:inherit;color:inherit;border-radius:7px;background:transparent;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}button:not(:disabled):hover,.file:hover{background:#e2ede6}
+:focus-visible{outline:3px solid #b07635;outline-offset:3px}.nav{justify-content:start;margin:18px 0 0}
+[aria-pressed=true],.primary{background:#235f51!important;color:white;border-color:#235f51}
+#bar{display:block;accent-color:#286951;height:6px;width:100%;margin:12px 0 22px;border:0}
+section{border-top:1px solid #b8c8be;padding-top:18px;margin-top:20px}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0 12px}
+.pick{padding:24px 12px;background:#fffefa;border-color:#cfdbd0;text-align:center;line-height:1.9}
+.pick span,.pick strong{display:block}.pick strong{font-size:clamp(25px,5vw,40px);font-weight:500;letter-spacing:.09em;margin:10px 0}
+.pick[aria-pressed=true]{background:#e3eee7!important;color:#154c3c;box-shadow:inset 0 0 0 1px #286b55}
+#results{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}th,td{padding:9px;text-align:right;border-bottom:1px solid #d0dcd4}th:first-child,td:first-child{text-align:left}
+#notice{color:#884323;white-space:pre-wrap;overflow-wrap:anywhere}input[type=file]{max-width:100%;display:block;font:inherit;width:100%}
+details{margin-top:20px}summary{cursor:pointer}#progress{color:#2b6558}.muted{color:#526c64}.kicker{font-size:12px;letter-spacing:3px;color:#266552}
+@media(max-width:560px){main{padding:24px 14px}h1{font-size:28px}.pick{padding:17px 6px;font-size:13px}.pairs{gap:8px}.nav{gap:6px}button,select{padding:8px 10px;font-size:14px}td,th{font-size:13px;padding:6px}.pick strong{letter-spacing:0}}
+</style></head>
+<body><main>
+<header><div><div class="kicker">姓名推荐　/　离线评阅</div><h1>听一听，选一个</h1></div><button id="switch">汇总答卷</button></header>
+<div class="note">先连姓读一遍，再看日常称呼。每组来自同一姓氏、性别和风格。左右随机，作答时不显示版本、分数或排名。</div>
+<section id="quiz">
+<div class="row"><b id="context"></b><span id="progress"></span></div>
+<progress id="bar"></progress>
+<div id="prompt">更喜欢哪一个名字？</div>
+<div class="pairs"><button class="pick" id="left"></button><button class="pick" id="right"></button></div>
+<div class="row"><div><button id="tie">相当</button> <button id="neither">都不选</button></div>
+<label>理由（可选） <select id="reason"><option value="">暂不填</option></select></label></div>
+<div class="nav"><button id="back">上一题</button><button id="skip">稍后再选</button><button id="next" class="primary">下一题</button></div>
+<p class="note" id="guide">选好后点下一题。每轮交替展示不同风格，先完成 16 题即可导出阶段结果。可跳过，不计入票数。</p>
+</section>
+<section id="summary" hidden>
+<h2>偏好汇总</h2><div id="overview"></div><div id="results"></div>
+<p class="note">仅汇总当前答卷及导入的有效答卷。偏好占比只计算明确选了一侧的票，平票和都不选单列。每份答卷是一次匿名会话，同一人多次新建答卷无法识别。统计不会自动修改引擎权重。</p>
+<label>合并其他答卷，可多选文件<input id="merge" type="file" accept=".json,application/json" multiple></label>
+<p class="note">同一答卷重复导入不重复计票。新增答案可追加。如修改了已有答案，请重新打开页面后只导入最新版。</p>
+<button id="csv">导出汇总 CSV</button>
+</section>
+<section>
+<div class="row"><button id="save">导出本次答卷</button><button id="resume">继续已保存的答卷</button></div>
+<div id="personal" hidden>
+<button id="profile">导出我的偏好</button>
+<p class="note">可在姓名推荐页导入个人偏好。只包含自己的选择，不包含汇总票数。偏好文件按名字记录选择，续答请另存本次答卷。</p>
+</div>
+<input id="restore" type="file" accept=".json,application/json" hidden style="display:none">
+<div id="notice" role="status"></div>
+<p class="note">本页可离线使用。答卷仅保存在当前页面内，关闭或刷新前请导出。继续答卷会恢复题序、左右位置、选择和理由。请勿把自己的答卷当作空白题库发给其他评阅人。</p>
+</section>
+</main><script>
+/* REVIEW_DATA */
+const engine=preferenceReview(deck);
+const $=id=>document.getElementById(id);
+const el=(parent,tag,label)=>{const item=document.createElement(tag);item.textContent=label;parent.append(item);return item};
+const votes=new Map();
+let answer=engine.start(),at=0,dirty=false;
+const labels={male:'男宝',female:'女宝',all:'不限性别'};
+const buttons=['left','right','tie','neither'].map($);
+function notify(message=''){$('notice').textContent=message}
+function count(){return answer.cards.filter(c=>c.choice).length}
+function redraw(){
+ const card=answer.cards[at],row=deck.pairs[card.index],n=count();
+ $('context').textContent=row.style+' · '+labels[row.gender]+' · '+row.surname+'姓';
+ $('progress').textContent='第 '+(at+1)+' / '+answer.cards.length+' 题　已选 '+n;
+ $('bar').max=answer.cards.length;$('bar').value=n;
+ for(const [i,btn] of buttons.entries()){
+  btn.setAttribute('aria-pressed',String(card.choice===engine.choices[i]));
+  if(i>1)continue;
+  const given=row.names[card.flip?1-i:i],full=row.surname+given;
+  btn.replaceChildren();el(btn,'span',i?'乙':'甲');el(btn,'strong',full);
+  el(btn,'span','你好，我叫'+full+'。');el(btn,'span',given+'，我们走吧。');
+ }
+ $('reason').value=card.reason;$('reason').disabled=!card.choice;
+ $('back').disabled=at===0;$('next').disabled=!card.choice;
+ $('next').textContent=n===answer.cards.length?'查看汇总':'下一题';
+ $('skip').disabled=n===answer.cards.length;$('save').disabled=!n;
+ $('personal').hidden=!(deck.version>=35);$('profile').disabled=!n;
+}
+for(const reason of engine.reasons)el($('reason'),'option',reason);
+buttons.forEach((b,i)=>{b.onclick=()=>{const c=answer.cards[at];if(c.choice!==engine.choices[i])c.reason='';c.choice=engine.choices[i];dirty=true;notify();redraw()}});
+$('reason').onchange=()=>{answer.cards[at].reason=$('reason').value;dirty=true};
+$('back').onclick=()=>{at--;redraw()};
+function advance(){
+ for(let n=1;n<=answer.cards.length;n++){const i=(at+n)%answer.cards.length;if(!answer.cards[i].choice){at=i;redraw();return}}
+ toggle(true);
+}
+$('skip').onclick=advance;$('next').onclick=advance;
+function result(){
+ const records=new Map(votes);
+ if(count())records.set(answer.session,answer);
+ const stats=engine.tally(records);
+ $('overview').textContent=stats.sessions+' 份答卷 · 覆盖 '+stats.covered+' / '+deck.pairs.length+' 组';
+ $('results').replaceChildren();$('csv').disabled=!stats.sessions;
+ if(!stats.sessions){el($('results'),'p','暂无有效选择。可先作答，或导入其他评阅人的答卷。');return}
+ const table=el($('results'),'table',''),head=el(table,'tr','');
+ const version=deck.version??33;
+ for(const s of ['范围','V'+(version-1),'V'+version,'相当','都不选','V'+version+' 偏好占比'])el(head,'th',s);
+ for(const [key,row] of Object.entries(stats.groups)){
+   const tr=el(table,'tr',''),decisive=row[0]+row[1];
+   for(const s of [key,...row,decisive?(100*row[1]/decisive).toFixed(1)+'%':'—'])el(tr,'td',s);
+ }
+ if(stats.agreement){
+   el($('results'),'h2','盲选与日常自然度评分');
+   el($('results'),'p','仅统计明确选边且双方都有分数的题目。同分单列，一致率按选高分的票数除以高低分选择总票数计算。');
+   const t=el($('results'),'table',''),h=el(t,'tr','');
+   for(const s of ['范围','选高分','选低分','同分','一致率'])el(h,'th',s);
+   for(const [key,row] of Object.entries(stats.agreement)){
+     const tr=el(t,'tr',''),n=row[0]+row[1];
+     for(const s of [key,...row,n?(100*row[0]/n).toFixed(1)+'%':'—'])el(tr,'td',s);
+   }
+ }
+ if(stats.highScores?.length){
+   el($('results'),'h2','高分名字复核');
+   el($('results'),'p','仅列出已作答且自然度达到 95 分的名字。选择另一项只说明相对偏好。都不选单列，按题统计，不能用少量答卷推断大众认可度。');
+   const t=el($('results'),'table',''),h=el(t,'tr','');
+   for(const s of ['姓名与条件','分数','选中','选另一项','相当','都不选'])el(h,'th',s);
+   for(const row of stats.highScores){
+     const tr=el(t,'tr',''),gender={male:'男宝',female:'女宝',all:'不限性别'}[row.gender];
+     const label=row.surname+row.name+' · '+row.style+' · '+gender+'（对照'+row.surname+row.other+'）';
+     for(const s of [label,row.score,row.picked,row.alternative,row.tied,row.neither])el(tr,'td',s);
+   }
+ }
+}
+function toggle(summary){$('quiz').hidden=summary;$('summary').hidden=!summary;$('switch').textContent=summary?'返回盲选':'汇总答卷';notify();if(summary)result();else redraw()}
+$('switch').onclick=()=>toggle($('summary').hidden);
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('save').onclick=()=>{download('取名盲选-'+answer.session+'.json',JSON.stringify(answer),'application/json');dirty=false;notify('答卷已生成，请保留下载的 JSON 文件。')};
+$('profile').onclick=()=>download('取名个人偏好.json',JSON.stringify(engine.profile(answer)),'application/json');
+$('csv').onclick=()=>download('取名盲选汇总.csv','\ufeff'+[...$('results').querySelectorAll('tr')].map(tr=>[...tr.cells].map(td=>td.textContent).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+$('resume').onclick=()=>$('restore').click();
+async function readAnswer(file){if(file.size>500000)throw Error('答卷文件过大');return engine.validate(JSON.parse(await file.text()))}
+$('restore').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+  const loaded=await readAnswer(file);
+  if(dirty&&!confirm('当前答卷有未导出的选择，确定要切换答卷吗？'))return;
+  if(votes.has(loaded.session))throw Error('该答卷已经并入汇总，请在新页面继续作答');
+  answer=loaded;dirty=false;at=Math.max(0,answer.cards.findIndex(c=>!c.choice));toggle(false);notify('已恢复 '+count()+' 题。');
+ }catch(error){notify('无法继续答卷。'+error.message)}
+};
+$('merge').onchange=async e=>{
+ const files=[...e.target.files];e.target.value='';let added=0,duplicate=0;const errors=[];
+ for(const file of files)try{
+  const record=await readAnswer(file);
+  if(answer.session===record.session){duplicate++;continue}
+  if(engine.collect(votes,record))added++;else duplicate++;
+ }catch(error){errors.push(file.name+' · '+error.message)}
+ result();notify('已载入或更新 '+added+' 份，忽略重复 '+duplicate+' 份，拒绝 '+errors.length+' 份。'+errors.join(' / '));
+};
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+redraw();
+</script></body></html>

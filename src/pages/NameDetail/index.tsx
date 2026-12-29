@@ -10,6 +10,7 @@ import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
 import { daoistAudio } from '../../core/audio/daoistAudio';
 import { savedNameExplanations } from '../../core/explanation/savedNameExplanations';
 import { exportDaoistNameScroll } from '../../core/export/nameScrollExporter';
+import { classicalAssociation } from '../../core/recommendation/classicalAssociations';
 import type { NameDetailResponse } from '../../core/recommendation/workerProtocol';
 import { weightsFor } from '../../core/scoreWeights';
 import {
@@ -33,6 +34,7 @@ export function NameDetailPage() {
   const snapshot = navigation?.record === 'favorite' ? favorite : navigation?.record === 'recent' ? recent : undefined;
   const name = snapshot ?? current ?? favorite ?? recent;
   const weights = name && weightsFor(name);
+  const association = name && classicalAssociation(name);
   const isFavorite = state.favorites.some(
     ({ name: favorite }) => favorite.id === nameId,
   );
@@ -141,7 +143,9 @@ export function NameDetailPage() {
                 }
                 setExportStatus('saving');
                 const matchesCurrentSession =
-                  Boolean(state.bazi) && state.surname.trim() === name.surname;
+                  name.elementEvaluated !== false &&
+                  Boolean(state.bazi) &&
+                  state.surname.trim() === name.surname;
                 void exportDaoistNameScroll(
                   name,
                   daoistTheme.getTheme(),
@@ -308,6 +312,7 @@ export function NameDetailPage() {
         </div>
         <div className="scoreBreakdownList">
           {NAMING_SCORE_DIMENSIONS.map((dimension) => {
+            const unavailable = dimension.key === 'element' && name.elementEvaluated === false;
             const dimensionScore =
               name.scoreBreakdown[dimension.key] ??
               (dimension.key === 'modern' ? 80 : 0);
@@ -317,12 +322,12 @@ export function NameDetailPage() {
                 <div>
                   <strong>{dimension.label}</strong>
                   <span>
-                    权重 {weights?.[dimension.key] ?? dimension.weight}% · {dimensionScore} 分
+                    权重 {weights?.[dimension.key] ?? dimension.weight}% · {unavailable ? '未评估' : `${dimensionScore} 分`}
                   </span>
                 </div>
-                <div className="scoreBar" aria-hidden="true">
+                {!unavailable && <div className="scoreBar" aria-hidden="true">
                   <i style={{ width: `${dimensionScore}%` }} />
-                </div>
+                </div>}
                 <p>
                   {name.scoreExplanations[dimension.key] ??
                     '旧版收藏记录未包含该维度，展示中性基准分。'}
@@ -332,33 +337,35 @@ export function NameDetailPage() {
           })}
         </div>
           </section>
-
-          <section className="classicReferencePanel contentCard">
-        <p className="eyebrow">
-          {name.classic
-            ? `${name.classic.level === 'C' ? '意象化用' : name.classic.level === 'B' ? '同句用字' : '原文连用'} · ${name.classic.level ?? 'A'}级`
-            : '国学出处'}
-        </p>
-        {name.classic ? (
-          <>
-            <h2>{name.classic.display}</h2>
-            <p className="classicReferenceMeta">
-              {name.classic.author ? `作者：${name.classic.author}` : '作者未详'}
-            </p>
-            <blockquote>{name.classic.text}</blockquote>
-            <p>{name.scoreExplanations.classic}</p>
-          </>
-        ) : (
-          <>
-            <h2>未发现可核对典籍关联</h2>
-            <p>
-              当前语料中未发现 A/B 级原文关联或经人工登记的 C 级意象关联，因此不生成篇名、作者或原文。
-            </p>
-          </>
-        )}
-          </section>
         </>
       ) : null}
+      {(association || (!advancedExplanations && details)) && (
+        <section className="classicReferencePanel contentCard">
+          <p className="eyebrow">
+            {name.classic
+              ? `${name.classic.level === 'C' ? '意象化用' : name.classic.level === 'B' ? '同句用字' : '原文连用'} · ${name.classic.level ?? 'A'}级`
+              : '国学出处'}
+          </p>
+          {name.classic ? (
+            <>
+              <h2>{name.classic.display}</h2>
+              <p className="classicReferenceMeta">
+                {name.classic.author ? `作者：${name.classic.author}` : '作者未详'}
+              </p>
+              <blockquote>{name.classic.text}</blockquote>
+              {association && <p className="classicReferenceMeta"><strong>{association.kind}提示</strong> · {association.note}</p>}
+              <p>{name.scoreExplanations.classic}</p>
+            </>
+          ) : (
+            <>
+              <h2>未发现可核对典籍关联</h2>
+              <p>
+                当前语料中未发现 A/B 级原文关联或经人工登记的 C 级意象关联，因此不生成篇名、作者或原文。
+              </p>
+            </>
+          )}
+        </section>
+      )}
       <div className="pageActions">
         <Link className="secondaryButton" to="/names" state={{ returnNameId: name.id }}>
           返回姓名推荐

@@ -7,7 +7,20 @@
 推荐页默认展示「日常搭配」，结合连姓读音、整名自然度、当代搭配与跨姓分布进行筛选与首屏精排，并支持切换「自由组合」、自定义八项评分权重、指定包含/排除字、收藏偏好参考及八类典籍 A/B/C 分级出处。
 
 - 推荐计算与语料索引已独立运行于 Web Worker（逻辑代码与静态语料分包缓存），避免阻塞主线程。
-- 各版本（V1–V23）推荐策略细则、语料构建与对照实验数据已归档至 [`docs/recommendation-history.md`](docs/recommendation-history.md)。
+- V24 的中性、简约、古典等风格按双字名判断。只填姓氏时，五行适配显示为未评估，综合分沿用 70 分基准。查看[九种风格的 V23 与 V24 实测对照](docs/naming-benchmark/reports/whole-styles-v24.md)。
+- V25 在字义评分中加入字序、意象与连姓后的歧义。默认推荐也参考姓氏与两字的搭配、音调和收音。查看[九种风格的 V24 与 V25 对照及跨姓重合率](docs/naming-benchmark/reports/whole-meaning-v25.md)。
+- V26 用释义、笔画、出处和实际搭配区分同姓的九种风格，同时考虑日常语感。查看[各风格的 V25 与 V26 前五对照、同姓跨风格及跨姓重合率](docs/naming-benchmark/reports/style-quality-v26.md)。
+- V27 在日常搭配中复核前五名的语义和连读，强化默认、温润、古典的姓氏搭配，按当代实际用例补充双字名。查看[各风格的 V26 与 V27 前五对照及三十姓重合统计](docs/naming-benchmark/reports/first-choices-v27.md)。
+- V28 在前五名中复核首选，结合两字释义辨别自然、儒雅和温润，按姓氏和用字位置区分中性推荐，并从已有女名样本补入搭配。查看[各风格的 V27 与 V28 前五对照及三十姓统计](docs/naming-benchmark/reports/style-imagery-v28.md)。
+- V29 在前十名中复核前五和首选，减轻同姓跨风格首选重合，优先补足低分位置，温润更看重性情与感受。默认和中性沿用 V28 排序。查看[各风格的 V28 与 V29 前五对照及三十姓统计](docs/naming-benchmark/reports/style-order-v29.md)。
+- V30 为古典风格补入有同序姓名记录和原句依据的搭配，比较出处、连姓试读及前五审美。查看[古典搭配与其他风格的 V29、V30 前五对照](docs/naming-benchmark/reports/classical-reading-v30.md)。
+- V31 在古典前五中复核原句断词、人物与词语联想。姓名详情保留原文和出处等级，并注明提示依据。查看[三十姓各风格的 V30 与 V31 对照](docs/naming-benchmark/reports/classical-associations-v31.md)。
+- V32 为儒雅、自然、中性补充候选搭配，在保留整名评分和读音间隔的前提下，减少反复占据前五的名字。查看[三十姓各风格的 V31 与 V32 对照](docs/naming-benchmark/reports/style-diversity-v32.md)。
+- V33 统计首尾用字和搭配结构的重复程度，为中性补充有整名记录的候选。查看[三十姓各风格的 V32 与 V33 前五对照](docs/naming-benchmark/reports/style-structure-v33.md)和[真人盲选与答卷汇总方法](docs/recommendation-history.md#真人盲选)。
+- V34 减少自然、温润的高频用字，复核中性前十。姓名推荐页支持先盲选再应用个人排序，原始分数保留。查看[三十姓各风格的 V33 与 V34 前五对照](docs/naming-benchmark/reports/style-preferences-v34.md)和[个人排序及离线验证方法](docs/recommendation-history.md#v34-个人盲选与三种风格复核)。
+- V35 允许在姓名推荐页导入、导出个人偏好。自然、温润和中性增设独立的整名候补。查看[三十姓各风格的 V34 与 V35 前五对照](docs/naming-benchmark/reports/style-calibration-v35.md)和[偏好适用范围与候补规则](docs/recommendation-history.md#v35-个人偏好与整名候补)。
+- V36 支持多轮个人盲选，分别显示高分但明确不选的名字和相对偏好。自然和温润会复核意象与跨风格重复。查看[三十姓各风格的 V35 与 V36 前五对照](docs/naming-benchmark/reports/style-distinction-v36.md)和[个人学习范围与验证方法](docs/recommendation-history.md#v36-个人偏好学习与风格区分)。
+- 各版本（V1–V36）推荐策略细则、语料构建与对照实验数据已归档至 [`docs/recommendation-history.md`](docs/recommendation-history.md)。
 - 历史版本回归核验仍可通过 `node scripts/check-recommendations.mjs --check-v<N>` 直接运行。
 
 ## 项目背景
@@ -67,6 +80,16 @@ pnpm run runtime:check
 pnpm run build
 pnpm run notices:check
 pnpm run benchmark:recommendation:check
+pnpm run benchmark:recommendation:style-quality:check
+pnpm run benchmark:recommendation:first-choices:check
+pnpm run benchmark:recommendation:style-imagery:check
+pnpm run benchmark:recommendation:style-order:check
+pnpm run benchmark:recommendation:classical:check
+pnpm run benchmark:recommendation:associations:check
+pnpm run benchmark:recommendation:diversity:check
+pnpm run benchmark:recommendation:exposure:check
+pnpm run benchmark:recommendation:whole-meaning:check
+pnpm run benchmark:recommendation:whole-styles:check
 pnpm run data:manifest:v2:check
 pnpm run data:check:naming-review-queue
 pnpm run data:check:naming-benchmark

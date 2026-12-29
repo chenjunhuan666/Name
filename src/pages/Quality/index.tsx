@@ -65,6 +65,12 @@ export function QualityPage() {
             <h2>入选 {result.names.length} 个，展示 {rows.length} 个</h2>
             <p>{stages.map(({ source, candidates, selected }) =>
               sourceNames[source] + '从 ' + candidates + ' 个候选组合中选出 ' + selected + ' 个').join('，回退至')}</p>
+            {result.diagnostics.neutralReference && (
+              <p>本次采用中性候补名单。保留原首选，并复查整名记录、用字集中度和连姓读音。</p>
+            )}
+            {result.diagnostics.reserve && (
+              <p>本次采用候补名单。推荐频次按固定样本统计，只影响入选和顺序，不代表人口重名率。</p>
+            )}
             {top10.count > 0 && (
               <p>前 {top10.count} 个里，{top10.recorded} 个有同序搭配记录，{top10.warnings} 个有用语提示，
                 {top10.emphasis} 个有寓意堆叠信号，{top10.wholeName} 个有连姓语义重叠信号。</p>
@@ -92,9 +98,17 @@ export function QualityPage() {
                         用语 {trace.usageCost.toFixed(2)}、风格 {trace.styleCost.toFixed(2)}、整名补扣 {trace.naturalnessCost.toFixed(2)}、
                         搭配流行程度 {trace.distinctCost.toFixed(2)}、参考加分折减 {trace.styleDiscount.toFixed(2)}、
                         其他人名的搭配习惯 {trace.partnerCost.toFixed(2)}、性别搭配 {trace.fitCost.toFixed(2)}、
+                        {trace.meaningCost !== undefined && <>整名语义 {trace.meaningCost.toFixed(2)}、</>}
+                        {trace.styleQuality !== undefined && <>日常语感 {trace.styleQuality.toFixed(2)}、</>}
+                        {trace.choiceCost !== undefined && <>整名审美{(result.diagnostics.reserve || result.diagnostics.neutralReference) && '与候补筛选'} {trace.choiceCost.toFixed(2)}、</>}
                         {trace.gentle && <>整名风格 {trace.gentle.cost.toFixed(2)}、</>}调权 {trace.remainingWeightCost.toFixed(2)}、
                         {trace.tailCost !== undefined && <>长列表风格区分 {trace.tailCost.toFixed(2)}、</>}
                         重复与间隔 {trace.spacingCost.toFixed(2)} 得出。各项显示值保留两位小数。</p>
+                      {trace.evidence && <p>初始上限已计入连姓节奏调整 {trace.evidence.cadence.toFixed(2)}，
+                        扣除风格偏差 {trace.evidence.distance.toFixed(2)}。</p>}
+                      {!!trace.contrast && <p>初始上限已计入姓氏与用字位置、读音过渡的调整 {trace.contrast.toFixed(2)}。</p>}
+                      {!!trace.imageryAdjustment && <p>风格意象和连姓搭配调整 {trace.imageryAdjustment.toFixed(2)}，不计入综合分。</p>}
+                      {trace.supplemental && <p>补充样本中有此字序，两个字在相同位置也有其他同性别人名支持。</p>}
                       {trace.gentle && (
                         <p>{trace.gentle.additional && '补充搭配样本较少，首尾字另有同类人名搭配支持。'}
                           {'basis' in trace.gentle && trace.gentle.basis ? styleBasis[trace.gentle.basis]
@@ -118,6 +132,23 @@ export function QualityPage() {
                       <p>初始上限已计入年代扣分 {era.toFixed(2)} 和典籍调权扣分 {trace.citationCost.toFixed(2)}。</p>
                       {trace.styleMatch !== 0 && <p>初始上限中的风格参考调整为 {trace.styleMatch.toFixed(2)}，
                         考虑搭配常见度后实际调整 {(trace.styleMatch - trace.styleDiscount).toFixed(2)}。</p>}
+                      {trace.styleFrom && (
+                        <p>风格复排前为第 {trace.styleFrom} 位。{config.structureOrder && input.filters.style !== '古典' &&
+                          input.filters.rarityPreference === 'balanced'
+                          ? '比较首尾用字、相似搭配、连姓读音和整名质量，保留原评分。'
+                          : config.styleDiversity &&
+                          input.filters.rarityPreference === 'balanced' && ['儒雅', '自然', '中性'].includes(input.filters.style)
+                          ? result.diagnostics.reserve
+                            ? '采用候补名单，综合比较整名语义、审美、推荐频次和同音间隔，原始评分不变。'
+                            : '在原名单中比较整名语义、审美、推荐频次和同音间隔，原始评分不变。'
+                          : result.matchedStyle === '古典' && config.classicalReading
+                          ? config.classicalAssociations && input.filters.rarityPreference === 'balanced'
+                            ? '复核原句含义、人物和词语联想、整名试读及同音间隔，原始评分不变。'
+                            : '复核出处、整名试读及同音间隔，原始评分不变。'
+                          : trace.styleFrom > 10
+                          ? '为保持同音间隔，在同一组内调整位置。'
+                          : '前十名内比较整名语感、姓氏和风格，原始评分不变。'}</p>
+                      )}
                       {trace.final && (
                         <p>默认推荐第 {trace.final.rank} 位，组内优先级 {trace.final.priority.toFixed(2)}。
                           从自然度 {trace.naturalness.score} 分扣除入选顺位 {trace.final.orderCost.toFixed(2)}、
@@ -136,6 +167,13 @@ export function QualityPage() {
                           </>}</p>
                       )}
                       {trace.final?.spacingFrom && <p>为保留同音间隔，在同组内从第 {trace.final.spacingFrom} 位调整到这里。</p>}
+                      {trace.final?.lead && (
+                        <p>前五名比较时与{request.surname}{trace.final.lead.against}互换，原第 {trace.final.lead.from} 位，
+                          语感与意象差值 {trace.final.lead.gain.toFixed(2)}。</p>
+                      )}
+                      {trace.final?.balanced && (
+                        <p>不限性别首屏均衡与{request.surname}{trace.final.balanced.against}互换，从第 {trace.final.balanced.from} 位调整到第 {trace.final.rank} 位，保留同组名单与综合分。</p>
+                      )}
                       {trace.final?.fine && (
                         <p>首屏细排前第 {trace.final.fine.from} 位，比较优先级 {trace.final.fine.order.toFixed(2)}。
                           同位置搭配支持 {trace.final.fine.direction.toFixed(2)}，两字关联 {trace.final.fine.association.toFixed(2)}，
@@ -177,7 +215,8 @@ export function QualityPage() {
                   )}
                   <dl>
                     {NAMING_SCORE_DIMENSIONS.map(({ key, label }) => (
-                      <div key={key}><dt>{label}</dt><dd>{name.scoreBreakdown[key]} 分 × {weights[key]}%</dd></div>
+                      <div key={key}><dt>{label}</dt><dd>{key === 'element' && name.elementEvaluated === false && '未评估，基准 '}
+                        {name.scoreBreakdown[key]} 分 × {weights[key]}%</dd></div>
                     ))}
                   </dl>
                 </details>

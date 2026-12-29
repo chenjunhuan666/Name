@@ -16,6 +16,10 @@ export const NATURAL_REFERENCE = MODERN_AESTHETIC_SCORE.base + MODERN_AESTHETIC_
 // across modes, previews, user weights, favourites and neighbouring names.
 // The selector can relax a preference without rewriting the score.
 export function assessNaturalness(name: GeneratedName, surnameChar?: NamingCharacter, conversationScoring = false) {
+  return assessNameReading(name, surnameChar, conversationScoring).naturalness;
+}
+
+export function assessNameReading(name: GeneratedName, surnameChar?: NamingCharacter, conversationScoring = false) {
   const { surname, givenName, characters: [first, last] } = name;
   const language = readLanguage(surname, givenName);
   const ending = conversationScoring ? surnameEnding(name) : name.pinyin.split(' ').at(-3);
@@ -52,8 +56,9 @@ export function assessNaturalness(name: GeneratedName, surnameChar?: NamingChara
     : '结合姓氏、用字顺序和相近人名的搭配习惯，未见突出的连读冲突。';
   // A requested preview relaxes selection only. Its reading must remain
   // visible in both the explanation and the page's signal counts.
-  return { score, prior, pairing, semantic, periodCost, detail, emphasis, wholeName, expression,
+  const naturalness = { score, prior, pairing, semantic, periodCost, detail, emphasis, wholeName, expression,
     notes, affinity, fit, familyFit: family.total, harmony: context.harmony, boundary: context.language.boundary };
+  return { naturalness, context, phrase };
 }
 
 export type NaturalnessAssessment = ReturnType<typeof assessNaturalness>;

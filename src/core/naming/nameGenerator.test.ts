@@ -58,6 +58,24 @@ const classicWorks: ClassicWork[] = [
 ];
 
 describe('generateNames', () => {
+  it.each([['V2', generateNamesV2], ['V3', generateNamesV3]] as const)('%s 缺少倾向时保留基准分，不声称已评估八字', (_, generate) => {
+    const options = { surname: '陈', characters: sourceCharacters, pronunciations, limit: 5 };
+    for (const input of [undefined, []]) {
+      const names = generate({ ...options, tendencies: input });
+      expect(names).toHaveLength(5);
+      for (const name of names) {
+        expect(name.elementEvaluated).toBe(false);
+        expect(name.scoreBreakdown.element).toBe(70);
+        expect(name.scoreExplanations.element).toContain('未评估');
+        expect(name.scoreExplanations.element).toContain('70 分作为基准');
+        expect(name.recommendation).not.toContain('按当前起名倾向');
+      }
+    }
+    const [withChart] = generate({ ...options, tendencies });
+    expect(withChart.elementEvaluated).toBe(true);
+    expect(withChart.scoreExplanations.element).toContain('按当前八字');
+  });
+
   it.each([['V2', generateNamesV2], ['V3', generateNamesV3]] as const)('%s 按复姓实际字位判断声韵相邻，不跨越未知读音', (_, generate) => {
     const options = {
       characters: sourceCharacters.slice(0, 2),

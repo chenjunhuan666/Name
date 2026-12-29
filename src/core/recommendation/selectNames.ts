@@ -6,6 +6,13 @@ import { createStyleWindow } from './nameSimilarity';
 import { admissionCost } from './partnerEvidence';
 import { masculineFitCost, type MasculineOptions } from './masculineQuality';
 import { pairContext } from './pairCatalog';
+import { CLASSICAL_MINIMUM } from './wholeStyle';
+import { meaningCost } from './wholeMeaning';
+import { styleQualityCost } from './styleQuality';
+import { firstChoiceCost } from './firstChoices';
+import { imageryCost } from './styleImagery';
+import { reserveCost } from './styleExposure';
+import { neutralSearchCost } from './structureOrder';
 import type { FinalRank } from './finalRanking';
 import type { CandidatePair, PairDetails, PairPool, PairRequest } from './pairPool';
 
@@ -20,6 +27,7 @@ interface Proposal {
   tailCost?: number;
   verified?: ReturnType<CandidateScorer['verify']>;
   partnerCost?: number;
+  styleQuality?: ReturnType<typeof styleQualityCost>;
   fitCost?: number;
   reading: string;
   freeSounds: string[];
@@ -29,6 +37,7 @@ interface Proposal {
 export interface SelectionTrace {
   givenName: string;
   selectionRank: number;
+  styleFrom?: number;
   final?: FinalRank;
   upperBound: number;
   citationCost: number;
@@ -43,6 +52,13 @@ export interface SelectionTrace {
   partnerCost: number;
   fitCost: number;
   remainingWeightCost: number;
+  meaningCost?: number;
+  evidence?: CandidatePair['evidence'];
+  contrast?: number;
+  imageryAdjustment?: number;
+  supplemental?: boolean;
+  choiceCost?: number;
+  styleQuality?: ReturnType<typeof styleQualityCost>;
   spacingCost: number;
   tailCost?: number;
   priority: number;
@@ -81,6 +97,7 @@ export function selectNames(
   let useReserve = false;
   let verified = 0;
   let cursor = 0;
+  let genderGap = 0;
 
   function enqueue(proposal: Proposal) {
     const key = Math.floor(proposal.priority);
@@ -119,6 +136,14 @@ export function selectNames(
         }
       }
       if (priority < bestPriority) return;
+      // Charge only the overrepresented direction in this sound window.
+      // Never impose a quota, invent a label or change a displayed score.
+      if (!policy && request.balanceGender && genderGap) {
+        const over = genderGap > 0 ? 'masculine' : 'feminine';
+        if (pairContext.expression(pair.first.char, pair.last.char) === over) {
+          priority -= Math.min(6, Math.abs(genderGap) * 2);
+        }
+      }
       priority -= styles?.penalty(pair) ?? 0;
       if (!best || priority > bestPriority || (priority === bestPriority && pair.order < best.pair.order)) {
         best = proposal;
@@ -168,21 +193,36 @@ export function selectNames(
     const { first, last } = pair;
     const result = proposal.verified ?? scorer.verify(first, last);
     if (!result) continue;
+    if (request.wholeStyle === '古典' && result.naturalness.score < CLASSICAL_MINIMUM) continue;
     if (request.gentle?.minimum && result.naturalness.score < request.gentle.minimum(first.char, last.char)) continue;
     const { name, cost } = result;
+    if (pair.supplemental && (result.naturalness.score < 90 || name.scoreBreakdown.meaning < 86 ||
+        name.scoreBreakdown.phonetic < 90 || result.naturalness.expression > 0)) continue;
     // Keep the first sound window intact. Changing its first choices
     // reserves syllables and removes entire families of later candidates.
     const compareFill = masculineAdmission && balanceEndings && names.length >= READING_GAP;
     const fitCost = proposal.fitCost ?? (masculine?.masculineFit ? masculineFitCost(name) : 0);
     const partnerCost = proposal.partnerCost ?? (compareFill ? admissionCost(name) : 0);
+    const meaning = request.wholeMeaning && !policy && !request.scoreWeights && !required.size
+      ? meaningCost(name) : 0;
+    const styleQuality = proposal.styleQuality ?? (request.styleQuality
+      ? styleQualityCost(name, result.naturalness.affinity, request.preference?.styles[0], policy ? 'combined' : 'everyday')
+      : undefined);
+    const choiceCost = request.firstChoices && !policy ? firstChoiceCost(name)
+      + (request.reserveStyle ? reserveCost(name, request.reserveStyle) : 0)
+      + (request.neutralAnchors ? neutralSearchCost(name, request.neutralAnchors) : 0)
+      + (request.styleImagery ? imageryCost(name, request.preference?.styles[0]) : 0) : undefined;
+    const adjustment = (styleQuality ?? 0) + (choiceCost ?? 0);
+    const fixedCost = cost + partnerCost + fitCost + meaning + adjustment;
     // A provisional winner cannot reserve a sound before its full cost is known.
     const tailCost = names.length >= STYLE_TAIL_START
       ? proposal.tailCost ?? request.gentle?.tailCost?.(first.char, last.char, result.naturalness.score) : undefined;
     const pendingTail = proposal.tailCost === undefined ? tailCost ?? 0 : 0;
-    if ((!proposal.verified && cost + partnerCost + fitCost > 0) || pendingTail > 0) {
+    if ((!proposal.verified && fixedCost > 0) || pendingTail > 0) {
       if (fitCost) hasReserve = true;
-      const adjusted = proposal.verified ? proposal.priority : proposal.priority - cost - partnerCost - fitCost;
-      enqueue({ ...proposal, priority: adjusted - pendingTail, verified: result, partnerCost, fitCost, tailCost });
+      const adjusted = proposal.verified ? proposal.priority : proposal.priority - cost - partnerCost - fitCost - meaning
+        - adjustment;
+      enqueue({ ...proposal, priority: adjusted - pendingTail, verified: result, partnerCost, fitCost, tailCost, styleQuality });
       continue;
     }
     verified++;
@@ -194,6 +234,11 @@ export function selectNames(
       usage.set(sound, { position: names.length, count: (usage.get(sound)?.count ?? 0) + 1 });
     }
     names.push(name);
+    if (!policy && request.balanceGender) {
+      const label = pairContext.expression(first.char, last.char);
+      genderGap += label === 'masculine' ? 1 : label === 'feminine' ? -1 : 0;
+      if (names.length % READING_GAP === 0) genderGap = 0;
+    }
     if (trace && details) {
       const assessment = details(pair)!;
       const { context, usageCost, styleCost } = assessment;
@@ -201,6 +246,10 @@ export function selectNames(
         givenName: name.givenName, selectionRank: names.length, upperBound: pair.upperBound,
         citationCost: scorer.citationCost(name.givenName), contextCost: context.penalty,
         usageCost, styleCost, gentle: assessment.gentle, remainingWeightCost: cost, tailCost,
+        ...(meaning && { meaningCost: meaning }),
+        ...(styleQuality !== undefined && { styleQuality }), ...(pair.evidence && { evidence: pair.evidence }),
+        ...(choiceCost !== undefined && { choiceCost, contrast: pair.contrast, supplemental: pair.supplemental,
+          imageryAdjustment: pair.imageryAdjustment }),
         spacingCost: proposal.priority - priority, priority,
         distinctCost: assessment.distinctCost, styleMatch: pair.styleMatch ?? 0, styleDiscount: assessment.styleDiscount,
         naturalness: result.naturalness, naturalnessCost: assessment.naturalnessCost, partnerCost, fitCost,

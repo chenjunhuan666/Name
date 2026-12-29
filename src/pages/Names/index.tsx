@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { Response as ReviewResponse } from '../../core/recommendation/preferenceCalibration';
 import { Link, useLocation } from 'react-router-dom';
 import { NamePairUsage } from '../../components/NamePairUsage';
 import { NameUsageNotice } from '../../components/NameUsageNotice';
@@ -6,9 +7,11 @@ import { PageIntro } from '../../components/PageIntro';
 import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
 import { createFavoriteNameRecord } from '../../core/storage/namingPersistence';
 import { isValidSurname, surnameError } from '../../core/validators/surnameValidator';
+import { defaultSort } from '../../core/recommendation/filters';
 import type { NameFilters } from '../../store/nameFilters';
 import { useNaming } from '../../store/useNaming';
 import { NameFiltersPanel } from './NameFiltersPanel';
+import { PersonalReview } from './PersonalReview';
 import { useNameRecommendations } from './useNameRecommendations';
 
 const sortOptions = [
@@ -46,24 +49,28 @@ export function NamesPage() {
 }
 
 function Recommendations() {
+  const [responses, setResponses] = useState<ReviewResponse[]>([]);
   const { state, dispatch, recordsReady } = useNaming();
   const gender = state.nameFilters.gender ?? state.gender;
   const location = useLocation();
+  const returnNameId: unknown = openedCards.get(location.key) ?? location.state?.returnNameId;
   const { mode, classicPreference, sortBy, visibleLimit, favoritePreference, preferDistinct, scoreWeights } = state.nameFilters;
   const {
     isLoading, isUpdatingView, displayedSort, provisional, loadError, classicLoadWarning, retry, retryClassics, refreshing,
     classicProgress, classicUnavailable, waitingForSelectedClassic,
     libraryCharacters, filteredCharacterCount, visibleCharacters,
-    source, matchedStyle, generatedNames, visibleNames, notices, everydayOrder, bothSpecified, showGenderHint,
+    source, matchedStyle, wholeStyleNote, generatedNames, visibleNames, alternatives, notices, everydayOrder, bothSpecified, showGenderHint,
   } = useNameRecommendations();
   const favoriteIds = useMemo(() => new Set(state.favorites.map(({ name }) => name.id)), [state.favorites]);
+  const hasTendencies = Boolean(state.analysis?.namingTendencies?.length);
+  const activeSortBy = !hasTendencies && sortBy === 'element' ? defaultSort(mode, scoreWeights) : sortBy;
   const positionedLocation = useRef<string | undefined>(undefined);
 
   // A target missing from the ordinary batch can still appear after enrichment.
   // Once the user takes control, a delayed response must not move the page.
   useEffect(() => {
     if (positionedLocation.current === location.key) return;
-    const id: unknown = openedCards.get(location.key) ?? location.state?.returnNameId;
+    const id = returnNameId;
     const done = () => { positionedLocation.current = location.key; };
     if (typeof id !== 'string') {
       done();
@@ -91,7 +98,7 @@ function Recommendations() {
       cancelAnimationFrame(frame);
       stop();
     };
-  }, [isLoading, isUpdatingView, provisional, location, visibleNames]);
+  }, [isLoading, isUpdatingView, provisional, location, visibleNames, returnNameId]);
 
   function updateFilters(payload: Partial<NameFilters>) {
     dispatch({ type: 'UPDATE_NAME_FILTERS', payload });
@@ -132,13 +139,14 @@ function Recommendations() {
             <span>排序方式</span>
             <select
               onChange={(event) => updateFilters({ sortBy: event.target.value as SortKey })}
-              value={sortBy}
+              value={activeSortBy}
             >
               {sortOptions
                 .filter(({ value }) => mode === 'everyday' || value !== 'recommended')
                 .map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
+                  <option key={option.value} value={option.value}
+                    disabled={option.value === 'element' && !hasTendencies}>
+                    {option.value === 'element' && !hasTendencies ? '五行适配（未评估）' : option.label}
                   </option>
                 ))}
             </select>
@@ -164,10 +172,10 @@ function Recommendations() {
         )}
         {matchedStyle && visibleNames.length > 0 && (
           <p className="libraryMessage">
-            「{matchedStyle}」按整名匹配。{gender === 'male' &&
+              「{matchedStyle}」按整名匹配。{wholeStyleNote ?? (gender === 'male' &&
               visibleNames.some((name) => !name.characters.some((c) => c.styleTags.includes(matchedStyle)))
               ? '部分名字的两个字都没有该风格标签。推荐时参考了真实男名中的搭配习惯、字义和连姓读音。'
-              : '至少一个字体现该风格，另一个字参考同类人名中首字和尾字的实际搭配。'}
+              : '至少一个字体现该风格，另一个字参考同类人名中首字和尾字的实际搭配。')}
           </p>
         )}
         {showGenderHint && state.surname && !isLoading && !loadError && (
@@ -207,8 +215,17 @@ function Recommendations() {
             <button className="quietButton" type="button" onClick={retry}>重新生成</button>
           </p>
         ) : visibleNames.length ? (
-          <div className="nameResultGrid" inert={isUpdatingView}>
-            {visibleNames.map((name) => (
+          <PersonalReview names={visibleNames} alternatives={alternatives} characters={libraryCharacters}
+            returningToAlternative={alternatives.some((name) => name.id === returnNameId)}
+            scope={{ surname: state.surname.trim(), gender, style: state.nameFilters.style }}
+            responses={responses} onChange={setResponses}
+            key={JSON.stringify([state.surname, gender, state.nameFilters, displayedSort, visibleLimit, preferDistinct,
+              Boolean(favoritePreference), Boolean(scoreWeights),
+              visibleNames.slice(0, 10).map((name) => [name.id, name.scoreBreakdown.modern])])}
+            enabled={everydayOrder && !scoreWeights && !favoritePreference && !preferDistinct && !provisional &&
+              !state.nameFilters.includeCharacters.trim() && !isLoading && !isUpdatingView}>
+          {(ordered) => <div className="nameResultGrid" inert={isUpdatingView}>
+            {ordered.map((name) => (
               <article className="nameResultCard" id={`candidate-${name.id}`} key={name.id} tabIndex={-1}>
                 <header>
                   <div>
@@ -260,7 +277,7 @@ function Recommendations() {
                     );
                   })}
                 </div>
-                {name.classic && (!everydayOrder || classicPreference !== 'none') && (
+                {name.classic && (!everydayOrder || classicPreference !== 'none' || matchedStyle === '古典') && (
                   <p className="nameClassicReference hasSource">
                     <strong>
                       {name.classic.level === 'C' ? '意象化用' : name.classic.level === 'B' ? '同句用字' : '原文连用'}
@@ -272,7 +289,7 @@ function Recommendations() {
                 )}
                 {!everydayOrder && (
                   <div className="nameScoreSummary" aria-label="主要评分构成">
-                    <span>五行 {name.scoreBreakdown.element}</span>
+                    <span>五行 {name.elementEvaluated === false ? '未评估' : name.scoreBreakdown.element}</span>
                     <span>字义 {name.scoreBreakdown.meaning}</span>
                     <span>谐音 {name.scoreBreakdown.homophone}</span>
                   </div>
@@ -307,7 +324,8 @@ function Recommendations() {
                 </footer>
               </article>
             ))}
-          </div>
+          </div>}
+          </PersonalReview>
         ) : isLoading ? (
           <p className="libraryMessage">{waitingForSelectedClassic ? '正在等待所选典籍的出处数据…' : '正在生成当前条件下的候选…'}</p>
         ) : classicUnavailable ? (
@@ -332,7 +350,7 @@ function Recommendations() {
           <div className="libraryHeading">
             <div>
               <p className="eyebrow">候选汉字</p>
-              <h2>{matchedStyle ? `「${matchedStyle}」风格用字` : '精选静态字库'}</h2>
+              <h2>{wholeStyleNote ? '本批候选用字' : matchedStyle ? `「${matchedStyle}」风格用字` : '精选静态字库'}</h2>
             </div>
             <p aria-live="polite">
               {isLoading
@@ -384,7 +402,7 @@ function Recommendations() {
 
           {filteredCharacterCount > visibleCharacters.length ? (
             <p className="libraryFootnote">
-              这里只展示前 {visibleCharacters.length} 个字，推荐时会使用所有符合筛选条件的字。
+              这里只展示前 {visibleCharacters.length} 个字。{!wholeStyleNote && '推荐时会使用所有符合筛选条件的字。'}
             </p>
           ) : null}
         </section>

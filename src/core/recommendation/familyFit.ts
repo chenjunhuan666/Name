@@ -89,6 +89,22 @@ export function familyReading(surname: string, ending: PhoneticSyllable | undefi
   const echo = entry ? sharedImage(entry, first) + sharedImage(entry, last) : 0;
   const boundary = Math.max(0, reading.prefix - 1) * (reading.continuous ? 1 : 0.25);
   const family = surnameFit(surname, a, b).total;
+  const { transition, relative } = familyTransition(ending, first, last, family, compareMale, calibrated);
+  const fit = Math.max(-3, Math.min(3, transition / 3 + Math.max(-1, Math.min(1, family))));
+  const repetition = Math.max(image, echo, boundary);
+  // Two rising slots are weak evidence of a fashionable template.
+  // Do not reward their combined popularity or penalise either alone.
+  const trend = Math.max(0, Math.min(xRecent, yRecent) - 4) / 2;
+  const cost = 3 - fit + Math.min(3, 1.5 * repetition) + Math.max(0, 0.5 - period) + trend;
+  // A small association can resolve a close call. Do not add independent
+  // penalties for the same cadence, era and imagery already scored above.
+  const guarded = Math.min(2.5, Math.max(0, 1.25 - fit * 0.75, repetition, -period, trend));
+  const balanced = Math.min(2.5, Math.max(0, 1.25 - relative, repetition, -period, compareMale ? trend / 2 : trend));
+  return { fit, period, repetition, cost, guarded, relative, balanced };
+}
+
+export function familyTransition(ending: PhoneticSyllable | undefined, first: NamingCharacter, last: NamingCharacter,
+  family: number, compareMale: boolean, calibrated: boolean) {
   let transition = 0, usual = 0, contrast = 0;
   if (ending && sound(ending).plain) {
     const s = sound(ending), x = sound(first), y = sound(last);
@@ -106,15 +122,6 @@ export function familyReading(surname: string, ending: PhoneticSyllable | undefi
         lookup(male.rhythm, String(ending.tone), contour) - usualRhythm(contour);
     }
   }
-  const fit = Math.max(-3, Math.min(3, transition / 3 + Math.max(-1, Math.min(1, family))));
-  const repetition = Math.max(image, echo, boundary);
-  // Two rising slots are weak evidence of a fashionable template.
-  // Do not reward their combined popularity or penalise either alone.
-  const trend = Math.max(0, Math.min(xRecent, yRecent) - 4) / 2;
-  const cost = 3 - fit + Math.min(3, 1.5 * repetition) + Math.max(0, 0.5 - period) + trend;
-  // A small association can resolve a close call. Do not add independent
-  // penalties for the same cadence, era and imagery already scored above.
-  const guarded = Math.min(2.5, Math.max(0, 1.25 - fit * 0.75, repetition, -period, trend));
   const local = Math.max(-1, Math.min(1, family));
   // These tables use 32 steps per doubling. Clipping the sum of eight
   // transitions after only a few steps gives many surnames identical
@@ -123,8 +130,7 @@ export function familyReading(surname: string, ending: PhoneticSyllable | undefi
   const relative = calibrated
     ? 0.625 * (Math.tanh((transition - usual) / 6 + local) + Math.tanh(contrast / 6 + local))
     : Math.max(-2, Math.min(2, (transition - usual + contrast) / 2 + local));
-  const balanced = Math.min(2.5, Math.max(0, 1.25 - relative, repetition, -period, compareMale ? trend / 2 : trend));
-  return { fit, period, repetition, cost, guarded, relative, balanced };
+  return { transition, relative };
 }
 
 // The current model keeps emphasis separate so a strong pair cannot

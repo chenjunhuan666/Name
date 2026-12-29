@@ -1,5 +1,9 @@
 import type { FavoritePreference } from './favoritePreference';
 import { matchingEndings, pairGroups } from './pairCatalog';
+import { additionalPairs, expandedStyle } from './firstChoices';
+import { styleSupplements } from './styleImagery';
+import { createClassicPhraseIndex } from '../classics/classicRepository';
+import { classicalPairs } from './classicalReading';
 import { createPairPool, type PairPool, type PairRequest } from './pairPool';
 import type { CandidateScorer } from './scoring';
 
@@ -29,6 +33,17 @@ export function prepareEverydayPairs(
         const last = byChar.get(end);
         if (last) add(first, last);
       }
+    }
+  }
+  // Gentle styles already have a dedicated supplemental pool. Never
+  // reinterpret a gender-specific observation as a neutral spelling.
+  if (request.firstChoices && request.requiredGender && !request.gentle && expandedStyle(request.preference?.styles[0])) {
+    const pairs = request.classicalReading ? classicalPairs(request.requiredGender, createClassicPhraseIndex(request.classicWorks ?? []))
+      : request.styleImagery ? styleSupplements(request.requiredGender, request.preference?.styles[0])
+      : additionalPairs(request.requiredGender);
+    for (const [a, b] of pairs) {
+      const first = byChar.get(a), last = byChar.get(b);
+      if (first && last) add(first, last, undefined, true);
     }
   }
   return finish();

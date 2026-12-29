@@ -24,6 +24,7 @@ function scoreLevel(score: number): ExplanationItem['level'] {
 function combinationDetail(name: GeneratedName) {
   const pair = name.semanticAssessment;
   if (!pair) return;
+  if (pair.wholeMeaning) return pair.wholeMeaning;
   const [a, b] = name.characters;
   const shared = a.styleTags.filter((style) => b.styleTags.includes(style));
   const style = shared.length ? `“${a.char}”和“${b.char}”都有${shared.join('、')}的风格。` : '';
@@ -48,7 +49,8 @@ export function createNameExplanationBundle(
     {
       id: 'name-element-fit',
       title: '五行方向',
-      summary: `名字两字按当前起名倾向得到 ${name.scoreBreakdown.element} 分。`,
+      summary: name.elementEvaluated === false ? '五行适配未评估。'
+        : `名字两字按当前起名倾向得到 ${name.scoreBreakdown.element} 分。`,
       detail: name.scoreExplanations.element,
       level: scoreLevel(name.scoreBreakdown.element),
     },
@@ -56,8 +58,8 @@ export function createNameExplanationBundle(
       id: 'name-meaning',
       title: '组合意义',
       summary: warning ?? name.meaning,
-      detail: reading?.notes.emphasis ? reading.notes.emphasis + '。'
-        : semantic?.roleRelation ? relations[semantic.roleRelation] + '。' : undefined,
+      detail: semantic?.wholeMeaning ?? (reading?.notes.emphasis ? reading.notes.emphasis + '。'
+        : semantic?.roleRelation ? relations[semantic.roleRelation] + '。' : undefined),
       level: warning || semantic?.natural === false || reading?.notes.emphasis ? 'warning' : 'info',
     },
     {
@@ -105,10 +107,13 @@ export function createNameExplanationBundle(
     return {
       id: `name-score-${dimension.key}`,
       title: dimension.label,
-      summary: score === undefined ? '保存时未记录这一项。' : `${score} 分，占综合分权重 ${weights[dimension.key]}%。`,
+      summary: score === undefined ? '保存时未记录这一项。'
+        : dimension.key === 'element' && name.elementEvaluated === false
+          ? `未评估，基准分 ${score}，权重 ${weights.element}%。`
+          : `${score} 分，占综合分权重 ${weights[dimension.key]}%。`,
       detail: dimension.key === 'meaning' && semantic
         ? reading
-          ? `这一项中，单字平均分占 ${MEANING_SCORE.characterWeight * 100}%，组合语义分占 ${MEANING_SCORE.semanticWeight * 100}%。两字的组合语义分为 ${semantic.score} 分。`
+          ? `这一项中，单字平均分占 ${MEANING_SCORE.characterWeight * 100}%，组合语义分占 ${MEANING_SCORE.semanticWeight * 100}%。${semantic.wholeMeaning ? '整名' : '两字的'}组合语义分为 ${semantic.score} 分。`
           : `保存的组合语义分为 ${semantic.score} 分，与单字评分共同构成这一项。`
         : name.scoreExplanations[dimension.key],
       ...(dimension.key === 'classic' && name.classic
@@ -149,7 +154,7 @@ export function explainNameForDisplay(name: GeneratedName, warning = fullNameWar
     professional: bundle.professional.map((item) => item.id === 'name-evidence-naturalness'
       ? { ...item, level: 'warning', summary: warning } : item.id === 'name-semantic-combination' ? {
       ...item, level: 'warning', summary: warning,
-      detail: `${item.summary}该分数未计入连读联想。${item.detail ?? ''}`,
+      detail: `${item.summary}${name.semanticAssessment?.wholeMeaning ? '' : '该分数未计入连读联想。'}${item.detail ?? ''}`,
     } : item),
   };
 }

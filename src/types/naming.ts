@@ -152,6 +152,7 @@ export interface SemanticPairAssessment {
   notes: string[];
   semanticRoles?: [SemanticRole[], SemanticRole[]];
   roleRelation?: SemanticRoleRelation;
+  wholeMeaning?: string;
 }
 
 export type SemanticRole =
@@ -184,6 +185,8 @@ export type SemanticRoleRelation =
   | 'conflicting';
 
 export interface GeneratedName {
+  /** Absent on older snapshots. A score of 70 alone cannot identify a missing chart. */
+  elementEvaluated?: boolean;
   id: string;
   surname: string;
   givenName: string;

@@ -295,6 +295,9 @@ function isGeneratedNameRecord(value: unknown): value is GeneratedName {
     typeof value.meaning === 'string' &&
     isStringArray(value.styleTags) &&
     isFiniteNumber(value.score) &&
+    (value.elementEvaluated === undefined || typeof value.elementEvaluated === 'boolean') &&
+    (value.semanticAssessment === undefined || (isObject(value.semanticAssessment) &&
+      (value.semanticAssessment.wholeMeaning === undefined || typeof value.semanticAssessment.wholeMeaning === 'string'))) &&
     hasNumericScoreDimensions(value.scoreBreakdown) &&
     hasStringScoreDimensions(value.scoreExplanations) &&
     isObject(value.phoneticAssessment) &&

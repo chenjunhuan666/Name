@@ -46,7 +46,7 @@ export function createMeaningContext(groups: readonly string[], recorded: (a: st
   };
 }
 
-const meaningOverlap = createMeaningContext(profile.groups, hasRecordedPair);
+export const meaningOverlap = createMeaningContext(profile.groups, hasRecordedPair);
 
 // A shared style alone says nothing about repetition. Only scale a sense
 // already supported by other names in both positions. Independent evidence

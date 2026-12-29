@@ -68,17 +68,22 @@ worker.onmessage = ({ data }: MessageEvent<RecommendationWorkerRequest | NameDet
     if (lastGeneration?.id !== generationId) {
       const request = prepareRecommendation(library, input.surname, input.tendencies, input.filters);
       const result = recommendNames(request, input.mode);
+      // Whole-name filters can select both characters outside the tagged
+      // shortlist. Show the actual characters in the current generated batch.
+      const characters = result.wholeStyleNote
+        ? [...new Map(result.names.flatMap((name) => name.characters.map((c) => [c.char, c] as const))).values()]
+        : request.characters;
       const showUsage = input.filters.preferDistinct || request.preference?.includeCharacters?.length === 2;
       lastGeneration = {
         id: generationId,
         result: {
           ...result,
-          notices: Object.fromEntries(result.names.map((name) => [name.id, {
+          notices: Object.fromEntries([...result.names, ...result.alternatives ?? []].map((name) => [name.id, {
             warning: fullNameWarning(name),
             usage: showUsage ? usageProfile(name.givenName) : undefined,
           }])),
-          filteredCharacterCount: request.characters.length,
-          visibleCharacters: request.characters.slice(0, 30),
+          filteredCharacterCount: characters.length,
+          visibleCharacters: characters.slice(0, 30),
         },
       };
     }

@@ -1,6 +1,6 @@
 import { startTransition, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { matchesClassicSource } from '../../core/classics/classicRepository';
-import { parseCharacterInput } from '../../core/recommendation/filters';
+import { defaultSort, parseCharacterInput } from '../../core/recommendation/filters';
 import type { RecommendationLibrary } from '../../core/recommendation/presentation';
 import type { RecommendationInput, RecommendationJob } from '../../core/recommendation/workerProtocol';
 import { useNaming } from '../../store/useNaming';
@@ -23,8 +23,11 @@ export function useRecommendationOptions(exampleSurname = '') {
   const {
     mode, element, gender = state.gender, style, excludedStyles, query, warmPreview,
     rarityPreference, classicPreference, includeCharacters, excludeCharacters,
-    sortBy, visibleLimit, favoritePreference, preferDistinct, styleExamples, scoreWeights,
+    sortBy: rawSortBy, visibleLimit, favoritePreference, preferDistinct, styleExamples, scoreWeights,
   } = state.nameFilters;
+  const sortBy = !tendencies?.length && rawSortBy === 'element'
+    ? defaultSort(mode, scoreWeights)
+    : rawSortBy;
 
   const input = useMemo<RecommendationInput>(() => ({
     surname, tendencies, mode,
@@ -137,7 +140,8 @@ export function useNameRecommendations() {
     if (!result && !loadError) return;
     if (result && published.current?.input === input && published.current.library === update?.library) return;
     published.current = result && update ? { input, library: update.library } : undefined;
-    dispatch({ type: 'SET_GENERATED_NAMES', payload: generatedNames });
+    dispatch({ type: 'SET_GENERATED_NAMES', payload: result?.alternatives
+      ? [...generatedNames, ...result.alternatives] : generatedNames });
   }, [dispatch, generatedNames, input, update, result, loadError]);
 
   const waitingForSelectedClassic = !!core && isLoadingClassics && input.filters.classicPreference !== 'none';
@@ -154,8 +158,8 @@ export function useNameRecommendations() {
     libraryCharacters: library.characters,
     filteredCharacterCount: result?.filteredCharacterCount ?? 0,
     visibleCharacters: result?.visibleCharacters ?? emptyCharacters,
-    source, matchedStyle: result?.matchedStyle, generatedNames,
-    notices: result?.notices,
+    source, matchedStyle: result?.matchedStyle, wholeStyleNote: result?.wholeStyleNote, generatedNames,
+    notices: result?.notices, alternatives: result?.alternatives ?? emptyNames,
     visibleNames: result?.visibleNames ?? emptyNames,
     everydayOrder: source === 'everyday' && displayedSort === 'recommended',
     bothSpecified: required === 2,

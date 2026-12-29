@@ -107,12 +107,33 @@ function finePermutation(rows: readonly (Profile & { latest: number })[]) {
 export const MAX_SPACING_SHIFT = 4;
 type PronouncedName = { characters: readonly { pinyin: string; char: string }[] };
 
+export function readingGroups(names: readonly PronouncedName[]) {
+  return names.map((n) => n.characters.map((c) => normalizePinyin(c.pinyin) || c.char));
+}
+
+// Complete a proposed first group without moving anyone across a later
+// group boundary. Discard the entire proposal if any group gets stuck.
+export function extendReadingOrder(head: number[], sounds: string[][], shift: number) {
+  const order = head.slice();
+  for (let start = READING_GAP; start < sounds.length; start += READING_GAP) {
+    const remaining = sounds.slice(start, start + READING_GAP).map((_, i) => start + i);
+    while (remaining.length) {
+      const recent = order.slice(1 - READING_GAP);
+      const index = remaining.findIndex((i) => Math.abs(i - order.length) <= shift &&
+        recent.every((j) => !sounds[i].some((p) => sounds[j].includes(p))));
+      if (index < 0) return;
+      order.push(remaining.splice(index, 1)[0]);
+    }
+  }
+  return order;
+}
+
 // A repeated syllable at position 12 would otherwise pin its first use
 // to positions 1–2. Give the second occurrence limited room to move.
 // Keep each later group intact, always taking its earliest legal entry.
 export function planFineOrder(names: readonly PronouncedName[], head: readonly Profile[]) {
   if (head.length !== Math.min(READING_GAP, names.length)) throw new Error('首屏细排缺少候选');
-  const sounds = names.map((n) => n.characters.map((c) => normalizePinyin(c.pinyin) || c.char));
+  const sounds = readingGroups(names);
   const original = names.map((_, i) => i);
   const next = sounds.slice(READING_GAP, 2 * READING_GAP);
   const deadlines = head.map((_, i) => {
@@ -125,18 +146,8 @@ export function planFineOrder(names: readonly PronouncedName[], head: readonly P
     const key = order.join(',');
     if (tried.has(key)) continue;
     tried.add(key);
-    for (let start = READING_GAP; start < names.length; start += READING_GAP) {
-      const remaining = original.slice(start, start + READING_GAP);
-      while (remaining.length) {
-        const recent = order.slice(1 - READING_GAP);
-        const index = remaining.findIndex((i) => Math.abs(i - order.length) <= MAX_SPACING_SHIFT &&
-          recent.every((j) => !sounds[i].some((p) => sounds[j].includes(p))));
-        if (index < 0) break;
-        order.push(remaining.splice(index, 1)[0]);
-      }
-      if (remaining.length) break;
-    }
-    if (order.length === names.length) return order;
+    const complete = extendReadingOrder(order, sounds, MAX_SPACING_SHIFT);
+    if (complete) return complete;
   }
   return original;
 }

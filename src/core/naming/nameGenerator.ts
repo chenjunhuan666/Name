@@ -195,12 +195,13 @@ export function createPairVerifierV2({
       meaning: `${firstCharacter.char}：${firstCharacter.meaning}；${secondCharacter.char}：${secondCharacter.meaning}`,
       styleTags,
       score: scoring.score,
+      elementEvaluated: Boolean(tendencies?.length),
       scoreBreakdown: scoring.scoreBreakdown,
       scoreExplanations: scoring.scoreExplanations,
       phoneticAssessment,
       homophoneAssessment,
       semanticAssessment,
-      recommendation: `${elements.join('、')}按当前起名倾向参与匹配；${semanticAssessment.notes[0]}；${phoneticAssessment.notes[0]}普通话基础负面谐音库未发现精确命中。${classic ? `${classic.level} 级文化关联见${classic.display}。` : '当前典籍语料未发现可核对文化关联。'}`,
+      recommendation: `${tendencies?.length ? elements.join('、') + '按当前起名倾向参与匹配' : '五行适配未评估'}。${semanticAssessment.notes[0]}。${phoneticAssessment.notes[0]}普通话基础负面谐音库未发现精确命中。${classic ? `${classic.level} 级文化关联见${classic.display}。` : '当前典籍语料未发现可核对文化关联。'}`,
       classic,
     };
   };

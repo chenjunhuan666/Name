@@ -12,7 +12,7 @@ import { everydayStyle, masculineBalance, prefersBalancedEndings, strokePenalty,
 import { spokenPosition } from './dialogueContext';
 import { alternativeAffinity, favoriteAffinity, type FavoritePreference, type StyleExamples } from './favoritePreference';
 import { readLanguage } from './languageContext';
-import { nameUsagePriority, reversesPhrase } from './nameUsage';
+import { competingMeaning, nameUsagePriority, reversesPhrase } from './nameUsage';
 import { assessNameContext } from './nameContext';
 import { naturalnessAdjustment } from './naturalness';
 import { eraPenalty } from './eraContext';
@@ -20,7 +20,12 @@ import { pairContext, pairUsage, positionPreference, soundKey } from './pairCata
 import { createPairFit } from './pairFit';
 import type { GentleContext } from './gentleStyle';
 import type { StyleGender } from './styleEvidence';
+import type { ExposureStyle } from './styleExposure';
 import { surnameFit, surnameScore } from './surnameUsage';
+import { wholeStyleFit, type WholeStyle } from './wholeStyle';
+import { styleEvidence } from './styleQuality';
+import { familyContrast } from './firstChoices';
+import { imageryAdjustment } from './styleImagery';
 
 // The strongest collocation alone cannot cancel a usage warning.
 const AMBIGUOUS_PHRASE_PENALTY = 7.5;
@@ -30,6 +35,10 @@ export interface CandidatePair {
   last: NamingCharacter;
   upperBound: number;
   styleMatch?: number;
+  evidence?: ReturnType<typeof styleEvidence>;
+  contrast?: number;
+  imageryAdjustment?: number;
+  supplemental?: boolean;
   order: number;
 }
 
@@ -61,8 +70,18 @@ export interface PairRequest extends GenerateNamesOptions {
   preferDistinct?: boolean;
   styleExamples?: StyleExamples;
   gentle?: GentleContext;
-  fallbackGender?: StyleGender;
+  requiredGender?: StyleGender;
+  balanceGender?: boolean;
+  wholeStyle?: WholeStyle;
   synergyOrder?: boolean;
+  wholeMeaning?: boolean;
+  surnameOrder?: boolean;
+  styleQuality?: boolean;
+  firstChoices?: boolean;
+  styleImagery?: boolean;
+  classicalReading?: boolean;
+  reserveStyle?: ExposureStyle;
+  neutralAnchors?: ReadonlySet<string>;
   surnamePronunciationsResolved?: boolean;
 }
 
@@ -100,6 +119,13 @@ export function createPairPool(
   );
   const surnamePinyin = new Set(known.map(({ pinyin }) => normalizePinyin(pinyin)));
   const endingSound = surnameEnd && splitPinyin(surnameEnd.pinyin);
+  const personalize = source === 'everyday' && request.surnameOrder;
+  // Broad pools have many near ties. Limit how much a surname profile can
+  // displace a strong general reading or undo the gender balance window.
+  const familyWeight = !preference?.styles.length ? 0.5 : request.balanceGender ? 0.75 : 1;
+  const nature = request.wholeMeaning && source === 'everyday' && !required.length && !request.scoreWeights &&
+    !reference && !preferDistinct && preference?.styles.length === 1 && preference.styles[0] === '自然' &&
+    (!preference.classicPreference || preference.classicPreference === 'none');
   const preferred = preference?.genderExpression ?? 'neutral';
   const classicIndex = preference?.classicPreference && preference.classicPreference !== 'none'
     ? createClassicPhraseIndex(classicWorks) : undefined;
@@ -107,6 +133,8 @@ export function createPairPool(
   const checkEmphasis = contemporary && required.length < 2;
   const balance = source === 'everyday' && !request.scoreWeights && prefersBalancedEndings(preference);
   const pairFit = createPairFit(preferred, required, contemporary);
+  const targetStyle = source === 'everyday' && request.styleQuality && preference?.styles.length === 1 ? preference.styles[0] : undefined;
+  const references = request.wholeStyle === '古典' || targetStyle ? createClassicPhraseIndex(classicWorks) : undefined;
 
   function describe(item: NamingCharacter) {
     const elements = Array.isArray(item.element) ? item.element : [item.element];
@@ -121,6 +149,8 @@ export function createPairPool(
       + Number(item.tone === surnameEnd?.tone) / 2;
     return {
       level,
+      repetition,
+      scenery: nature && /山|川|风|云|水|雨|雪|海|河|湖|泉|溪|洲|树|草|花|竹|木|蝶|鸟|日光|朝霞|天空|天穹|星辰|月亮|晨|天晓|航|帆|飞翔|季节|珊瑚|美景|冰清|盛夏/u.test(item.meaning),
       firstAffinity: reference ? favoriteAffinity(reference, 'first', item) : 0,
       lastAffinity: reference ? favoriteAffinity(reference, 'last', item) : 0,
       firstStyle: examples ? alternativeAffinity(examples, 'first', item, allowRare) : 0,
@@ -142,20 +172,21 @@ export function createPairPool(
   }
 
   const candidates: CandidatePair[] = [];
-  function add(first: NamingCharacter, last: NamingCharacter, knownStrength?: number) {
+  function add(first: NamingCharacter, last: NamingCharacter, knownStrength?: number, supplemental = false) {
     if (first.char === last.char) return;
     const given = first.char + last.char;
     if (candidateSubset && !candidateSubset.has(given)) return;
-    // Falling back after a narrow style search must not reintroduce
-    // the same rejected spelling. Explicit free combinations are unchanged.
-    if (request.fallbackGender) {
-      const direct = pairContext.expression(first.char, last.char);
-      if (direct && direct !== 'neutral' && direct !== request.fallbackGender) return;
-    }
+    // Enforce the same ordered-pair evidence before and after an automatic fallback.
+    const direct = supplemental ? request.requiredGender
+      : request.requiredGender || request.wholeStyle ? pairContext.expression(first.char, last.char) : undefined;
+    if (request.requiredGender && direct && direct !== 'neutral' && direct !== request.requiredGender) return;
+    const match = request.wholeStyle
+      ? wholeStyleFit(request.wholeStyle, first, last, direct, references?.get(given)) : 0;
+    if (match === undefined) return;
     if (request.gentle && !request.gentle.accepts(first.char, last.char)) return;
     if (examples?.sounds.has(soundKey(given))) return;
     if (classicIndex && !classicIndex.has(given)) return;
-    const evidence = pairFit(first.char, last.char, knownStrength, request.gentle?.isExtra(first.char, last.char));
+    const evidence = pairFit(first.char, last.char, knownStrength, supplemental || request.gentle?.isExtra(first.char, last.char));
     if (evidence === undefined) return;
     const a = featuresOf(first);
     const b = featuresOf(last);
@@ -168,11 +199,29 @@ export function createPairPool(
     const rhythm = assessPhonetics([...connected, first, last], {
       toneSandhi: Boolean(request.synergyOrder),
     });
+    const family = surnameFit(surname, first.char, last.char).total;
+    // Prefer the two positions actually supported for this surname. Bound
+    // the adjustment and use only the connected final syllable of a compound
+    // surname. Unknown profiles and missing syllables give no extra votes.
+    const fit = personalize ? Math.max(-3, Math.min(2.5, 3.5 * family)) : 0;
+    const cadence = personalize && surnameEnd
+      ? 1.5 * Number((surnameEnd.tone <= 2) !== (first.tone <= 2)) - 2 * b.repetition
+        - Math.min(2, 4 * strokePenalty(surnameEnd.strokes, first.strokes)) : 0;
+    // A nature tag can refer to disposition alone. Keep the extra
+    // surname preference from displacing concrete landscape imagery.
+    const imagery = nature && !a.scenery && !b.scenery ? -3 : 0;
+    const profile = targetStyle && styleEvidence(first, last, targetStyle, !!references?.get(given), surnameEnd, family);
     const upperBound = rhythm.score / 2 + Math.max(a.level, b.level) + evidence
-      + surnameFit(surname, first.char, last.char).total
+      + family + (fit + cadence) * familyWeight + imagery
       + a.first + b.last - strokePenalty(first.strokes, last.strokes)
-      - tieBreak(surname + given) + affinity + styleMatch - scorer.citationCost(given);
-    candidates.push({ first, last, upperBound, styleMatch, order: candidates.length });
+      - tieBreak(surname + given) + affinity + styleMatch - scorer.citationCost(given) + match;
+    const contrast = request.firstChoices && source === 'everyday'
+      ? familyContrast(first, last, targetStyle, surnameEnd, family, profile?.distance, !!tendencies?.length) : undefined;
+    const theme = request.styleImagery && targetStyle
+      ? imageryAdjustment(first, last, targetStyle, family, !!references?.get(given)) : undefined;
+    candidates.push({ first, last, contrast, supplemental, imageryAdjustment: theme,
+      upperBound: upperBound + (profile ? profile.cadence - profile.distance : 0) + (contrast ?? 0) + (theme ?? 0),
+      styleMatch, evidence: profile, order: candidates.length });
   }
 
   function rank(item: NamingCharacter, slot: 'first' | 'last') {
@@ -197,10 +246,11 @@ export function createPairPool(
     );
     if (popularity?.reason && !softHomophone) return 'popularity';
     const reading = readLanguage(surname, given);
-    const usage = nameUsagePriority(surname, given, required, [first, last], reading);
+    const usage = nameUsagePriority(surname, given, required, [first, last], reading, request.wholeMeaning);
     if (usage === 'skip') return 'everyday';
     // Do not turn a phrase into an unsupported reversal such as 卫生 → 生卫.
-    if (required.length < 2 && !pairContext.expression(first.char, last.char) && reversesPhrase(surname, first.char, last.char)) {
+    if (required.length < 2 && !pairContext.expression(first.char, last.char) && (reversesPhrase(surname, first.char, last.char) ||
+        (request.wholeMeaning && competingMeaning(last.char + first.char) === 'office'))) {
       return 'reversed';
     }
     const semantic = scorer.assessSemantic(first, last);
