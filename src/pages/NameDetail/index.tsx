@@ -9,14 +9,13 @@ import { FEATURES } from '../../config/featureFlags';
 import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
 import { daoistAudio } from '../../core/audio/daoistAudio';
 import { savedNameExplanations } from '../../core/explanation/savedNameExplanations';
-import { exportDaoistNameScroll } from '../../core/export/nameScrollExporter';
 import { classicalAssociation } from '../../core/recommendation/classicalAssociations';
 import type { NameDetailResponse } from '../../core/recommendation/workerProtocol';
 import { weightsFor } from '../../core/scoreWeights';
 import {
   createFavoriteNameRecord,
   createRecentNameViewRecord,
-} from '../../core/storage/namingPersistence';
+} from '../../core/storage/namingPersistenceCore';
 import { daoistTheme } from '../../core/theme/daoistTheme';
 import { useNaming } from '../../store/useNaming';
 import { requestNameDetails } from '../Names/recommendationWorkerClient';
@@ -146,19 +145,22 @@ export function NameDetailPage() {
                   name.elementEvaluated !== false &&
                   Boolean(state.bazi) &&
                   state.surname.trim() === name.surname;
-                void exportDaoistNameScroll(
-                  name,
-                  daoistTheme.getTheme(),
-                  matchesCurrentSession
-                    ? {
-                        bazi: state.bazi,
-                        analysis: state.analysis,
-                        birthLabel: state.calendarResult
-                          ? `${state.calendarResult.trueSolarTime?.enabled ? '真太阳时' : '公历'} ${state.calendarResult.solarDateText}`
-                          : undefined,
-                      }
-                    : undefined,
-                )
+                void import('../../core/export/nameScrollExporter')
+                  .then(({ exportDaoistNameScroll }) =>
+                    exportDaoistNameScroll(
+                      name,
+                      daoistTheme.getTheme(),
+                      matchesCurrentSession
+                        ? {
+                            bazi: state.bazi,
+                            analysis: state.analysis,
+                            birthLabel: state.calendarResult
+                              ? `${state.calendarResult.trueSolarTime?.enabled ? '真太阳时' : '公历'} ${state.calendarResult.solarDateText}`
+                              : undefined,
+                          }
+                        : undefined,
+                    ),
+                  )
                   .then(() => {
                     daoistAudio.playSfx('favorite');
                     setExportStatus('saved');

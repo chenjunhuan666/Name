@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { NAMING_STYLE_OPTIONS } from '../../config/namingStyles';
 import { collectFavoritePreference, collectStyleInput, parseStyleExamples } from '../../core/recommendation/preferenceInput';
 import { canPreviewWarm, defaultSort, EXCLUDE_INPUT_MAX_LENGTH } from '../../core/recommendation/filters';
@@ -7,6 +7,103 @@ import type { NameFilters } from '../../store/nameFilters';
 import { useNaming } from '../../store/useNaming';
 import { ScoreWeightPanel } from './ScoreWeightPanel';
 import type { Gender, NamingCharacter, NamingPreference } from '../../types';
+
+const FILTER_INPUT_DEBOUNCE_MS = 220;
+
+interface DebouncedFilterInputProps {
+  value: string;
+  onCommit: (nextValue: string) => void;
+  placeholder: string;
+  type?: 'text' | 'search';
+  maxLength?: number;
+}
+
+function DebouncedFilterInput({
+  value,
+  onCommit,
+  placeholder,
+  type = 'text',
+  maxLength,
+}: DebouncedFilterInputProps) {
+  const [draft, setDraft] = useState(value);
+  const [prevValue, setPrevValue] = useState(value);
+  const composingRef = useRef(false);
+  const timerRef = useRef<number | undefined>(undefined);
+  const latestCommittedRef = useRef(value);
+
+  useEffect(() => {
+    latestCommittedRef.current = value;
+  }, [value]);
+
+  if (value !== prevValue) {
+    setPrevValue(value);
+    setDraft(value);
+  }
+
+  const cancelTimer = () => {
+    if (timerRef.current !== undefined) {
+      window.clearTimeout(timerRef.current);
+      timerRef.current = undefined;
+    }
+  };
+
+  useEffect(() => () => cancelTimer(), []);
+
+  const commitNow = (next: string) => {
+    cancelTimer();
+    if (next !== latestCommittedRef.current) {
+      onCommit(next);
+    }
+  };
+
+  const scheduleCommit = (next: string) => {
+    cancelTimer();
+    if (next === '') {
+      commitNow(next);
+      return;
+    }
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = undefined;
+      if (!composingRef.current && next !== latestCommittedRef.current) {
+        onCommit(next);
+      }
+    }, FILTER_INPUT_DEBOUNCE_MS);
+  };
+
+  return (
+    <input
+      maxLength={maxLength}
+      onBlur={() => {
+        if (!composingRef.current) commitNow(draft);
+      }}
+      onChange={(event) => {
+        const next = event.target.value;
+        setDraft(next);
+        if (!composingRef.current) {
+          scheduleCommit(next);
+        }
+      }}
+      onCompositionEnd={(event) => {
+        composingRef.current = false;
+        const next = event.currentTarget.value;
+        setDraft(next);
+        scheduleCommit(next);
+      }}
+      onCompositionStart={() => {
+        composingRef.current = true;
+        cancelTimer();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' && !composingRef.current) {
+          commitNow(event.currentTarget.value);
+        }
+      }}
+      placeholder={placeholder}
+      type={type}
+      value={draft}
+    />
+  );
+}
 
 const styleOptions = ['全部', ...NAMING_STYLE_OPTIONS] as const;
 const rarityOptions = [
@@ -280,8 +377,8 @@ export function NameFiltersPanel(props: FilterProps) {
       <div className="characterSearchRow">
         <label>
           <span>关键词</span>
-          <input
-            onChange={(event) => updateFilters({ query: event.target.value })}
+          <DebouncedFilterInput
+            onCommit={(next) => updateFilters({ query: next })}
             placeholder="汉字、拼音或字义"
             type="search"
             value={query}
@@ -304,18 +401,18 @@ export function NameFiltersPanel(props: FilterProps) {
         </label>
         <label>
           <span>包含字</span>
-          <input
+          <DebouncedFilterInput
             maxLength={8}
-            onChange={(event) => updateFilters({ includeCharacters: event.target.value })}
+            onCommit={(next) => updateFilters({ includeCharacters: next })}
             placeholder="例如：清、宁"
             value={includeCharacters}
           />
         </label>
         <label>
           <span>排除字</span>
-          <input
+          <DebouncedFilterInput
             maxLength={EXCLUDE_INPUT_MAX_LENGTH}
-            onChange={(event) => updateFilters({ excludeCharacters: event.target.value })}
+            onCommit={(next) => updateFilters({ excludeCharacters: next })}
             placeholder="例如：梓、沐"
             value={excludeCharacters}
           />

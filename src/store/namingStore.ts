@@ -14,7 +14,7 @@ import {
   MAX_NAMING_HISTORY,
   MAX_RECENT_VIEWS,
   type NamingPersistenceData,
-} from '../core/storage/namingPersistence';
+} from '../core/storage/namingPersistenceCore';
 import { initialNameFilters, type NameFilters } from './nameFilters';
 import { canPreviewWarm, defaultSort } from '../core/recommendation/filters';
 

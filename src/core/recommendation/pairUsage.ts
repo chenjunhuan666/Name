@@ -30,6 +30,7 @@ export function createPairUsage(
   entries: Iterable<[string, number]>, sound: (given: string) => string,
   affinity: (first: string, last: string) => number = () => 0,
   profile?: RecentProfile,
+  charSound?: (char: string) => string,
 ) {
   const coverage = new Map(entries);
   const starts = new Map<string, number>();
@@ -67,19 +68,72 @@ export function createPairUsage(
     return n && peak ? Math.min(1, Math.max(0, Math.log2(peak / (2 * n))) / 2) : 0;
   }
 
+  function splitGiven(given: string): [string, string] {
+    if (given.length === 2) return [given[0], given[1]];
+    const chars = Array.from(given);
+    return [chars[0], chars[1]];
+  }
+
+  const firstTrendCache = new Map<string, number>();
+  const lastTrendCache = new Map<string, number>();
+
+  function getFirstTrend(a: string, firstKey: string): number {
+    if (!profile) return 0;
+    let v = firstTrendCache.get(a);
+    if (v === undefined) {
+      const c = profile.first[a] ?? 0;
+      const s = profile.firstSound[firstKey] ?? 0;
+      v = c > s ? c : s;
+      firstTrendCache.set(a, v);
+    }
+    return v;
+  }
+
+  function getLastTrend(b: string, lastKey: string): number {
+    if (!profile) return 0;
+    let v = lastTrendCache.get(b);
+    if (v === undefined) {
+      const c = profile.last[b] ?? 0;
+      const s = profile.lastSound[lastKey] ?? 0;
+      v = c > s ? c : s;
+      lastTrendCache.set(b, v);
+    }
+    return v;
+  }
+
   function classify(given: string, distinct: boolean, completion: boolean) {
-    const key = sound(given);
-    const [a, b] = given;
-    const [firstKey, lastKey] = key.split(' ');
+    let a: string;
+    let b: string;
+    if (given.length === 2 && given.charCodeAt(0) < 0xd800) {
+      a = given[0];
+      b = given[1];
+    } else {
+      const chars = Array.from(given);
+      a = chars[0];
+      b = chars[1];
+    }
+    let key: string;
+    let firstKey: string;
+    let lastKey: string;
+    if (charSound) {
+      firstKey = charSound(a);
+      lastKey = charSound(b);
+      key = firstKey + ' ' + lastKey;
+    } else {
+      key = sound(given);
+      const spaceAt = key.indexOf(' ');
+      firstKey = spaceAt >= 0 ? key.slice(0, spaceAt) : key;
+      lastKey = spaceAt >= 0 ? key.slice(spaceAt + 1) : '';
+    }
     const recorded = profile?.readings[key];
     const n = coverage.get(given);
     const peak = peakCoverage(key) ?? n ?? 0;
     const limit = distinct && !completion ? upper : widespread;
     // A single trendy character is insufficient. Count a character and
     // its reading only once. The weaker position limits the joint signal.
-    const first = Math.max(profile?.first[a] ?? 0, profile?.firstSound[firstKey] ?? 0);
-    const last = Math.max(profile?.last[b] ?? 0, profile?.lastSound[lastKey] ?? 0);
-    const joint = Math.min(first, last);
+    const first = getFirstTrend(a, firstKey);
+    const last = getLastTrend(b, lastKey);
+    const joint = first < last ? first : last;
     const repeated = recorded && (recorded.national > 0 || recorded.local > 1);
     const trend = joint >= 2 && (peak >= median || joint >= 3);
     // When completing a specified character keep the direct checks, but
@@ -134,7 +188,7 @@ export function createPairUsage(
   }
 
   function familiarity(given: string, knownAffinity?: number) {
-    const [first, last] = given;
+    const [first, last] = splitGiven(given);
     // Below the median, do not reward ever thinner evidence. Treat an
     // unobserved pair conservatively, never as evidence of uniqueness.
     const n = coverage.get(given);
@@ -168,7 +222,7 @@ export function createPairUsage(
   // pairing habits. Discount a fragile estimate on either side, even when
   // a very prolific partner makes their joint sample look substantial.
   function supportCost(given: string, association: number) {
-    const [first, last] = given;
+    const [first, last] = splitGiven(given);
     const others = Math.min(starts.get(first) ?? 0, ends.get(last) ?? 0) - Number(coverage.has(given));
     const confidence = Math.min(1, others / 12);
     return 1.5 * (1 - confidence * Math.max(0, Math.min(1, association / 0.25)));
@@ -180,7 +234,7 @@ export function createPairUsage(
   function balanceCost(given: string, peak: number, distinct: boolean) {
     const count = coverage.get(given);
     if (!count) return 0;
-    const [first, last] = given;
+    const [first, last] = splitGiven(given);
     const a = starts.get(first)! - 1;
     const b = ends.get(last)! - 1;
     const weaker = Math.min(a, b);
@@ -191,10 +245,16 @@ export function createPairUsage(
     return Math.max(2 * isolated, spoken);
   }
 
+  function minPenalty(given: string, distinct: boolean) {
+    const n = coverage.get(given);
+    const written = n === undefined ? 1 : Math.max(0, Math.log2(n / median));
+    return distinct ? Math.min(5, written) : Math.min(4, 0.8 * written);
+  }
+
   function orderCost(given: string, distinct: boolean) {
     if (distinct) return 0.75 * penalty(given);
     const { written, pattern } = familiarity(given);
     return Math.min(1.5, 0.4 * (written + pattern));
   }
-  return { median, describe, familiarity, popularity, penalty, supportCost, balanceCost, orderCost, spellingPressure };
+  return { median, describe, familiarity, popularity, penalty, minPenalty, supportCost, balanceCost, orderCost, spellingPressure };
 }

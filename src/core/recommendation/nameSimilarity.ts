@@ -37,23 +37,44 @@ export function stylePenalty(
 // A deferred candidate often competes in several consecutive rounds.
 // Keep its comparison only for the lifetime of the accepted neighbor.
 export function createStyleWindow(required: ReadonlySet<string>, size: number, trackTerms = true) {
-  const recent: { characters: GeneratedName['characters']; costs: Map<CandidatePair, number> }[] = [];
-  const owners = new Map<string, Set<string>>();
+  const recent: { givenName: string; characters: GeneratedName['characters']; uniqueTerms?: string[]; costs: Map<CandidatePair, number> }[] = [];
+  const nameCounts = new Map<string, number>();
+  const owners = new Map<string, number>();
 
-  function accept({ characters }: GeneratedName) {
-    recent.push({ characters, costs: new Map() });
-    if (recent.length > size) recent.shift();
-    if (!trackTerms || required.size) return;
-
-    // Count distinct accepted names, not occurrences in a definition. Rebuild
-    // only when the short window moves, never while comparing candidates.
-    owners.clear();
-    for (const { characters: [first, last] } of recent) {
-      const given = first.char + last.char;
-      for (const term of [...meaningTerms(first), ...meaningTerms(last)]) {
-        const names = owners.get(term) ?? new Set<string>();
-        names.add(given);
-        owners.set(term, names);
+  function accept({ givenName, characters }: GeneratedName) {
+    let uniqueTerms: string[] | undefined;
+    if (trackTerms && !required.size) {
+      const seen = new Set<string>();
+      const t0 = meaningTerms(characters[0]);
+      for (let i = 0; i < t0.length; i += 1) seen.add(t0[i]);
+      const t1 = meaningTerms(characters[1]);
+      for (let i = 0; i < t1.length; i += 1) seen.add(t1[i]);
+      uniqueTerms = [...seen];
+      const prevCount = nameCounts.get(givenName) ?? 0;
+      nameCounts.set(givenName, prevCount + 1);
+      if (prevCount === 0) {
+        for (let i = 0; i < uniqueTerms.length; i += 1) {
+          const term = uniqueTerms[i];
+          owners.set(term, (owners.get(term) ?? 0) + 1);
+        }
+      }
+    }
+    recent.push({ givenName, characters, uniqueTerms, costs: new Map() });
+    if (recent.length > size) {
+      const evicted = recent.shift()!;
+      if (evicted.uniqueTerms) {
+        const nextNameCount = (nameCounts.get(evicted.givenName) ?? 1) - 1;
+        if (nextNameCount <= 0) {
+          nameCounts.delete(evicted.givenName);
+          for (let i = 0; i < evicted.uniqueTerms.length; i += 1) {
+            const term = evicted.uniqueTerms[i];
+            const next = (owners.get(term) ?? 1) - 1;
+            if (next <= 0) owners.delete(term);
+            else owners.set(term, next);
+          }
+        } else {
+          nameCounts.set(evicted.givenName, nextNameCount);
+        }
       }
     }
   }
@@ -63,20 +84,26 @@ export function createStyleWindow(required: ReadonlySet<string>, size: number, t
     // A second independent repetition matters more than a single echo.
     // Do not stack costs for multiple glosses or penalize a requested letter.
     if (owners.size) {
-      for (const item of [pair.first, pair.last]) {
-        for (const term of meaningTerms(item)) {
-          strongest = Math.max(strongest, owners.get(term)?.size ?? 0);
-        }
+      const firstTerms = meaningTerms(pair.first);
+      for (let i = 0; i < firstTerms.length; i += 1) {
+        const count = owners.get(firstTerms[i]) ?? 0;
+        if (count > strongest) strongest = count;
       }
-      if (strongest) return Math.min(2, strongest);
+      const lastTerms = meaningTerms(pair.last);
+      for (let i = 0; i < lastTerms.length; i += 1) {
+        const count = owners.get(lastTerms[i]) ?? 0;
+        if (count > strongest) strongest = count;
+      }
+      if (strongest) return strongest > 2 ? 2 : strongest;
     }
-    for (const { characters, costs } of recent) {
+    for (let i = 0; i < recent.length; i += 1) {
+      const { characters, costs } = recent[i];
       let value = costs.get(pair);
       if (value === undefined) {
         value = stylePenalty(pair, characters, required);
         costs.set(pair, value);
       }
-      strongest = Math.max(strongest, value);
+      if (value > strongest) strongest = value;
       if (strongest === 1) break;
     }
     return strongest;

@@ -20,6 +20,8 @@ interface Slot {
   balance: number;
   labelled: number;
   overlap?: Float64Array;
+  peerSlots?: Slot[];
+  peerWeights?: Float64Array;
 }
 
 type Rows = Iterable<readonly [string, string]>;
@@ -55,13 +57,36 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
   }
 
   for (const { rows, gender, strength, coverage } of groups) {
-    const counts = coverage?.split(',');
-    let cursor = 0;
+    let covPos = 0;
+    const covLen = coverage ? coverage.length : 0;
     const direction = genderDirection(gender);
     for (const [first, endings] of rows) {
       const a = get(starts, first);
       for (const last of endings) {
-        const surnames = counts ? Number(counts[cursor++]) : minSamples;
+        let surnames: number;
+        if (coverage) {
+          if (covPos >= covLen) throw new Error('搭配索引缺少有效的姓氏数量');
+          let value = 0;
+          let digits = 0;
+          while (covPos < covLen) {
+            const code = coverage.charCodeAt(covPos);
+            if (code === 44) {
+              covPos += 1;
+              break;
+            }
+            if (code < 48 || code > 57) {
+              digits = 0;
+              break;
+            }
+            value = value * 10 + (code - 48);
+            digits += 1;
+            covPos += 1;
+          }
+          if (!digits) throw new Error('搭配索引缺少有效的姓氏数量');
+          surnames = value;
+        } else {
+          surnames = minSamples;
+        }
         if (!Number.isInteger(surnames) || surnames < minSamples) throw new Error('搭配索引缺少有效的姓氏数量');
         const b = get(ends, last);
         if (a.neighbors.has(b)) continue;
@@ -80,12 +105,20 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
         totalWeight += weight;
       }
     }
-    if (counts && cursor !== counts.length) throw new Error('搭配与姓氏数量未对齐');
+    if (coverage && covPos !== covLen) throw new Error('搭配与姓氏数量未对齐');
   }
 
   function* entries(): Generator<[string, number]> {
     for (const a of starts.values()) {
       for (const [b, edge] of a.neighbors) yield [a.char + b.char, edge.surnames];
+    }
+  }
+
+  function forEachGenderPair(gender: string, visit: (first: string, last: string) => void) {
+    for (const a of starts.values()) {
+      for (const [b, edge] of a.neighbors) {
+        if (edge.gender === gender) visit(a.char, b.char);
+      }
     }
   }
 
@@ -144,8 +177,19 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
   function overlap(a: Slot) {
     if (a.overlap) return a.overlap;
     const row = new Float64Array(starts.size);
-    for (const [c, ac] of a.neighbors) {
-      for (const [d, dc] of c.neighbors) row[d.id] += ac.weight * dc.weight / c.weight;
+    ensureFlatPeers(a);
+    const aPeers = a.peerSlots!;
+    const aWeights = a.peerWeights!;
+    for (let i = 0; i < aPeers.length; i += 1) {
+      const c = aPeers[i];
+      const acWeight = aWeights[i];
+      const cWeight = c.weight;
+      ensureFlatPeers(c);
+      const cPeers = c.peerSlots!;
+      const cWeights = c.peerWeights!;
+      for (let j = 0; j < cPeers.length; j += 1) {
+        row[cPeers[j].id] += acWeight * cWeights[j] / cWeight;
+      }
     }
     a.overlap = row;
     return row;
@@ -162,7 +206,7 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
       const known = values.get(key);
       if (known !== undefined) return known;
       const value = compute(a, b);
-      if (values.size >= 32768) values.clear();
+      if (values.size >= 65536) values.clear();
       values.set(key, value);
       return value;
     };
@@ -177,11 +221,27 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
     const right = b.neighbors.size - Number(self > 0);
     if (!left || !right) return 0;
     const row = overlap(a);
+    ensureFlatPeers(b);
+    const peers = b.peerSlots!;
+    const weights = b.peerWeights!;
+    const bWeight = b.weight;
+    const len = peers.length;
     let observed = 0;
-    for (const [d, db] of b.neighbors) {
-      if (d === a) continue;
-      const throughTarget = self * db.weight / b.weight;
-      observed += (row[d.id] - throughTarget) * db.weight / d.weight;
+    if (self > 0) {
+      for (let i = 0; i < len; i += 1) {
+        const d = peers[i];
+        if (d === a) continue;
+        const w = weights[i];
+        const throughTarget = self * w / bWeight;
+        observed += (row[d.id] - throughTarget) * w / d.weight;
+      }
+    } else {
+      for (let i = 0; i < len; i += 1) {
+        const d = peers[i];
+        if (d === a) continue;
+        const w = weights[i];
+        observed += row[d.id] * w / d.weight;
+      }
     }
     const expected = (a.weight - self) * (b.weight - self) / (totalWeight - self);
     // Confidence depends on different partners, even for very common ones.
@@ -201,8 +261,29 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
     return support + orientation;
   }
 
+  // Lazily flatten a slot's neighbor map into parallel arrays so inner loops
+  // in partnerSimilarity avoid V8 Map iterator and [k, v] tuple allocations.
+  function ensureFlatPeers(slot: Slot) {
+    if (slot.peerSlots) return;
+    const size = slot.neighbors.size;
+    const peers = new Array<Slot>(size);
+    const edgeWeights = new Float64Array(size);
+    let idx = 0;
+    for (const [partner, edge] of slot.neighbors) {
+      peers[idx] = partner;
+      edgeWeights[idx] = edge.weight;
+      idx += 1;
+    }
+    slot.peerSlots = peers;
+    slot.peerWeights = edgeWeights;
+  }
+
   // Compare two starts by their other endings, or two endings by their
   // other starts. Neither proposed name nor a swap can support the match.
+  // Cache the full unordered overlap sum per (a, b) pair and subtract at most
+  // the two excluded partner edges in O(1), since the graph is immutable.
+  const sharedFirst = new Map<number, number>();
+  const sharedLast = new Map<number, number>();
   function partnerSimilarity(
     pos: Position, left: string, right: string, leftPartner: string, rightPartner: string,
   ) {
@@ -211,20 +292,50 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
     const a = table.get(left);
     const b = table.get(right);
     if (!a || !b || a === b) return 0;
+    const cache = pos === 'first' ? sharedFirst : sharedLast;
+    const lo = a.id < b.id ? a.id : b.id;
+    const hi = a.id < b.id ? b.id : a.id;
+    const key = lo * table.size + hi;
+    let rawShared = cache.get(key);
+    if (rawShared === undefined) {
+      const [small, large] = a.neighbors.size <= b.neighbors.size ? [a, b] : [b, a];
+      ensureFlatPeers(small);
+      const peers = small.peerSlots!;
+      const edgeWeights = small.peerWeights!;
+      const largeNeighbors = large.neighbors;
+      rawShared = 0;
+      for (let i = 0; i < peers.length; i += 1) {
+        const match = largeNeighbors.get(peers[i]);
+        if (match) {
+          const w = edgeWeights[i];
+          rawShared += w < match.weight ? w : match.weight;
+        }
+      }
+      if (cache.size >= 65536) cache.clear();
+      cache.set(key, rawShared);
+    }
+    if (!rawShared) return 0;
     const skipA = others.get(leftPartner);
     const skipB = others.get(rightPartner);
-    const [small, large] = a.neighbors.size <= b.neighbors.size ? [a, b] : [b, a];
-    let shared = 0;
-    for (const [partner, edge] of small.neighbors) {
-      if (partner === skipA || partner === skipB) continue;
-      const match = large.neighbors.get(partner);
-      if (match) shared += Math.min(edge.weight, match.weight);
+    let shared = rawShared;
+    let excludedA = 0;
+    if (skipA) {
+      const wa = a.neighbors.get(skipA)?.weight ?? 0;
+      const wb = b.neighbors.get(skipA)?.weight ?? 0;
+      excludedA = wa + wb;
+      if (wa && wb) shared -= wa < wb ? wa : wb;
     }
-    if (!shared) return 0;
+    let excludedB = 0;
+    if (skipB && skipB !== skipA) {
+      const wa = a.neighbors.get(skipB)?.weight ?? 0;
+      const wb = b.neighbors.get(skipB)?.weight ?? 0;
+      excludedB = wa + wb;
+      if (wa && wb) shared -= wa < wb ? wa : wb;
+    }
+    // Every edge weight is >= 1, so any remaining shared partner gives shared >= 1.
+    if (shared <= 1e-12) return 0;
     // Weighted Dice with five units of neutral evidence on either side.
-    const excluded = (slot?: Slot) => slot
-      ? (a.neighbors.get(slot)?.weight ?? 0) + (b.neighbors.get(slot)?.weight ?? 0) : 0;
-    const total = a.weight + b.weight - excluded(skipA) - (skipB === skipA ? 0 : excluded(skipB));
+    const total = a.weight + b.weight - excludedA - excludedB;
     return 2 * shared / (total + 10);
   }
 
@@ -240,9 +351,13 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
       // x occupies this slot in the proposed order, y would have to move.
       if (!left || right <= opposite) return 0;
       const [smaller, larger] = left < right ? [x, y] : [y, x];
+      ensureFlatPeers(smaller);
+      const peers = smaller.peerSlots!;
+      const largerNeighbors = larger.neighbors;
       let shared = 0;
-      for (const partner of smaller.neighbors.keys()) {
-        if (partner !== skip && larger.neighbors.has(partner)) shared++;
+      for (let i = 0; i < peers.length; i += 1) {
+        const partner = peers[i];
+        if (partner !== skip && largerNeighbors.has(partner)) shared++;
       }
       const overlap = 2 * shared / (left + right + 10);
       return overlap * (right - opposite) / (right + opposite + 10);
@@ -261,28 +376,40 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
   }
 
   // The same weighted partner history supports surname and period estimates.
-  // Cache one sum per profile and slot, then remove A+B from both the sum
-  // and its weight. An isolated edge supplies no evidence about other names.
-  const partnerSums = new WeakMap<ReadonlyMap<string, number>, Map<Slot, number>>();
+  // Cache one sum per profile and slot in a flat Float64Array (indexed by slot.id),
+  // then remove A+B from both the sum and its weight.
+  const partnerSumsFirst = new WeakMap<ReadonlyMap<string, number>, Float64Array>();
+  const partnerSumsLast = new WeakMap<ReadonlyMap<string, number>, Float64Array>();
   function partnerMean(
     char: string, pos: Position, exclude: string | undefined, others: ReadonlyMap<string, number>, prior: number,
   ) {
-    const slot = (pos === 'first' ? starts : ends).get(char);
+    const isFirst = pos === 'first';
+    const table = isFirst ? starts : ends;
+    const slot = table.get(char);
     if (!slot) return undefined;
-    const partner = exclude && (pos === 'first' ? ends : starts).get(exclude);
+    const partner = exclude ? (isFirst ? ends : starts).get(exclude) : undefined;
     const self = partner ? slot.neighbors.get(partner)?.weight ?? 0 : 0;
     if (slot.weight === self) return undefined;
-    const row = partnerSums.get(others) ?? new Map<Slot, number>();
-    let sum = row.get(slot);
-    if (sum === undefined) {
-      sum = 0;
-      for (const [other, edge] of slot.neighbors) {
-        sum += edge.weight * (others.get(other.char) ?? 0);
-      }
-      row.set(slot, sum);
-      partnerSums.set(others, row);
+    const cacheMap = isFirst ? partnerSumsFirst : partnerSumsLast;
+    let row = cacheMap.get(others);
+    if (!row) {
+      row = new Float64Array(table.size);
+      row.fill(Number.NaN);
+      cacheMap.set(others, row);
     }
-    const remaining = sum - (partner ? self * (others.get(partner.char) ?? 0) : 0);
+    let sum = row[slot.id];
+    if (sum !== sum) {
+      ensureFlatPeers(slot);
+      const peers = slot.peerSlots!;
+      const weights = slot.peerWeights!;
+      sum = 0;
+      for (let i = 0; i < peers.length; i += 1) {
+        const otherVal = others.get(peers[i].char);
+        if (otherVal) sum += weights[i] * otherVal;
+      }
+      row[slot.id] = sum;
+    }
+    const remaining = self ? sum - self * (others.get(partner!.char) ?? 0) : sum;
     return remaining / (slot.weight - self + prior);
   }
 
@@ -365,10 +492,90 @@ export function createPairContext(groups: Iterable<PairEvidence & { rows: Rows; 
         bonus: scale * (Math.max(0, start) + Math.max(0, end)),
       };
     }
-    return { direct, score, fit };
+    // Pre-bind one surname's tables so pairPool.add() evaluates 24k–57k pairs
+    // with 2 slot lookups instead of 6 Map/WeakMap lookups per pair.
+    const zeroFit = { total: 0, bonus: 0 };
+    function createFitter(surname: string): (first: string, last: string) => { total: number; bonus: number } {
+      const family = families[surname];
+      if (!family) return () => zeroFit;
+      if (!family.first?.levels || !family.last?.levels) {
+        return (first: string, last: string) => fit(surname, first, last);
+      }
+      const firstLevels = levelsOf(family.first);
+      const lastLevels = levelsOf(family.last);
+      let firstSums = partnerSumsFirst.get(lastLevels);
+      if (!firstSums) {
+        firstSums = new Float64Array(starts.size);
+        firstSums.fill(Number.NaN);
+        partnerSumsFirst.set(lastLevels, firstSums);
+      }
+      let lastSums = partnerSumsLast.get(firstLevels);
+      if (!lastSums) {
+        lastSums = new Float64Array(ends.size);
+        lastSums.fill(Number.NaN);
+        partnerSumsLast.set(firstLevels, lastSums);
+      }
+      const threshold = 2 * minSamples;
+      return (first: string, last: string) => {
+        const a = starts.get(first);
+        const b = ends.get(last);
+        const edge = a && b ? a.neighbors.get(b) : undefined;
+        const self = edge?.weight ?? 0;
+
+        const firstVal = firstLevels.get(first) ?? 0;
+        let firstEst = 0;
+        if (a && a.weight !== self) {
+          let sum = firstSums[a.id];
+          if (sum !== sum) {
+            ensureFlatPeers(a);
+            const peers = a.peerSlots!;
+            const pw = a.peerWeights!;
+            sum = 0;
+            for (let i = 0; i < peers.length; i += 1) {
+              const v = lastLevels.get(peers[i].char);
+              if (v) sum += pw[i] * v;
+            }
+            firstSums[a.id] = sum;
+          }
+          const remaining = self ? sum - self * (lastLevels.get(b!.char) ?? 0) : sum;
+          const mean = remaining / (a.weight - self + 12);
+          firstEst = mean < -1 / 6 ? -1 / 6 : mean > 1 / 6 ? 1 / 6 : mean;
+        }
+        const start = weights.first * (firstVal + firstEst);
+
+        const lastVal = lastLevels.get(last) ?? 0;
+        let lastEst = 0;
+        if (b && b.weight !== self) {
+          let sum = lastSums[b.id];
+          if (sum !== sum) {
+            ensureFlatPeers(b);
+            const peers = b.peerSlots!;
+            const pw = b.peerWeights!;
+            sum = 0;
+            for (let i = 0; i < peers.length; i += 1) {
+              const v = firstLevels.get(peers[i].char);
+              if (v) sum += pw[i] * v;
+            }
+            lastSums[b.id] = sum;
+          }
+          const remaining = self ? sum - self * (firstLevels.get(a!.char) ?? 0) : sum;
+          const mean = remaining / (b.weight - self + 12);
+          lastEst = mean < -1 / 6 ? -1 / 6 : mean > 1 / 6 ? 1 / 6 : mean;
+        }
+        const end = weights.last * (lastVal + lastEst);
+
+        const scale = (edge?.surnames ?? 0) >= threshold ? 1.6 : 1;
+        return {
+          total: scale * (start + end),
+          bonus: scale * ((start > 0 ? start : 0) + (end > 0 ? end : 0)),
+        };
+      };
+    }
+
+    return { direct, score, fit, createFitter };
   }
 
   return {
-    entries, evidence, expression, affinity, position, slotHistory, genderHistory, tendency, substitutes, partnerSimilarity, partnerMean, surnameContext,
+    entries, forEachGenderPair, evidence, expression, affinity, position, slotHistory, genderHistory, tendency, substitutes, partnerSimilarity, partnerMean, surnameContext,
   };
 }

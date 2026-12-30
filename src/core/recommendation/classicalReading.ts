@@ -1,4 +1,5 @@
-import type { ClassicReference, GeneratedName } from '../../types';
+import type { GeneratedName } from '../../types';
+import type { ClassicPhraseLookup } from '../classics/classicRepository';
 import type { PhoneticSyllable } from '../naming/phonetic';
 import { classicalAssociation } from './classicalAssociations';
 import { assessConversation, surnameEnding } from './conversation';
@@ -32,7 +33,7 @@ const passages: Record<StyleGender, Record<string, string>> = {
   },
 };
 
-export function classicalPairs(gender: StyleGender, references: ReadonlyMap<string, ClassicReference>) {
+export function classicalPairs(gender: StyleGender, references: Pick<ClassicPhraseLookup, 'get'>) {
   const pairs = new Set(additionalPairs(gender));
   const other = gender === 'masculine' ? 'feminine' : 'masculine';
   const label = gender === 'masculine' ? 'male' : 'female';

@@ -10,7 +10,7 @@ import type {
 } from '../../types';
 import { FEATURES } from '../../config/featureFlags';
 import { GENERATOR_LIMITS } from '../../config/namingScore';
-import { createClassicPhraseIndex, matchesClassicSource } from '../classics/classicRepository';
+import { createClassicPhraseLookup, matchesClassicSource } from '../classics/classicRepository';
 import { rerankForDiversity } from './diversity';
 import { filterCharacterPool } from './filters/characterFilter';
 import { passesHomophoneFilter } from './filters/homophoneFilter';
@@ -84,7 +84,7 @@ export function createPairVerifierV2({
 }: Omit<GenerateNamesOptions, 'characters' | 'limit'>) {
   const normalizedSurname = surname.trim();
   const validSurname = isValidSurname(normalizedSurname);
-  const classicPhraseIndex = createClassicPhraseIndex(classicWorks);
+  const classicPhraseIndex = createClassicPhraseLookup(classicWorks);
   const { known, connected, complete } = surnameReadingContext(normalizedSurname, pronunciations, surnameReadings);
   const surnamePinyin = known.map(({ pinyin }) => pinyin);
   const surnameStrokes = known

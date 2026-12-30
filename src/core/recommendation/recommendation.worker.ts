@@ -6,11 +6,13 @@ import { explainNameForDisplay } from '../explanation/nameExplanation';
 import { conversationExamples } from './conversation';
 import { fullNameWarning } from './nameUsage';
 import { minimumPairSamples } from './pairCatalog';
+import { createRecommendationMemo, type RecommendationMemo } from './pairPool';
 import { usageProfile } from './usageProfile';
 import { prepareRecommendation, visibleRecommendations, type RecommendationLibrary } from './presentation';
 import type {
   NameDetailRequest,
   NameDetailResponse,
+  RecommendationInput,
   RecommendationViewResult,
   RecommendationWorkerRequest,
   RecommendationWorkerResponse,
@@ -18,10 +20,20 @@ import type {
 
 const worker = self as unknown as DedicatedWorkerGlobalScope;
 
+function workerInputKey(input: RecommendationInput): string {
+  return JSON.stringify(input, (_, value) => value instanceof Map || value instanceof Set ? [...value] : value);
+}
+
 let library: RecommendationLibrary | undefined;
 let lastGeneration: {
   id: number;
   result: Omit<RecommendationViewResult, 'visibleNames'>;
+} | undefined;
+let pass1Cache: {
+  key: string;
+  characters: RecommendationLibrary['characters'];
+  pronunciations: RecommendationLibrary['pronunciations'];
+  memo: RecommendationMemo;
 } | undefined;
 
 function describeName({ name, id }: NameDetailRequest): NameDetailResponse {
@@ -67,7 +79,28 @@ worker.onmessage = ({ data }: MessageEvent<RecommendationWorkerRequest | NameDet
 
     if (lastGeneration?.id !== generationId) {
       const request = prepareRecommendation(library, input.surname, input.tendencies, input.filters);
-      const result = recommendNames(request, input.mode);
+      const inputKey = workerInputKey(input);
+      let memo: RecommendationMemo | undefined;
+      if (!library.classicWorks.length && input.filters.classicPreference === 'none') {
+        memo = createRecommendationMemo(input.mode);
+        pass1Cache = {
+          key: inputKey,
+          characters: library.characters,
+          pronunciations: library.pronunciations,
+          memo,
+        };
+      } else if (
+        pass1Cache &&
+        pass1Cache.key === inputKey &&
+        pass1Cache.characters === library.characters &&
+        pass1Cache.pronunciations === library.pronunciations
+      ) {
+        memo = pass1Cache.memo;
+        pass1Cache = undefined;
+      } else {
+        pass1Cache = undefined;
+      }
+      const result = recommendNames(memo ? { ...request, memo } : request, input.mode);
       // Whole-name filters can select both characters outside the tagged
       // shortlist. Show the actual characters in the current generated batch.
       const characters = result.wholeStyleNote

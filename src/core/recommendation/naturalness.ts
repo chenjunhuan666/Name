@@ -1,5 +1,6 @@
 import { MODERN_AESTHETIC_SCORE } from '../../config/namingScore';
-import type { GeneratedName, NamingCharacter } from '../../types';
+import type { GeneratedName, NamingCharacter, SemanticPairAssessment } from '../../types';
+import { calculateModernScore } from '../naming/scorer';
 import { eraPenalty } from './eraContext';
 import { surnameEnding } from './conversation';
 import { readLanguage } from './languageContext';
@@ -19,16 +20,29 @@ export function assessNaturalness(name: GeneratedName, surnameChar?: NamingChara
   return assessNameReading(name, surnameChar, conversationScoring).naturalness;
 }
 
-export function assessNameReading(name: GeneratedName, surnameChar?: NamingCharacter, conversationScoring = false) {
+export interface ReadingHints {
+  language?: ReturnType<typeof readLanguage>;
+  context?: Context;
+  family?: { total: number; bonus: number };
+  era?: number;
+  phrase?: boolean;
+}
+
+export function assessNameReading(
+  name: GeneratedName,
+  surnameChar?: NamingCharacter,
+  conversationScoring = false,
+  hints?: ReadingHints,
+) {
   const { surname, givenName, characters: [first, last] } = name;
-  const language = readLanguage(surname, givenName);
+  const language = hints?.language ?? readLanguage(surname, givenName);
   const ending = conversationScoring ? surnameEnding(name) : name.pinyin.split(' ').at(-3);
-  const context = assessNameContext(surname, first, last, surnameChar, { reading: language, ending, conversationScoring });
-  const family = surnameFit(surname, first.char, last.char);
-  const era = eraPenalty(first.char, last.char, []);
+  const context = hints?.context ?? assessNameContext(surname, first, last, surnameChar, { reading: language, ending, conversationScoring });
+  const family = hints?.family ?? surnameFit(surname, first.char, last.char);
+  const era = hints?.era ?? eraPenalty(first.char, last.char, []);
   // Explicit previews can contain a phrase rejected in automatic mode.
   // Keep the existing safety decision visible even for a requested pair.
-  const phrase = assessNameUsage(surname, givenName, name.characters, language)?.kind === 'phrase';
+  const phrase = hints?.phrase ?? (assessNameUsage(surname, givenName, name.characters, language)?.kind === 'phrase');
   const base = name.scoreBreakdown.modern ?? MODERN_AESTHETIC_SCORE.base;
   const { pairing, semantic, periodCost, expression, fit } = contextEffects(context, family.total, era, phrase);
   const { wholeName, emphasis, redundancy, affinity } = context;
@@ -98,6 +112,21 @@ export function naturalnessAdjustment(
   const excess = Math.max(0, semanticGap, periodGap, combinedGap, supportCost ?? 0);
   // Increased weights are already handled at full verification.
   return Math.min(5, excess) * Math.min(1, weight / defaultWeights.modern);
+}
+
+// Strict upper bound of assessNameReading().naturalness.score for v2
+// (exact whenever phrase is false, since phrase=true can only lower modern).
+export function modernScoreUpperBound(
+  semantic: SemanticPairAssessment,
+  context: Context,
+  familyTotal: number,
+  era: number,
+) {
+  const base = calculateModernScore(semantic, false, 0);
+  const { pairing, semantic: semanticCost, periodCost } = contextEffects(context, familyTotal, era, false);
+  const prior = NATURAL_REFERENCE + (base - NATURAL_REFERENCE) / 3;
+  return Math.round(Math.min(MODERN_AESTHETIC_SCORE.maximum,
+    Math.max(MODERN_AESTHETIC_SCORE.minimum, prior + pairing - semanticCost - periodCost)));
 }
 
 export function withNaturalness(name: GeneratedName, assessment: ReturnType<typeof assessNaturalness>): GeneratedName {

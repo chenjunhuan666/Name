@@ -166,6 +166,11 @@
   animation: compassSpinCCW 90s linear infinite;
 }
 
+.baguaCompass[data-offscreen="true"] .compassRing,
+.baguaCompass[data-offscreen="true"] .compassCenter {
+  animation-play-state: paused;
+}
+
 .bigDipper {
   position: absolute;
   z-index: -1;

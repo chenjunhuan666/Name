@@ -10,11 +10,13 @@ import {
   LEGACY_UNVERSIONED,
   loadNamingData,
   loadStoredNamingData,
+  loadStoredNamingDataIfChanged,
   migrateV2ToV3,
   NAMING_STORAGE_KEY,
   restoreNamingDataFromV1,
   saveNamingData,
   updateNamingData,
+  updateNamingDataWithSnapshot,
 } from './namingPersistence';
 import type {
   Bazi,
@@ -725,5 +727,26 @@ describe('多标签页本地记录', () => {
     open.onsuccess();
     expect(transaction).not.toHaveBeenCalled();
     expect(close).toHaveBeenCalledOnce();
+  });
+
+  it('复用的 IndexedDB 连接在数据未变更时快速跳过解析，外部写入后能感知更新', async () => {
+    const openSpy = vi.spyOn(indexedDB, 'open');
+    const first = await updateNamingDataWithSnapshot((data) =>
+      updateNamingRecords(data, { type: 'SET_FAVORITE', payload: { record: firstFavorite, saved: true } }),
+    );
+    expect(first?.raw).toBeTypeOf('string');
+    expect(first?.data.favorites).toEqual([firstFavorite]);
+
+    const same = await loadStoredNamingDataIfChanged(first?.raw);
+    expect(same).toEqual({ status: 'unchanged' });
+
+    await applyRecordAction({ type: 'SET_FAVORITE', payload: { record: secondFavorite, saved: true } });
+    const changed = await loadStoredNamingDataIfChanged(first?.raw);
+    expect(changed.status).toBe('updated');
+    if (changed.status === 'updated') {
+      expect(changed.data.favorites).toEqual([secondFavorite, firstFavorite]);
+      expect(changed.raw).not.toBe(first?.raw);
+    }
+    expect(openSpy).toHaveBeenCalledTimes(1);
   });
 });

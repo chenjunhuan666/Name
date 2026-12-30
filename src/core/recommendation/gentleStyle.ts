@@ -199,10 +199,22 @@ function build(library: NamingCharacter[], style: NamingStyle, options: StyleOpt
   const literary = cohort && style === '儒雅' && options.literary ? literaryStyle(profile, strong) : undefined;
   const evidence = peers || modern ? matchStyle(directMatch, isExtra, anchors, modern ? gender : undefined, peers, whole, literary)
     : undefined;
+  // Cache accepts(a, b) on the immutable corpus profile so repeated requests
+  // and multi-pass style searches avoid re-running admission/evidence checks.
+  const acceptsCache = new Map<string, boolean>();
   function accepts(a: string, b: string) {
-    return evidence ? !!evidence.match(a, b) : directMatch(a, b);
+    const key = a + b;
+    let allowed = acceptsCache.get(key);
+    if (allowed === undefined) {
+      allowed = evidence ? !!evidence.match(a, b) : directMatch(a, b);
+      acceptsCache.set(key, allowed);
+    }
+    return allowed;
   }
-  function assess(surname: string, a: string, b: string, reading = readLanguage(surname, a + b), ending?: PhoneticSyllable) {
+  function assess(
+    surname: string, a: string, b: string, reading = readLanguage(surname, a + b), ending?: PhoneticSyllable,
+    knownFamilyTotal?: number,
+  ) {
     const history = pairContext.genderHistory(a, b);
     const additional = isExtra(a, b);
     const soundsLike = readings.get(soundKey(a + b))?.some((word) => word[0] === a || word[1] === b);
@@ -235,7 +247,7 @@ function build(library: NamingCharacter[], style: NamingStyle, options: StyleOpt
       const echoes = ending && left && right ? cadenceCost(ending, left, right) : 0;
       const cadence = Math.max(0, echoes - 1) * (contrast ? 1 : 0.5);
       const matchFit = (modern === 'matched' || modern === 'guarded') && left && right
-        ? familyReading(surname, ending, byChar.get(surname), left, right, reading, contrast, calibrated)
+        ? familyReading(surname, ending, byChar.get(surname), left, right, reading, contrast, calibrated, knownFamilyTotal)
         : undefined;
       const { family, emphasis } = familyAdjustment(matchFit, fit.pairing,
         contrast ? 'contrast' : balanced ? 'balanced' : modern === 'guarded' ? 'guarded' : 'matched');
@@ -345,9 +357,10 @@ export function gentleContext(library: NamingCharacter[], style: NamingStyle, se
   cache.set(library, styles);
   // Only the corpus belongs in the cache. Bind the current pronunciation
   // and release policy separately for each request.
-  const assess = (surname: string, a: string, b: string, reading?: LanguageReading) =>
+  const assess = (surname: string, a: string, b: string, reading?: LanguageReading, knownFamilyTotal?: number) =>
     context.assess(surname, a, b, reading,
-      (model && context.infer) || (gender && options.styleGeneration === 'supported') ? ending : undefined);
+      (model && context.infer) || (gender && options.styleGeneration === 'supported') ? ending : undefined,
+      knownFamilyTotal);
   const minimum = context.minimum;
   return {
     ...context,

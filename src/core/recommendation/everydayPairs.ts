@@ -2,7 +2,7 @@ import type { FavoritePreference } from './favoritePreference';
 import { matchingEndings, pairGroups } from './pairCatalog';
 import { additionalPairs, expandedStyle } from './firstChoices';
 import { styleSupplements } from './styleImagery';
-import { createClassicPhraseIndex } from '../classics/classicRepository';
+import { createClassicPhraseLookup } from '../classics/classicRepository';
 import { classicalPairs } from './classicalReading';
 import { createPairPool, type PairPool, type PairRequest } from './pairPool';
 import type { CandidateScorer } from './scoring';
@@ -11,7 +11,8 @@ export function prepareEverydayPairs(
   request: PairRequest, favorites?: FavoritePreference, scorer?: CandidateScorer, masculineAdmission = false,
   candidateSubset?: ReadonlySet<string>,
 ): PairPool {
-  const { byChar, required, add, finish } = createPairPool(request, 'everyday', favorites, scorer, masculineAdmission, candidateSubset);
+  const { byChar, required, add, finish, reusedPool } = createPairPool(request, 'everyday', favorites, scorer, masculineAdmission, candidateSubset);
+  if (reusedPool) return reusedPool;
   if (byChar.size < 2) return finish();
   for (const group of pairGroups) {
     for (const [start, endings] of group.rows) {
@@ -38,7 +39,7 @@ export function prepareEverydayPairs(
   // Gentle styles already have a dedicated supplemental pool. Never
   // reinterpret a gender-specific observation as a neutral spelling.
   if (request.firstChoices && request.requiredGender && !request.gentle && expandedStyle(request.preference?.styles[0])) {
-    const pairs = request.classicalReading ? classicalPairs(request.requiredGender, createClassicPhraseIndex(request.classicWorks ?? []))
+    const pairs = request.classicalReading ? classicalPairs(request.requiredGender, createClassicPhraseLookup(request.classicWorks ?? []))
       : request.styleImagery ? styleSupplements(request.requiredGender, request.preference?.styles[0])
       : additionalPairs(request.requiredGender);
     for (const [a, b] of pairs) {

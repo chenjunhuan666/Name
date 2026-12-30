@@ -14,7 +14,8 @@ export function compareScores(a: GeneratedName, b: GeneratedName) {
 }
 
 export function prepareCombinations(request: PairRequest, scorer: CandidateScorer, replay?: readonly string[]) {
-  const { byChar, required, classicIndex, add, rank, finish } = createPairPool(request, 'combined', undefined, scorer);
+  const { byChar, required, classicIndex, add, rank, finish, reusedPool } = createPairPool(request, 'combined', undefined, scorer);
+  if (reusedPool) return reusedPool;
   if (byChar.size < 2) return finish();
 
   // Both replay and a preferred work have a finite set of ordered spellings.

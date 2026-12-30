@@ -75,6 +75,13 @@ export function imageryAdjustment(a: NamingCharacter, b: NamingCharacter, style:
   return 12 * local + 3 * (fit - 1) - other;
 }
 
+// Strict nonnegative lower bound of imageryCost computable before verify().
+export function imageryLowerBound(modernUpper: number, phonetic: number, style?: NamingStyle) {
+  if (style !== '中性' && style !== '儒雅' && style !== '自然') return 0;
+  const reading = style === '儒雅' ? Math.max(0, 95 - modernUpper) * 1.4 : Math.max(0, 94 - modernUpper) * 2;
+  return Math.min(9, reading + Math.max(0, 98 - phonetic) * 0.4);
+}
+
 // Never reserve a sound on the strength of an image alone. This is a
 // nonnegative deduction applied after verifying the full reading.
 export function imageryCost(name: GeneratedName, style?: NamingStyle) {

@@ -1,6 +1,6 @@
 import type { GeneratedName, NamingCharacter } from '../../types';
 import { spokenCall } from './callingContext';
-import { everydayPhrases, hasQuantityReading, readLanguage } from './languageContext';
+import { everydayPhrases, hasQuantityReading, isLanguagePhrase, readLanguage } from './languageContext';
 import { minimumPairSamples, pairContext, soundKey } from './pairCatalog';
 
 // Precise exceptions for concrete everyday readings that are also found in
@@ -180,8 +180,32 @@ export function fullNameWarning(name: Pick<GeneratedName, 'surname' | 'givenName
 // Reversing an ordinary expression does not by itself make a good name.
 // A repeated character at the surname boundary only concerns that order.
 export function reversesPhrase(surname: string, first: string, last: string) {
-  const reverse = assessNameUsage(surname, last + first);
-  return reverse?.kind === 'phrase' || reverse?.kind === 'repeated';
+  const rev = last + first;
+  const trimmed = surname.trim();
+  const fullName = trimmed + rev;
+  if (fullName !== rev && everydayMeaning(fullName)) return true;
+  if (everydayMeaning(rev)) return true;
+  if (isLanguagePhrase(trimmed, rev)) return true;
+  return /^[清洁净纯]{2}$/u.test(rev);
+}
+
+export type NameUsageKind = NameUsage['kind'];
+
+export function classifyNameUsage(
+  surname: string, givenName: string, required: readonly string[], reading?: Reading,
+  language = readLanguage(surname.trim(), givenName),
+  wholeMeaning = false,
+): { priority: 'normal' | 'lower' | 'skip'; kind?: NameUsageKind } {
+  const usage = assessNameUsage(surname, givenName, reading, language);
+  const competing = wholeMeaning && competingMeaning(givenName);
+  if (!usage && !competing) return { priority: 'normal', kind: undefined };
+  if (competing !== 'office' && (!usage || usage.kind === 'ambiguous' || usage.kind === 'sound' || usage.kind === 'alternative')) {
+    return { priority: 'lower', kind: usage?.kind };
+  }
+  // Only an explicit request for both characters can override avoidance.
+  const requested = required.length === 2 && required[0] !== required[1]
+    && required.every((char) => givenName.includes(char));
+  return { priority: requested ? 'lower' : 'skip', kind: usage?.kind };
 }
 
 export function nameUsagePriority(
@@ -189,12 +213,5 @@ export function nameUsagePriority(
   language = readLanguage(surname.trim(), givenName),
   wholeMeaning = false,
 ) {
-  const usage = assessNameUsage(surname, givenName, reading, language);
-  const competing = wholeMeaning && competingMeaning(givenName);
-  if (!usage && !competing) return 'normal';
-  if (competing !== 'office' && (!usage || usage.kind === 'ambiguous' || usage.kind === 'sound' || usage.kind === 'alternative')) return 'lower';
-  // Only an explicit request for both characters can override avoidance.
-  const requested = required.length === 2 && required[0] !== required[1]
-    && required.every((char) => givenName.includes(char));
-  return requested ? 'lower' : 'skip';
+  return classifyNameUsage(surname, givenName, required, reading, language, wholeMeaning).priority;
 }

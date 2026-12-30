@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { PageIntro } from '../../components/PageIntro';
 import { PhaseNotice } from '../../components/PhaseNotice';
 import { formatPillar } from '../../core/bazi/ganzhi';
-import { formatLunarDate } from '../../core/calendar/calendarEngine';
+import { formatLunarDate } from '../../core/calendar/formatLunarDate';
 import { useNaming } from '../../store/useNaming';
 
 function formatLocalDateTime(value: string): string {

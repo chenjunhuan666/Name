@@ -36,35 +36,76 @@ export function cohortSupport(a: string, b: string) {
   return Math.min(1, Math.log2(1 + Math.min(x, y)) / 4);
 }
 
+interface MasculinePeerTable {
+  peers: Map<string, Set<string>>;
+  rows: { partner: string; list: string[] }[];
+  total: number;
+}
+
+let masculinePeersCache: readonly [MasculinePeerTable, MasculinePeerTable] | undefined;
+
+function getMasculinePeerTable(slot: 0 | 1): MasculinePeerTable {
+  if (!masculinePeersCache) {
+    const peers0 = new Map<string, Set<string>>();
+    const peers1 = new Map<string, Set<string>>();
+    let total = 0;
+    pairContext.forEachGenderPair('masculine', (a, b) => {
+      let row0 = peers0.get(b);
+      if (!row0) { row0 = new Set<string>(); peers0.set(b, row0); }
+      row0.add(a);
+      let row1 = peers1.get(a);
+      if (!row1) { row1 = new Set<string>(); peers1.set(a, row1); }
+      row1.add(b);
+      total++;
+    });
+    const toRows = (peers: Map<string, Set<string>>) => {
+      const rows: { partner: string; list: string[] }[] = [];
+      for (const [partner, row] of peers) {
+        if (row.size >= 3) rows.push({ partner, list: Array.from(row) });
+      }
+      return rows;
+    };
+    masculinePeersCache = [
+      { peers: peers0, rows: toRows(peers0), total },
+      { peers: peers1, rows: toRows(peers1), total },
+    ];
+  }
+  return masculinePeersCache[slot];
+}
+
 // An opening can behave like other openings of a style even when its
 // endings are not tagged. For each shared ending, measure how much the
 // other openings favour that style. Do the reverse for closing letters.
 // Neither the current spelling nor the letter being estimated votes.
 function sharedPartners(anchors: Set<string>, slot: 0 | 1) {
-  const peers = new Map<string, Set<string>>();
-  const population = { matches: 0, total: 0 };
-  for (const [given] of pairContext.entries()) {
-    if (pairContext.expression(given[0], given[1]) !== 'masculine') continue;
-    const key = given[1 - slot];
-    const row = peers.get(key) ?? new Set<string>();
-    row.add(given[slot]);
-    peers.set(key, row);
-    population.matches += Number(anchors.has(given[slot]));
-    population.total++;
+  const { peers, rows, total } = getMasculinePeerTable(slot);
+  let totalMatches = 0;
+  for (const row of peers.values()) {
+    for (const c of row) {
+      if (anchors.has(c)) totalMatches++;
+    }
   }
+  const population = { matches: totalMatches, total };
   const sums = new Map<string, { total: number; count: number }>();
   const weights = new Map<string, number>();
-  for (const [partner, row] of peers) {
-    if (row.size < 3) continue;
-    const matches = [...row].filter((c) => anchors.has(c)).length;
-    const weight = partnerLift({ matches, total: row.size }, population, 1, false);
+  for (let i = 0; i < rows.length; i += 1) {
+    const { partner, list } = rows[i];
+    let matches = 0;
+    for (let j = 0; j < list.length; j += 1) {
+      if (anchors.has(list[j])) matches++;
+    }
+    const weight = partnerLift({ matches, total: list.length }, population, 1, false);
     weights.set(partner, weight);
-    for (const c of row) {
+    for (let j = 0; j < list.length; j += 1) {
+      const c = list[j];
       if (anchors.has(c)) continue;
-      const sum = sums.get(c) ?? { total: 0, count: 0 };
+      let sum = sums.get(c);
+      if (!sum) {
+        sum = { total: 0, count: 0 };
+        sums.set(c, sum);
+      }
       sum.total += weight;
       sum.count++;
-      sums.set(c, sum);
     }
   }
   return (c: string, other: string) => {

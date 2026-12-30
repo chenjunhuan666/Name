@@ -83,10 +83,14 @@ export function assessWholeMeaning([a, b]: GeneratedName['characters'], { contex
 
 // Admission, safety and the modern reading keep their original inputs.
 // Recompute the meaning dimension before applying default or custom weights.
-export function withWholeMeaning(name: GeneratedName, reading: Reading): GeneratedName {
+export function withWholeMeaning(
+  name: GeneratedName,
+  reading: Reading,
+  precomputed?: ReturnType<typeof assessWholeMeaning>,
+): GeneratedName {
   const prior = name.semanticAssessment;
   if (!prior) return name;
-  const evidence = assessWholeMeaning(name.characters, reading);
+  const evidence = !reading.phrase && precomputed ? precomputed : assessWholeMeaning(name.characters, reading);
   const semanticAssessment = { ...prior, ...evidence, notes: [...prior.notes, evidence.wholeMeaning] };
   return {
     ...name, semanticAssessment,

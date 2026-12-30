@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { FiveElement } from '../types';
 
 /**
@@ -176,10 +176,29 @@ export function BaguaCompass({
   activeBranch?: string;
 }) {
   const compassAuraId = useId();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [offscreen, setOffscreen] = useState(false);
+
+  useEffect(() => {
+    const node = containerRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setOffscreen(!entry.isIntersecting);
+      },
+      { rootMargin: '120px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div
       aria-hidden="true"
       className={`baguaCompass baguaCompass--${variant} ${className}`.trim()}
+      data-offscreen={offscreen ? 'true' : undefined}
+      ref={containerRef}
     >
       <svg fill="none" viewBox="0 0 600 600">
         <defs>

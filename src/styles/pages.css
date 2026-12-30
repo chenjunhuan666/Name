@@ -1079,6 +1079,8 @@
   grid-template-columns: 46px 1fr;
   grid-template-rows: auto 1fr auto;
   column-gap: 12px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 190px;
   transition: border-color 180ms ease, transform 180ms ease;
 }
 
@@ -1248,6 +1250,8 @@
   background: linear-gradient(160deg, rgba(20, 27, 30, 0.92), rgba(11, 16, 18, 0.95));
   box-shadow: inset 0 1px 0 rgba(240, 211, 148, 0.12), 0 12px 30px rgba(0, 0, 0, 0.35);
   flex-direction: column;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
   transition: border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
 }
 

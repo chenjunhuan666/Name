@@ -89,7 +89,7 @@ function calculateElementScore(
 
 export function calculateMeaningScore(
   characters: [NamingCharacter, NamingCharacter],
-  semantic?: SemanticPairAssessment,
+  semantic?: Pick<SemanticPairAssessment, 'score'>,
 ): number {
   const scores = characters.map((character) => {
     const positiveBasis = character.negative
@@ -160,7 +160,7 @@ function calculateClassicScore(classic?: ClassicReference): number {
         : 0;
 }
 
-function calculateModernScore(
+export function calculateModernScore(
   semantic?: SemanticPairAssessment,
   useSemanticRoles = false,
   roleScale = 1,

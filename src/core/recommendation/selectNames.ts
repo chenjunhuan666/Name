@@ -1,18 +1,19 @@
 import type { GeneratedName } from '../../types';
 import { createCandidateScorer, type CandidateScorer } from './scoring';
 import { normalizePinyin } from '../naming/phonetic';
+import { calculateMeaningScore } from '../naming/scorer';
 import { prefersBalancedEndings, usesContemporaryStyle } from './everydayStyle';
 import { createStyleWindow } from './nameSimilarity';
 import { admissionCost } from './partnerEvidence';
 import { masculineFitCost, type MasculineOptions } from './masculineQuality';
 import { pairContext } from './pairCatalog';
 import { CLASSICAL_MINIMUM } from './wholeStyle';
-import { meaningCost } from './wholeMeaning';
-import { styleQualityCost } from './styleQuality';
-import { firstChoiceCost } from './firstChoices';
-import { imageryCost } from './styleImagery';
-import { reserveCost } from './styleExposure';
-import { neutralSearchCost } from './structureOrder';
+import { assessWholeMeaning, meaningCost } from './wholeMeaning';
+import { styleQualityCost, styleQualityLowerBound } from './styleQuality';
+import { firstChoiceCost, firstChoiceLowerBound } from './firstChoices';
+import { imageryCost, imageryLowerBound } from './styleImagery';
+import { reserveCost, reserveLowerBound } from './styleExposure';
+import { neutralSearchCost, neutralSearchLowerBound } from './structureOrder';
 import type { FinalRank } from './finalRanking';
 import type { CandidatePair, PairDetails, PairPool, PairRequest } from './pairPool';
 
@@ -31,7 +32,106 @@ interface Proposal {
   fitCost?: number;
   reading: string;
   freeSounds: string[];
+  basePriority: number;
   priority: number;
+}
+
+interface RankedEntry {
+  proposal: Proposal;
+  score: number;
+  order: number;
+}
+
+function higherProposal(a: Proposal, b: Proposal): boolean {
+  return a.priority > b.priority || (a.priority === b.priority && a.pair.order < b.pair.order);
+}
+
+function pushProposal(heap: Proposal[], item: Proposal): void {
+  let i = heap.length;
+  heap.push(item);
+  while (i > 0) {
+    const parent = (i - 1) >> 1;
+    if (!higherProposal(item, heap[parent])) break;
+    heap[i] = heap[parent];
+    i = parent;
+  }
+  heap[i] = item;
+}
+
+function popProposal(heap: Proposal[]): Proposal | undefined {
+  const n = heap.length;
+  if (!n) return undefined;
+  const top = heap[0];
+  const last = heap.pop()!;
+  if (n > 1) {
+    let i = 0;
+    const half = (n - 1) >> 1;
+    while (i < half) {
+      let child = (i << 1) + 1;
+      const right = child + 1;
+      if (right < n - 1 && higherProposal(heap[right], heap[child])) child = right;
+      if (!higherProposal(heap[child], last)) break;
+      heap[i] = heap[child];
+      i = child;
+    }
+    heap[i] = last;
+  }
+  return top;
+}
+
+function heapifyProposals(heap: Proposal[]): void {
+  const n = heap.length;
+  for (let start = (n >> 1) - 1; start >= 0; start -= 1) {
+    let i = start;
+    const item = heap[i];
+    const half = n >> 1;
+    while (i < half) {
+      let child = (i << 1) + 1;
+      const right = child + 1;
+      if (right < n && higherProposal(heap[right], heap[child])) child = right;
+      if (!higherProposal(heap[child], item)) break;
+      heap[i] = heap[child];
+      i = child;
+    }
+    heap[i] = item;
+  }
+}
+
+function higherEntry(a: RankedEntry, b: RankedEntry): boolean {
+  return a.score > b.score || (a.score === b.score && a.order < b.order);
+}
+
+function pushEntry(heap: RankedEntry[], item: RankedEntry): void {
+  let i = heap.length;
+  heap.push(item);
+  while (i > 0) {
+    const parent = (i - 1) >> 1;
+    if (!higherEntry(item, heap[parent])) break;
+    heap[i] = heap[parent];
+    i = parent;
+  }
+  heap[i] = item;
+}
+
+function popEntry(heap: RankedEntry[]): RankedEntry | undefined {
+  const n = heap.length;
+  if (!n) return undefined;
+  const top = heap[0];
+  const last = heap.pop()!;
+  if (n > 1) {
+    let i = 0;
+    const half = (n - 1) >> 1;
+    while (i < half) {
+      let child = (i << 1) + 1;
+      const right = child + 1;
+      if (right < n - 1 && higherEntry(heap[right], heap[child])) child = right;
+      if (!higherEntry(heap[child], last)) break;
+      heap[i] = heap[child];
+      i = child;
+    }
+    heap[i] = last;
+  }
+  return top;
 }
 
 export interface SelectionTrace {
@@ -73,7 +173,7 @@ export interface SelectionPolicy {
 }
 
 export function selectNames(
-  { candidates, evaluate, details, scorer: poolScorer, masculineAdmission }: PairPool,
+  { candidates, sortedBySearchBound, evaluate, details, hints, scorer: poolScorer, masculineAdmission }: PairPool,
   request: PairRequest,
   limit: number,
   policy?: SelectionPolicy,
@@ -89,9 +189,16 @@ export function selectNames(
   const usage = new Map<string, { position: number; count: number }>();
   const usedReadings = new Set<string>();
   const usedStarts = new Set<string>();
-  // Reuse the scored proposals. Spacing can only reduce a priority, so once
-  // a whole score band is below the current winner there is no need to scan it.
-  const pending = new Map<number, Set<Proposal>>();
+  // Reuse scored proposals across slots via branch-and-bound heaps.
+  // Within the same slot (while names.length is unchanged during lazy
+  // verification deferrals), dynamic spacing/style/gender penalties are
+  // invariant, so slotHeap preserves evaluated candidates in O(log M)
+  // without rescanning pending proposals on every deferral.
+  const baseHeap: Proposal[] = [];
+  const reserveHeap: Proposal[] = [];
+  const slotDeferredHeap: RankedEntry[] = [];
+  const slotHeap: RankedEntry[] = [];
+  const blockedUntil = new Map<number, Proposal[]>();
   const names: GeneratedName[] = [];
   let hasReserve = false;
   let useReserve = false;
@@ -100,81 +207,238 @@ export function selectNames(
   let genderGap = 0;
 
   function enqueue(proposal: Proposal) {
-    const key = Math.floor(proposal.priority);
-    const band = pending.get(key) ?? new Set<Proposal>();
-    band.add(proposal);
-    pending.set(key, band);
-    return band;
+    if (proposal.fitCost && !useReserve) {
+      pushProposal(reserveHeap, proposal);
+    } else {
+      pushProposal(baseHeap, proposal);
+    }
   }
 
-  function nextProposal(): { proposal: Proposal; priority: number } | undefined {
-    let best: Proposal | undefined;
-    let bestPriority = -Infinity;
-    function consider(proposal: Proposal, band: Set<Proposal>) {
-      const { pair, reading, freeSounds } = proposal;
-      if (proposal.fitCost && !useReserve) return;
-      if (usedStarts.has(pair.first.char) || usedReadings.has(reading)) {
-        band.delete(proposal);
+  function evaluateBase(proposal: Proposal) {
+    const { pair, reading, freeSounds } = proposal;
+    if (usedStarts.has(pair.first.char) || usedReadings.has(reading)) return;
+    let priority = proposal.priority;
+    let blockedUntilSlot = 0;
+    const secondSound = freeSounds[1];
+    for (let i = 0; i < freeSounds.length; i += 1) {
+      const sound = freeSounds[i];
+      const previous = usage.get(sound);
+      if (!previous) continue;
+      if (previous.count >= MAX_READING_USES) return;
+      const distance = names.length - previous.position;
+      if (distance < READING_GAP) {
+        const unlock = previous.position + READING_GAP;
+        if (unlock > blockedUntilSlot) blockedUntilSlot = unlock;
+        continue;
+      }
+      priority -= previous.count + READING_GAP / distance;
+      // After the hard sound gap, an identical ending can still crowd
+      // the next ten. Hold the cost for those ten, then fade it out.
+      if (balanceEndings && sound === secondSound && distance < 3 * READING_GAP &&
+        names[previous.position].characters[1].char === pair.last.char) {
+        priority -= Math.min(1, 3 - distance / READING_GAP);
+      }
+    }
+    if (blockedUntilSlot > 0) {
+      if (blockedUntilSlot < limit) {
+        let bucket = blockedUntil.get(blockedUntilSlot);
+        if (!bucket) {
+          bucket = [];
+          blockedUntil.set(blockedUntilSlot, bucket);
+        }
+        bucket.push(proposal);
+      }
+      return;
+    }
+    // Charge only the overrepresented direction in this sound window.
+    // Never impose a quota, invent a label or change a displayed score.
+    if (!policy && request.balanceGender && genderGap) {
+      const over = genderGap > 0 ? 'masculine' : 'feminine';
+      if (pairContext.expression(pair.first.char, pair.last.char) === over) {
+        priority -= Math.min(6, Math.abs(genderGap) * 2);
+      }
+    }
+    if (styles) {
+      const top = slotHeap[0];
+      if (top && (priority < top.score || (priority === top.score && pair.order > top.order))) {
+        pushEntry(slotDeferredHeap, { proposal, score: priority, order: pair.order });
         return;
       }
-      let priority = proposal.priority;
-      for (const sound of freeSounds) {
-        const previous = usage.get(sound);
-        if (!previous) continue;
-        if (previous.count >= MAX_READING_USES) {
-          band.delete(proposal);
-          return;
-        }
-        const distance = names.length - previous.position;
-        if (distance < READING_GAP) return;
-        priority -= previous.count + READING_GAP / distance;
-        // After the hard sound gap, an identical ending can still crowd
-        // the next ten. Hold the cost for those ten, then fade it out.
-        if (balanceEndings && sound === freeSounds[1] && distance < 3 * READING_GAP &&
-          names[previous.position].characters[1].char === pair.last.char) {
-          priority -= Math.min(1, 3 - distance / READING_GAP);
-        }
-      }
-      if (priority < bestPriority) return;
-      // Charge only the overrepresented direction in this sound window.
-      // Never impose a quota, invent a label or change a displayed score.
-      if (!policy && request.balanceGender && genderGap) {
-        const over = genderGap > 0 ? 'masculine' : 'feminine';
-        if (pairContext.expression(pair.first.char, pair.last.char) === over) {
-          priority -= Math.min(6, Math.abs(genderGap) * 2);
-        }
-      }
-      priority -= styles?.penalty(pair) ?? 0;
-      if (!best || priority > bestPriority || (priority === bestPriority && pair.order < best.pair.order)) {
-        best = proposal;
-        bestPriority = priority;
-      }
+      priority -= styles.penalty(pair);
     }
+    pushEntry(slotHeap, { proposal, score: priority, order: pair.order });
+  }
 
-    // Only repetition costs change between slots. Keep the earlier checks and readings
-    // for candidates that can still return later.
-    for (const key of [...pending.keys()].sort((a, b) => b - a)) {
-      if (key + 1 <= bestPriority) break;
-      const band = pending.get(key)!;
-      for (const proposal of band) consider(proposal, band);
-      if (!band.size) pending.delete(key);
+  function canBeatTop(upperScore: number, order: number): boolean {
+    const top = slotHeap[0];
+    return !top || upperScore > top.score || (upperScore === top.score && order < top.order);
+  }
+
+  function drainPending() {
+    for (;;) {
+      const baseTop = baseHeap[0];
+      const defTop = slotDeferredHeap[0];
+      const takeBase = Boolean(baseTop && canBeatTop(baseTop.priority, baseTop.pair.order));
+      const takeDef = Boolean(defTop && canBeatTop(defTop.score, defTop.order));
+      if (!takeBase && !takeDef) break;
+      if (takeDef && (!takeBase || defTop!.score > baseTop!.priority ||
+          (defTop!.score === baseTop!.priority && defTop!.order < baseTop!.pair.order))) {
+        const entry = popEntry(slotDeferredHeap)!;
+        const score = entry.score - styles!.penalty(entry.proposal.pair);
+        pushEntry(slotHeap, { proposal: entry.proposal, score, order: entry.order });
+      } else {
+        evaluateBase(popProposal(baseHeap)!);
+      }
     }
-    while (cursor < candidates.length && candidates[cursor].upperBound >= bestPriority) {
-      const pair = candidates[cursor++];
+  }
+
+  function advanceSlot() {
+    const before = baseHeap.length;
+    for (let i = 0; i < slotHeap.length; i += 1) {
+      const proposal = slotHeap[i].proposal;
+      if (!usedStarts.has(proposal.pair.first.char) && !usedReadings.has(proposal.reading)) {
+        baseHeap.push(proposal);
+      }
+    }
+    slotHeap.length = 0;
+    for (let i = 0; i < slotDeferredHeap.length; i += 1) {
+      const proposal = slotDeferredHeap[i].proposal;
+      if (!usedStarts.has(proposal.pair.first.char) && !usedReadings.has(proposal.reading)) {
+        baseHeap.push(proposal);
+      }
+    }
+    slotDeferredHeap.length = 0;
+    const unblocked = blockedUntil.get(names.length);
+    if (unblocked) {
+      blockedUntil.delete(names.length);
+      for (let i = 0; i < unblocked.length; i += 1) {
+        const proposal = unblocked[i];
+        if (!usedStarts.has(proposal.pair.first.char) && !usedReadings.has(proposal.reading)) {
+          baseHeap.push(proposal);
+        }
+      }
+    }
+    const added = baseHeap.length - before;
+    if (added > 0) {
+      if (added >= 16 || before === 0) {
+        heapifyProposals(baseHeap);
+      } else {
+        for (let k = before; k < baseHeap.length; k += 1) {
+          let i = k;
+          const item = baseHeap[i];
+          while (i > 0) {
+            const parent = (i - 1) >> 1;
+            if (!higherProposal(item, baseHeap[parent])) break;
+            baseHeap[i] = baseHeap[parent];
+            i = parent;
+          }
+          baseHeap[i] = item;
+        }
+      }
+    }
+  }
+
+  const useMeaningCost = Boolean(request.wholeMeaning && !policy && !request.scoreWeights && !required.size);
+  const useChoiceCost = Boolean(request.firstChoices && !policy);
+  const useStyleQuality = Boolean(request.styleQuality);
+  const needPreCost = useStyleQuality || useChoiceCost || useMeaningCost;
+  const targetStyle = request.preference?.styles[0];
+  const qualitySource = policy ? 'combined' : 'everyday';
+  const exactPhonetic = scorer.isV2 && scorer.synergyOrder === Boolean(request.synergyOrder);
+
+  function computePreCost(pair: CandidatePair): number {
+    if (!needPreCost) return 0;
+    const pairHints = hints?.(pair);
+    const phonetic = exactPhonetic && pair.rhythmScore !== undefined ? pair.rhythmScore : 100;
+    const modernUpper = scorer.isV2 && pairHints?.modernUpper !== undefined ? pairHints.modernUpper : 100;
+    let cost = 0;
+    if (useStyleQuality) {
+      const affinity = pairHints?.context ? pairHints.context.affinity : 1;
+      cost += styleQualityLowerBound(
+        pair.first,
+        pair.last,
+        affinity,
+        modernUpper,
+        targetStyle,
+        qualitySource,
+        pairHints?.ambiguousUsage ?? false,
+      );
+    }
+    if (useChoiceCost || useMeaningCost) {
+      let meaningUpper = 100;
+      let coherenceLower = 0;
+      let wmScoreUpper = 94;
+      if (scorer.isV2 && pairHints) {
+        if (request.wholeMeaning) {
+          if (pairHints.context) {
+            let wm = pairHints.wholeMeaning;
+            if (!wm) {
+              wm = assessWholeMeaning([pair.first, pair.last], { context: pairHints.context, phrase: false });
+              pairHints.wholeMeaning = wm;
+            }
+            wmScoreUpper = wm.score;
+            meaningUpper = pairHints.meaningUpper ??= calculateMeaningScore([pair.first, pair.last], wm);
+            coherenceLower = wm.roleRelation === 'coherent' ? 0 : wm.roleRelation === 'neutral' ? 1 : 2;
+          }
+        } else {
+          const sem = pairHints.semantic;
+          wmScoreUpper = sem.score;
+          meaningUpper = pairHints.meaningUpper ??= calculateMeaningScore([pair.first, pair.last], sem);
+          coherenceLower = sem.roleRelation === 'coherent' ? 0 : sem.roleRelation === 'neutral' ? 1 : 2;
+        }
+      }
+      if (useMeaningCost) {
+        cost += Math.max(0, 94 - Math.max(76, wmScoreUpper)) / 12;
+      }
+      if (useChoiceCost) {
+        const given = pair.first.char + pair.last.char;
+        cost += firstChoiceLowerBound(pair.first, pair.last, modernUpper, phonetic, meaningUpper, coherenceLower);
+        if (request.reserveStyle) {
+          cost += reserveLowerBound(given, request.reserveStyle, modernUpper, phonetic, meaningUpper);
+        }
+        if (request.neutralAnchors) {
+          cost += neutralSearchLowerBound(given, request.neutralAnchors, modernUpper, phonetic, meaningUpper);
+        }
+        if (request.styleImagery) {
+          cost += imageryLowerBound(modernUpper, phonetic, targetStyle);
+        }
+      }
+    }
+    return cost > 1e-9 ? cost - 1e-9 : 0;
+  }
+
+  const useSearchBound = Boolean(sortedBySearchBound);
+
+  function nextProposal(): { proposal: Proposal; priority: number } | undefined {
+    drainPending();
+    while (cursor < candidates.length) {
+      const pair = candidates[cursor];
+      const bound = useSearchBound ? (pair.searchBound ?? pair.upperBound) : pair.upperBound;
+      if (bound < (slotHeap[0]?.score ?? -Infinity)) break;
+      cursor++;
       // A strong opposite label belongs to the full ordered spelling.
       // Checking the individual character filters alone misses these.
       if (masculine?.masculineFit && pairContext.expression(pair.first.char, pair.last.char) === 'feminine') continue;
       if (usedStarts.has(pair.first.char)) continue;
-      const priority = evaluate(pair);
-      if (priority === undefined) continue;
-      const characters = [pair.first, pair.last];
-      const sounds = characters.map(({ char, pinyin }) => normalizePinyin(pinyin) || char);
-      const reading = [...sounds].sort().join('-');
-      const freeSounds = sounds.filter((_, i) => !required.has(characters[i].char));
-      const proposal = { pair, priority, reading, freeSounds };
-      consider(proposal, enqueue(proposal));
+      const basePriority = evaluate(pair);
+      if (basePriority === undefined) continue;
+      const p0 = normalizePinyin(pair.first.pinyin) || pair.first.char;
+      const p1 = normalizePinyin(pair.last.pinyin) || pair.last.char;
+      const reading = p0 <= p1 ? `${p0}-${p1}` : `${p1}-${p0}`;
+      if (usedReadings.has(reading)) continue;
+      const freeSounds: string[] = [];
+      if (!required.has(pair.first.char)) freeSounds.push(p0);
+      if (!required.has(pair.last.char)) freeSounds.push(p1);
+      const priority = basePriority - computePreCost(pair);
+      const proposal: Proposal = { pair, basePriority, priority, reading, freeSounds };
+      if (!canBeatTop(priority, pair.order)) {
+        pushProposal(baseHeap, proposal);
+      } else {
+        evaluateBase(proposal);
+      }
     }
-    return best && { proposal: best, priority: bestPriority };
+    const best = popEntry(slotHeap);
+    return best && { proposal: best.proposal, priority: best.score };
   }
 
   while (names.length < limit && (!policy || verified < policy.maxVerified)) {
@@ -184,14 +448,15 @@ export function selectNames(
     // or letting final sorting promote them past verified alternatives.
     if (!winner && !names.length && hasReserve && !useReserve) {
       useReserve = true;
+      while (reserveHeap.length) pushProposal(baseHeap, reserveHeap.pop()!);
       continue;
     }
     if (!winner) break;
     const { proposal, priority } = winner;
     const { pair, reading, freeSounds } = proposal;
-    pending.get(Math.floor(proposal.priority))!.delete(proposal);
     const { first, last } = pair;
-    const result = proposal.verified ?? scorer.verify(first, last);
+    const pairHints = hints?.(pair);
+    const result = proposal.verified ?? scorer.verify(first, last, pairHints);
     if (!result) continue;
     if (request.wholeStyle === '古典' && result.naturalness.score < CLASSICAL_MINIMUM) continue;
     if (request.gentle?.minimum && result.naturalness.score < request.gentle.minimum(first.char, last.char)) continue;
@@ -206,7 +471,14 @@ export function selectNames(
     const meaning = request.wholeMeaning && !policy && !request.scoreWeights && !required.size
       ? meaningCost(name) : 0;
     const styleQuality = proposal.styleQuality ?? (request.styleQuality
-      ? styleQualityCost(name, result.naturalness.affinity, request.preference?.styles[0], policy ? 'combined' : 'everyday')
+      ? styleQualityCost(
+          name,
+          result.naturalness.affinity,
+          request.preference?.styles[0],
+          policy ? 'combined' : 'everyday',
+          pairHints?.reading,
+          pairHints?.ambiguousUsage,
+        )
       : undefined);
     const choiceCost = request.firstChoices && !policy ? firstChoiceCost(name)
       + (request.reserveStyle ? reserveCost(name, request.reserveStyle) : 0)
@@ -220,7 +492,7 @@ export function selectNames(
     const pendingTail = proposal.tailCost === undefined ? tailCost ?? 0 : 0;
     if ((!proposal.verified && fixedCost > 0) || pendingTail > 0) {
       if (fitCost) hasReserve = true;
-      const adjusted = proposal.verified ? proposal.priority : proposal.priority - cost - partnerCost - fitCost - meaning
+      const adjusted = proposal.verified ? proposal.priority : proposal.basePriority - cost - partnerCost - fitCost - meaning
         - adjustment;
       enqueue({ ...proposal, priority: adjusted - pendingTail, verified: result, partnerCost, fitCost, tailCost, styleQuality });
       continue;
@@ -239,6 +511,7 @@ export function selectNames(
       genderGap += label === 'masculine' ? 1 : label === 'feminine' ? -1 : 0;
       if (names.length % READING_GAP === 0) genderGap = 0;
     }
+    advanceSlot();
     if (trace && details) {
       const assessment = details(pair)!;
       const { context, usageCost, styleCost } = assessment;

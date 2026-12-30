@@ -5,7 +5,7 @@ import { NamePairUsage } from '../../components/NamePairUsage';
 import { NameUsageNotice } from '../../components/NameUsageNotice';
 import { PageIntro } from '../../components/PageIntro';
 import { NAMING_SCORE_DIMENSIONS } from '../../config/namingScore';
-import { createFavoriteNameRecord } from '../../core/storage/namingPersistence';
+import { createFavoriteNameRecord } from '../../core/storage/namingPersistenceCore';
 import { isValidSurname, surnameError } from '../../core/validators/surnameValidator';
 import { defaultSort } from '../../core/recommendation/filters';
 import type { NameFilters } from '../../store/nameFilters';
@@ -62,6 +62,40 @@ function Recommendations() {
     source, matchedStyle, wholeStyleNote, generatedNames, visibleNames, alternatives, notices, everydayOrder, bothSpecified, showGenderHint,
   } = useNameRecommendations();
   const favoriteIds = useMemo(() => new Set(state.favorites.map(({ name }) => name.id)), [state.favorites]);
+  const reviewKey = useMemo(() => {
+    const headSignature = visibleNames
+      .slice(0, 10)
+      .map((name) => `${name.id}:${name.scoreBreakdown.modern ?? ''}`)
+      .join(',');
+    const {
+      element, style, excludedStyles, query, warmPreview, rarityPreference,
+      includeCharacters, excludeCharacters, styleExamples,
+    } = state.nameFilters;
+    return [
+      state.surname,
+      gender,
+      mode,
+      element,
+      style,
+      excludedStyles.join(','),
+      query,
+      Number(Boolean(warmPreview)),
+      rarityPreference,
+      classicPreference,
+      includeCharacters,
+      excludeCharacters,
+      styleExamples?.join(',') ?? '',
+      displayedSort,
+      visibleLimit,
+      Number(Boolean(preferDistinct)),
+      Number(Boolean(favoritePreference)),
+      Number(Boolean(scoreWeights)),
+      headSignature,
+    ].join('|');
+  }, [
+    state.surname, gender, mode, state.nameFilters, classicPreference,
+    displayedSort, visibleLimit, preferDistinct, favoritePreference, scoreWeights, visibleNames,
+  ]);
   const hasTendencies = Boolean(state.analysis?.namingTendencies?.length);
   const activeSortBy = !hasTendencies && sortBy === 'element' ? defaultSort(mode, scoreWeights) : sortBy;
   const positionedLocation = useRef<string | undefined>(undefined);
@@ -219,9 +253,7 @@ function Recommendations() {
             returningToAlternative={alternatives.some((name) => name.id === returnNameId)}
             scope={{ surname: state.surname.trim(), gender, style: state.nameFilters.style }}
             responses={responses} onChange={setResponses}
-            key={JSON.stringify([state.surname, gender, state.nameFilters, displayedSort, visibleLimit, preferDistinct,
-              Boolean(favoritePreference), Boolean(scoreWeights),
-              visibleNames.slice(0, 10).map((name) => [name.id, name.scoreBreakdown.modern])])}
+            key={reviewKey}
             enabled={everydayOrder && !scoreWeights && !favoritePreference && !preferDistinct && !provisional &&
               !state.nameFilters.includeCharacters.trim() && !isLoading && !isUpdatingView}>
           {(ordered) => <div className="nameResultGrid" inert={isUpdatingView}>

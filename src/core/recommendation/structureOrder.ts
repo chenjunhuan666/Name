@@ -72,6 +72,20 @@ export function neutralAnchors(head: GeneratedName[]) {
   return new Set([head[0].givenName, ...sorted.slice(2)]);
 }
 
+// Strict nonnegative lower bound of neutralSearchCost computable before verify().
+export function neutralSearchLowerBound(
+  givenName: string,
+  anchors: ReadonlySet<string>,
+  modernUpper: number,
+  phonetic: number,
+  meaningUpper = 100,
+) {
+  if (anchors.has(givenName)) return 0;
+  const { seen, exposure } = frequency('中性', givenName);
+  return 11 + Math.min(32, seen * 5 + exposure * 0.4 + (available[givenName] ?? 0) * 0.4) +
+    4 * Math.max(0, 96 - modernUpper) + 2 * Math.max(0, 94 - meaningUpper) + 0.5 * Math.max(0, 98 - phonetic);
+}
+
 // Reopen the most congested slots while keeping the lead. Only add costs
 // after ordinary admission so lazy upper bounds remain valid.
 export function neutralSearchCost(name: GeneratedName, anchors: ReadonlySet<string>) {

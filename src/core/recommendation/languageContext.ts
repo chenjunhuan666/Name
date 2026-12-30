@@ -1,5 +1,5 @@
 import profile from './language-profile.json';
-import { readDialogue } from './dialogueContext';
+import { dialogueChatLevel, readDialogue } from './dialogueContext';
 import { indexProfile } from './profileIndex';
 
 const slots = indexProfile(profile.slots, 1);
@@ -33,11 +33,20 @@ export function hasQuantityReading(word: string) {
 // Compare two possible boundaries: surname | given name, or a continuous
 // expression. For a compound surname, never detach its final character.
 export function readLanguage(surname: string, given: string) {
-  const [first, last] = [...given];
+  let first: string;
+  let last: string;
+  if (given.length === 2) {
+    first = given[0];
+    last = given[1];
+  } else {
+    const chars = Array.from(given);
+    first = chars[0];
+    last = chars[1];
+  }
   const body = adjacent.get(given) ?? unknown;
   const head = adjacent.get(surname + first) ?? unknown;
   const { link, usage } = body;
-  const dialogue = readDialogue(surname, first, last, link);
+  const dialogue = readDialogue(surname, first, last, link, given);
   const prefix = head.link;
   const outer = gap.get(surname + last)?.link ?? 0;
   const slotCost = (slots.get(first)?.first ?? 0) + (slots.get(last)?.last ?? 0);
@@ -68,6 +77,16 @@ export function readLanguage(surname: string, given: string) {
 }
 
 export type LanguageReading = ReturnType<typeof readLanguage>;
+
+// Fast exact check for whether readLanguage(surname, given) would flag fullPhrase
+// or givenPhrase. When both written link < 2 and dialogue chat < 2, neither
+// fullPhrase nor writtenPhrase nor dialogue.phrase can be true.
+export function isLanguagePhrase(surname: string, given: string): boolean {
+  const link = adjacent.get(given)?.link ?? 0;
+  if (link < 2 && dialogueChatLevel(given) < 2) return false;
+  const reading = readLanguage(surname, given);
+  return reading.fullPhrase || reading.givenPhrase;
+}
 
 // Only transfer strong, freestanding readings to a different spelling.
 // Adjacent fragments tied to a longer phrase do not qualify.

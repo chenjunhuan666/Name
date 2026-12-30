@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { PropsWithChildren } from 'react';
 import {
-  loadStoredNamingData,
+  loadStoredNamingDataIfChanged,
   NAMING_STORAGE_KEY,
-  updateNamingData,
+  updateNamingDataWithSnapshot,
   type NamingPersistenceData,
-} from '../core/storage/namingPersistence';
+  type NamingSyncResult,
+} from '../core/storage/namingPersistenceCore';
 import { NamingContext } from './namingContext';
 import {
   canApplyRecordAction,
@@ -25,7 +26,8 @@ export function NamingProvider({ children }: PropsWithChildren) {
   const edited = useRef(false);
   const markInputEdited = useCallback(() => { edited.current = true; }, []);
   const changes = useRef<BroadcastChannel | undefined>(undefined);
-  const pendingRead = useRef<Promise<NamingPersistenceData | undefined> | undefined>(undefined);
+  const pendingRead = useRef<Promise<NamingSyncResult> | undefined>(undefined);
+  const lastSyncedRaw = useRef<string | undefined>(undefined);
   const writeChain = useRef<Promise<void>>(Promise.resolve());
   const initialized = useRef(false);
   const recordsReady = !loadingRecords && !readFailed;
@@ -38,9 +40,10 @@ export function NamingProvider({ children }: PropsWithChildren) {
     },
   });
 
-  const acceptRecords = useCallback((records: NamingPersistenceData) => {
+  const acceptRecords = useCallback((records: NamingPersistenceData, raw?: string) => {
     // A committed transaction supersedes any earlier, still pending startup read.
     pendingRead.current = undefined;
+    lastSyncedRaw.current = raw;
     recordsSnapshot.current = {
       ready: true,
       data: {
@@ -73,12 +76,12 @@ export function NamingProvider({ children }: PropsWithChildren) {
         const current = recordsSnapshot.current;
         const displayed = current.ready ? current.data : undefined;
         let conflict = false;
-        const records = await updateNamingData((data) => {
+        const snapshot = await updateNamingDataWithSnapshot((data) => {
           conflict = !canApplyRecordAction(data, displayed, action);
           return conflict ? data : updateNamingRecords(data, action);
         });
-        if (records) {
-          acceptRecords(records);
+        if (snapshot) {
+          acceptRecords(snapshot.data, snapshot.raw);
           if (conflict) {
             setWriteError('本地记录已更新，未执行删除。请核对最新记录后重试。');
             return;
@@ -103,14 +106,20 @@ export function NamingProvider({ children }: PropsWithChildren) {
   }, [markInputEdited, acceptRecords]);
 
   const syncRecords = useCallback(() => {
-    const request = loadStoredNamingData();
+    const knownRaw = recordsSnapshot.current.ready ? lastSyncedRaw.current : undefined;
+    const request = loadStoredNamingDataIfChanged(knownRaw);
     pendingRead.current = request;
-    void request.then((records) => {
+    void request.then((result) => {
       if (request !== pendingRead.current) return;
-      if (records) acceptRecords(records);
+      if (result.status === 'unchanged') {
+        pendingRead.current = undefined;
+        return;
+      }
+      if (result.status === 'updated') acceptRecords(result.data, result.raw);
       else {
         // Only the IndexedDB transaction can decide whether a legacy import is needed.
         pendingRead.current = undefined;
+        lastSyncedRaw.current = undefined;
         recordsSnapshot.current = { ...recordsSnapshot.current, ready: false };
         setReadFailed(true);
         setLoadingRecords(false);

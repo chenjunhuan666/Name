@@ -11,12 +11,10 @@ import { FIVE_ELEMENTS } from '../../data/fiveElements';
 import { findBaziRule } from '../../data/baziRules';
 import { getBranchZodiac, getPillarNaYin } from '../../data/sixtyJiaZi';
 import { formatPillar, isLateRatHourPillar } from '../../core/bazi/ganzhi';
-import { analyzeBazi } from '../../core/bazi/strengthAnalysis';
-import {
-  calculateCalendarResult,
-  formatLunarDate,
-} from '../../core/calendar/calendarEngine';
+import { formatLunarDate } from '../../core/calendar/formatLunarDate';
 import { formatSignedMinutes } from '../../core/calendar/trueSolarTime';
+import { loadCoreLibrary } from '../Names/recommendationLibraries';
+import { prewarmRecommendationWorker } from '../Names/recommendationWorkerClient';
 import type { ZiweiChart } from '../../core/ziwei/types';
 import { useNaming } from '../../store/useNaming';
 import type {
@@ -169,11 +167,16 @@ export function AnalysisPage() {
   const { analysis, bazi, birthInfo, calendarResult } = state;
   if (!analysis && loadingRecords) return <p className="pageWidth innerPage" role="status">正在读取本地排盘记录…</p>;
 
+  const prewarmNamesRoute = () => {
+    void import('../Names');
+    void loadCoreLibrary().catch(() => {});
+    prewarmRecommendationWorker();
+  };
   const filterNamesByElement = (element: FiveElement) => {
     dispatch({ type: 'UPDATE_NAME_FILTERS', payload: { element } });
     navigate('/names');
   };
-  const switchLateRatBoundary = (nextBoundary: LateRatDayBoundary) => {
+  const switchLateRatBoundary = async (nextBoundary: LateRatDayBoundary) => {
     if (!birthInfo || (birthInfo.lateRatDayBoundary ?? 'midnight') === nextBoundary) {
       return;
     }
@@ -181,6 +184,10 @@ export function AnalysisPage() {
       ...birthInfo,
       lateRatDayBoundary: nextBoundary,
     };
+    const [{ calculateCalendarResult }, { analyzeBazi }] = await Promise.all([
+      import('../../core/calendar/calendarEngine'),
+      import('../../core/bazi/strengthAnalysis'),
+    ]);
     const nextCalendar = calculateCalendarResult(nextBirthInfo);
     const nextAnalysis = analyzeBazi(nextCalendar.bazi);
     dispatch({ type: 'SET_BIRTH_INFO', payload: nextBirthInfo });
@@ -296,7 +303,7 @@ export function AnalysisPage() {
                         ? 'quietButton isActive'
                         : 'quietButton'
                     }
-                    onClick={() => switchLateRatBoundary('midnight')}
+                    onClick={() => { void switchLateRatBoundary('midnight'); }}
                     type="button"
                   >
                     00:00 午夜换日（传统早晚子时）
@@ -308,7 +315,7 @@ export function AnalysisPage() {
                         ? 'quietButton isActive'
                         : 'quietButton'
                     }
-                    onClick={() => switchLateRatBoundary('23h')}
+                    onClick={() => { void switchLateRatBoundary('23h'); }}
                     type="button"
                   >
                     23:00 子初换日（大陆主流口径）
@@ -452,6 +459,8 @@ export function AnalysisPage() {
           {analysis?.strength ? (
             <Link
               className="primaryButton primaryButton--link confirmationButton"
+              onFocus={prewarmNamesRoute}
+              onPointerEnter={prewarmNamesRoute}
               to="/names"
             >
               确认无误，进入起名
@@ -797,7 +806,12 @@ export function AnalysisPage() {
             查看紫微十二宫
           </Link>
         ) : null}
-        <Link className="primaryButton primaryButton--link" to="/names">
+        <Link
+          className="primaryButton primaryButton--link"
+          onFocus={prewarmNamesRoute}
+          onPointerEnter={prewarmNamesRoute}
+          to="/names"
+        >
           进入汉字筛选
         </Link>
       </div>

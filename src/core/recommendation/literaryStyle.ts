@@ -21,32 +21,78 @@ export function contemporaryNetwork(sources: readonly Readonly<Record<string, st
   }
   const size = [...starts.values()].reduce((sum, row) => sum + row.size, 0);
 
+  // Pre-flatten start adjacency lists alongside each neighbor's end-degree
+  // so coherence avoids Map lookups and Set iterators while keeping identical
+  // summation order.
+  interface FlatStart {
+    list: string[];
+    endSizes: Int32Array;
+  }
+  const flatStarts = new Map<string, FlatStart>();
+  for (const [k, row] of starts) {
+    const list = Array.from(row);
+    const endSizes = new Int32Array(list.length);
+    for (let i = 0; i < list.length; i += 1) {
+      endSizes[i] = ends.get(list[i])!.size;
+    }
+    flatStarts.set(k, { list, endSizes });
+  }
+  const flatEnds = new Map<string, { list: string[]; startNodes: FlatStart[] }>();
+  for (const [k, row] of ends) {
+    const list = Array.from(row);
+    const startNodes = new Array<FlatStart>(list.length);
+    for (let i = 0; i < list.length; i += 1) {
+      startNodes[i] = flatStarts.get(list[i])!;
+    }
+    flatEnds.set(k, { list, startNodes });
+  }
+
   // For AB, look for AX, YX and YB. A and B cannot be intermediates.
   // Normalize by the degrees of X and Y so a popular ending does not
   // connect every two names equally. Compare with independent slots.
+  const coherenceCache = new Map<string, { breadth: number; lift: number } | undefined>();
   function coherence(a: string, b: string) {
-    const left = starts.get(a), right = ends.get(b);
-    if (!left || !right) return;
+    const key = a + b;
+    if (coherenceCache.has(key)) return coherenceCache.get(key);
+    const left = starts.get(a), rightFlat = flatEnds.get(b);
+    if (!left || !rightFlat) {
+      coherenceCache.set(key, undefined);
+      return undefined;
+    }
+    const rightList = rightFlat.list;
+    const rightNodes = rightFlat.startNodes;
     const self = Number(left.has(b));
-    if (Math.min(left.size, right.size) - self < 4) return;
+    if (Math.min(left.size, rightList.length) - self < 4) {
+      coherenceCache.set(key, undefined);
+      return undefined;
+    }
     const distinct = new Set<string>();
     let otherStarts = 0, weight = 0;
-    for (const y of right) {
-      if (y === a) continue;
-      const partners = starts.get(y)!;
+    for (let i = 0; i < rightList.length; i += 1) {
+      if (rightList[i] === a) continue;
+      const node = rightNodes[i];
+      const partners = node.list;
+      const endSizes = node.endSizes;
+      const pLen = partners.length;
       let linked = false;
-      for (const x of partners) {
+      for (let j = 0; j < pLen; j += 1) {
+        const x = partners[j];
         if (x === b || !left.has(x)) continue;
-        weight += 1 / (partners.size * ends.get(x)!.size);
+        weight += 1 / (pLen * endSizes[j]);
         distinct.add(x);
         linked = true;
       }
       if (linked) otherStarts++;
     }
     const breadth = Math.min(otherStarts, distinct.size);
-    if (breadth < 4) return;
-    const expected = (left.size - self) * (right.size - self) / (size - self);
-    return { breadth, lift: Math.log2((weight + 0.02) / (expected + 0.02)) };
+    if (breadth < 4) {
+      coherenceCache.set(key, undefined);
+      return undefined;
+    }
+    const expected = (left.size - self) * (rightList.length - self) / (size - self);
+    const res = { breadth, lift: Math.log2((weight + 0.02) / (expected + 0.02)) };
+    coherenceCache.set(key, res);
+    return res;
   }
 
   function preference(anchors: Set<string>) {

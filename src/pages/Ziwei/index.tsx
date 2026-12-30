@@ -12,7 +12,6 @@ import {
   getSanFangSiZhengBranches,
   getZiweiYearlyHoroscope,
 } from '../../core/ziwei';
-import { downloadZiweiChartPng } from '../../core/ziwei/exportChartImage';
 import type {
   ZiweiPalace,
   ZiweiSchoolOptions,
@@ -210,8 +209,9 @@ export function ZiweiPage() {
   const yearMin = chart.chartLunarYear;
   const yearMax = chart.chartLunarYear + 100;
 
-  const handleExportPng = () => {
+  const handleExportPng = async () => {
     try {
+      const { downloadZiweiChartPng } = await import('../../core/ziwei/exportChartImage');
       const currentTheme =
         document.documentElement.getAttribute('data-theme') === 'yang' ? 'yang' : 'yin';
       downloadZiweiChartPng({
@@ -279,7 +279,7 @@ export function ZiweiPage() {
           </div>
 
           <div className="ziweiExportActions">
-            <button className="secondaryButton" onClick={handleExportPng} type="button">
+            <button className="secondaryButton" onClick={() => { void handleExportPng(); }} type="button">
               导出高清星盘（PNG）
             </button>
             <button className="quietButton" onClick={() => window.print()} type="button">

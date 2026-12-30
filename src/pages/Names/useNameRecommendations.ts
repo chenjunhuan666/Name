@@ -8,7 +8,7 @@ import type { GeneratedName, NamingCharacter } from '../../types';
 import { displayedRecommendation, requestProgressiveRecommendation, type RecommendationCompletion } from './progressiveRecommendation';
 import { getCompletedLibrary, getCoreLibrary, getPartialLibrary, libraryRevision, loadCompleteLibrary, loadCoreLibrary, subscribeLibraryChanges,
   type CompleteRecommendationLibrary } from './recommendationLibraries';
-import { getCachedRecommendations } from './recommendationWorkerClient';
+import { getCachedRecommendations, prewarmRecommendationWorker } from './recommendationWorkerClient';
 
 const emptyLibrary: RecommendationLibrary = { characters: [], pronunciations: [], classicWorks: [] };
 const emptyNames: GeneratedName[] = [];
@@ -65,6 +65,9 @@ export function useRecommendationOptions(exampleSurname = '') {
   useEffect(() => {
     if (cached) return;
     let active = true;
+    // Start downloading and initializing the recommendation Worker in parallel
+    // with the character & pronunciation JSON fetches instead of serially after.
+    prewarmRecommendationWorker();
     const completion = loadCompleteLibrary(scope.classicPreference);
     void loadCoreLibrary().then((core) => {
       if (active) setLoaded((previous) => previous?.scope === scope && previous.complete

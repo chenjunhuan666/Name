@@ -48,41 +48,61 @@ const ROLE_MEANING_KEYWORDS: Partial<Record<SemanticRole, string[]>> = {
   agriculture: ['农事', '庄稼', '麦穗'],
 };
 
-const COHERENT_ROLE_PAIRS: ReadonlyArray<readonly [SemanticRole, SemanticRole]> = [
-  ['plant', 'water'],
-  ['plant', 'light'],
-  ['water', 'light'],
-  ['water', 'nature'],
-  ['plant', 'nature'],
-  ['art', 'abstract'],
-  ['art', 'sound'],
-  ['virtue', 'virtue'],
-  ['virtue', 'aspiration'],
-  ['time', 'light'],
-  ['action', 'plant'],
-  ['action', 'time'],
-  ['sound', 'virtue'],
-];
+const ROLE_BITS: Record<SemanticRole, number> = {
+  nature: 1 << 0,
+  virtue: 1 << 1,
+  aspiration: 1 << 2,
+  time: 1 << 3,
+  space: 1 << 4,
+  light: 1 << 5,
+  water: 1 << 6,
+  plant: 1 << 7,
+  jade: 1 << 8,
+  action: 1 << 9,
+  number: 1 << 10,
+  geography: 1 << 11,
+  title: 1 << 12,
+  body: 1 << 13,
+  animal: 1 << 14,
+  fire: 1 << 15,
+  art: 1 << 16,
+  sound: 1 << 17,
+  agriculture: 1 << 18,
+  abstract: 1 << 19,
+};
 
-const CONFLICTING_ROLE_PAIRS: ReadonlyArray<readonly [SemanticRole, SemanticRole]> = [
-  ['fire', 'plant'],
-  ['fire', 'virtue'],
-  ['fire', 'animal'],
-  ['animal', 'geography'],
-];
+const B_NATURE = ROLE_BITS.nature;
+const B_VIRTUE = ROLE_BITS.virtue;
+const B_ASPIRATION = ROLE_BITS.aspiration;
+const B_TIME = ROLE_BITS.time;
+const B_SPACE = ROLE_BITS.space;
+const B_LIGHT = ROLE_BITS.light;
+const B_WATER = ROLE_BITS.water;
+const B_PLANT = ROLE_BITS.plant;
+const B_ACTION = ROLE_BITS.action;
+const B_NUMBER = ROLE_BITS.number;
+const B_GEOGRAPHY = ROLE_BITS.geography;
+const B_TITLE = ROLE_BITS.title;
+const B_BODY = ROLE_BITS.body;
+const B_ANIMAL = ROLE_BITS.animal;
+const B_FIRE = ROLE_BITS.fire;
+const B_ART = ROLE_BITS.art;
+const B_SOUND = ROLE_BITS.sound;
+const B_ABSTRACT = ROLE_BITS.abstract;
 
 const roleCache = new WeakMap<NamingCharacter, SemanticRole[]>();
+const maskCache = new WeakMap<readonly SemanticRole[], number>();
 
-function hasRolePair(
-  first: readonly SemanticRole[],
-  second: readonly SemanticRole[],
-  pairs: ReadonlyArray<readonly [SemanticRole, SemanticRole]>,
-): boolean {
-  return pairs.some(
-    ([left, right]) =>
-      (first.includes(left) && second.includes(right)) ||
-      (first.includes(right) && second.includes(left)),
-  );
+export function semanticRoleMask(roles: readonly SemanticRole[]): number {
+  let mask = maskCache.get(roles);
+  if (mask === undefined) {
+    mask = 0;
+    for (let i = 0; i < roles.length; i += 1) {
+      mask |= ROLE_BITS[roles[i]] ?? 0;
+    }
+    maskCache.set(roles, mask);
+  }
+  return mask;
 }
 
 export function inferSemanticRoles(character: NamingCharacter): SemanticRole[] {
@@ -123,33 +143,48 @@ export function inferSemanticRoles(character: NamingCharacter): SemanticRole[] {
   return result;
 }
 
+export function assessSemanticRoleRelationMask(
+  m1: number,
+  m2: number,
+): SemanticRoleRelation {
+  if (
+    ((m1 & B_FIRE) && (m2 & (B_PLANT | B_VIRTUE | B_ANIMAL))) ||
+    ((m2 & B_FIRE) && (m1 & (B_PLANT | B_VIRTUE | B_ANIMAL))) ||
+    ((m1 & B_ANIMAL) && (m2 & B_GEOGRAPHY)) ||
+    ((m2 & B_ANIMAL) && (m1 & B_GEOGRAPHY))
+  ) {
+    return 'conflicting';
+  }
+  if (
+    ((m1 | m2) & (B_NUMBER | B_TITLE | B_BODY)) ||
+    ((m1 & B_ACTION) && (m2 & (B_ACTION | B_GEOGRAPHY | B_SPACE))) ||
+    ((m2 & B_ACTION) && (m1 & (B_GEOGRAPHY | B_SPACE)))
+  ) {
+    return 'fragment';
+  }
+  if (
+    ((m1 & B_PLANT) && (m2 & (B_WATER | B_LIGHT | B_NATURE | B_ACTION))) ||
+    ((m2 & B_PLANT) && (m1 & (B_WATER | B_LIGHT | B_NATURE | B_ACTION))) ||
+    ((m1 & B_WATER) && (m2 & (B_LIGHT | B_NATURE))) ||
+    ((m2 & B_WATER) && (m1 & (B_LIGHT | B_NATURE))) ||
+    ((m1 & B_ART) && (m2 & (B_ABSTRACT | B_SOUND))) ||
+    ((m2 & B_ART) && (m1 & (B_ABSTRACT | B_SOUND))) ||
+    ((m1 & B_VIRTUE) && (m2 & (B_VIRTUE | B_ASPIRATION | B_SOUND))) ||
+    ((m2 & B_VIRTUE) && (m1 & (B_ASPIRATION | B_SOUND))) ||
+    ((m1 & B_TIME) && (m2 & (B_LIGHT | B_ACTION))) ||
+    ((m2 & B_TIME) && (m1 & (B_LIGHT | B_ACTION)))
+  ) {
+    return 'coherent';
+  }
+  return (m1 & m2 & ~B_ABSTRACT) !== 0 ? 'repetitive' : 'neutral';
+}
+
 export function assessSemanticRoleRelation(
   first: readonly SemanticRole[],
   second: readonly SemanticRole[],
 ): SemanticRoleRelation {
-  if (hasRolePair(first, second, CONFLICTING_ROLE_PAIRS)) {
-    return 'conflicting';
-  }
-  if (
-    first.includes('number') ||
-    second.includes('number') ||
-    first.includes('title') ||
-    second.includes('title') ||
-    first.includes('body') ||
-    second.includes('body') ||
-    (first.includes('action') && second.includes('action')) ||
-    hasRolePair(first, second, [
-      ['action', 'geography'],
-      ['action', 'space'],
-    ])
-  ) {
-    return 'fragment';
-  }
-  if (hasRolePair(first, second, COHERENT_ROLE_PAIRS)) {
-    return 'coherent';
-  }
-  const shared = first.filter(
-    (role) => role !== 'abstract' && second.includes(role),
+  return assessSemanticRoleRelationMask(
+    semanticRoleMask(first),
+    semanticRoleMask(second),
   );
-  return shared.length > 0 ? 'repetitive' : 'neutral';
 }

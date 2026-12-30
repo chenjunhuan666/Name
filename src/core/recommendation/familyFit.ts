@@ -60,6 +60,35 @@ function sound(c: PhoneticSyllable) {
   return value;
 }
 
+// Pre-index "from:to" tables by `from` key so familyTransition avoids 8 string
+// concatenations and object lookups per evaluated pair.
+function groupByLeft(table: Levels): ReadonlyMap<string, ReadonlyMap<string, number>> {
+  const grouped = new Map<string, Map<string, number>>();
+  for (const [key, value] of Object.entries(table)) {
+    if (value === undefined) continue;
+    const sep = key.indexOf(':');
+    if (sep < 0) continue;
+    const left = key.slice(0, sep);
+    const right = key.slice(sep + 1);
+    let inner = grouped.get(left);
+    if (!inner) {
+      inner = new Map<string, number>();
+      grouped.set(left, inner);
+    }
+    inner.set(right, value);
+  }
+  return grouped;
+}
+
+const tonesByLeft = groupByLeft(data.tones);
+const boundaryByLeft = groupByLeft(data.boundary);
+const onsetByLeft = groupByLeft(data.onset);
+const endingByLeft = groupByLeft(data.ending);
+const openingByLeft = groupByLeft(male.opening);
+const vowelByLeft = groupByLeft(male.vowel);
+const closingByLeft = groupByLeft(male.closing);
+const rhythmByLeft = groupByLeft(male.rhythm);
+
 // Compare with other surname sounds leading into this same name.
 // Include neutral transitions in the denominator and shrink rare groups.
 function center(table: Levels) {
@@ -70,7 +99,10 @@ function center(table: Levels) {
     left.add(from);
     totals.set(to, (totals.get(to) ?? 0) + (value ?? 0));
   }
-  return (to: string) => (totals.get(to) ?? 0) / (left.size + 2);
+  const denom = left.size + 2;
+  const averages = new Map<string, number>();
+  for (const [to, total] of totals) averages.set(to, total / denom);
+  return (to: string) => averages.get(to) ?? 0;
 }
 
 const usualTone = center(data.tones), usualBoundary = center(data.boundary);
@@ -78,17 +110,27 @@ const usualOnset = center(data.onset), usualEnding = center(data.ending);
 const usualOpening = center(male.opening), usualVowel = center(male.vowel);
 const usualClosing = center(male.closing), usualRhythm = center(male.rhythm);
 
+const TONE_PAIRS: readonly (readonly string[])[] = [
+  ['', '', '', '', ''],
+  ['', '11', '12', '13', '14'],
+  ['', '21', '22', '23', '24'],
+  ['', '31', '32', '33', '34'],
+  ['', '41', '42', '43', '44'],
+];
+const TONE_STR = ['', '1', '2', '3', '4'] as const;
+
 // Compare a transition with its marginal frequency. The same given name
 // can suit several surnames. Nothing here depends on another user's list.
 export function familyReading(surname: string, ending: PhoneticSyllable | undefined, entry: NamingCharacter | undefined,
-  first: NamingCharacter, last: NamingCharacter, reading: LanguageReading, compareMale = false, calibrated = false) {
+  first: NamingCharacter, last: NamingCharacter, reading: LanguageReading, compareMale = false, calibrated = false,
+  knownFamilyTotal?: number) {
   const a = first.char, b = last.char;
   const xRecent = slots[0][a] ?? 0, yRecent = slots[1][b] ?? 0;
   const period = (xRecent + yRecent) / 8;
   const image = sharedImage(first, last);
   const echo = entry ? sharedImage(entry, first) + sharedImage(entry, last) : 0;
   const boundary = Math.max(0, reading.prefix - 1) * (reading.continuous ? 1 : 0.25);
-  const family = surnameFit(surname, a, b).total;
+  const family = knownFamilyTotal ?? surnameFit(surname, a, b).total;
   const { transition, relative } = familyTransition(ending, first, last, family, compareMale, calibrated);
   const fit = Math.max(-3, Math.min(3, transition / 3 + Math.max(-1, Math.min(1, family))));
   const repetition = Math.max(image, echo, boundary);
@@ -106,20 +148,25 @@ export function familyReading(surname: string, ending: PhoneticSyllable | undefi
 export function familyTransition(ending: PhoneticSyllable | undefined, first: NamingCharacter, last: NamingCharacter,
   family: number, compareMale: boolean, calibrated: boolean) {
   let transition = 0, usual = 0, contrast = 0;
-  if (ending && sound(ending).plain) {
-    const s = sound(ending), x = sound(first), y = sound(last);
-    const lookup = (levels: Levels, left: string, right: string) => levels[left + ':' + right] ?? 0;
-    transition = lookup(data.tones, String(ending.tone), String(first.tone) + last.tone) +
-      lookup(data.boundary, s.final, x.initial) + lookup(data.onset, s.initial, x.final) +
-      0.6 * lookup(data.ending, s.final, y.final);
-    usual = usualTone(String(first.tone) + last.tone) + usualBoundary(x.initial) +
-      usualOnset(x.final) + 0.6 * usualEnding(y.final);
-    if (compareMale) {
-      const contour = x.initial + '/' + y.final;
-      contrast = lookup(male.opening, s.initial, x.initial) - usualOpening(x.initial) +
-        lookup(male.vowel, s.final, x.final) - usualVowel(x.final) +
-        lookup(male.closing, s.initial, y.initial) - usualClosing(y.initial) +
-        lookup(male.rhythm, String(ending.tone), contour) - usualRhythm(contour);
+  if (ending) {
+    const s = sound(ending);
+    if (s.plain) {
+      const x = sound(first), y = sound(last);
+      const toneStr = TONE_STR[ending.tone] ?? String(ending.tone);
+      const tonePair = TONE_PAIRS[first.tone]?.[last.tone] ?? (String(first.tone) + last.tone);
+      transition = (tonesByLeft.get(toneStr)?.get(tonePair) ?? 0) +
+        (boundaryByLeft.get(s.final)?.get(x.initial) ?? 0) +
+        (onsetByLeft.get(s.initial)?.get(x.final) ?? 0) +
+        0.6 * (endingByLeft.get(s.final)?.get(y.final) ?? 0);
+      usual = usualTone(tonePair) + usualBoundary(x.initial) +
+        usualOnset(x.final) + 0.6 * usualEnding(y.final);
+      if (compareMale) {
+        const contour = x.initial + '/' + y.final;
+        contrast = (openingByLeft.get(s.initial)?.get(x.initial) ?? 0) - usualOpening(x.initial) +
+          (vowelByLeft.get(s.final)?.get(x.final) ?? 0) - usualVowel(x.final) +
+          (closingByLeft.get(s.initial)?.get(y.initial) ?? 0) - usualClosing(y.initial) +
+          (rhythmByLeft.get(toneStr)?.get(contour) ?? 0) - usualRhythm(contour);
+      }
     }
   }
   const local = Math.max(-1, Math.min(1, family));

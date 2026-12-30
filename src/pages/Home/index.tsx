@@ -1,8 +1,6 @@
 import { lazy, Suspense, useCallback, useId, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BaziInput } from '../../components/BaziInput';
-import { BaziRitualOverlay } from '../../components/BaziRitualOverlay';
 import {
   BaguaCompass,
   BigDipperConstellation,
@@ -15,9 +13,11 @@ import {
   resolveWuHuDunStem,
   resolveWuShuDunStems,
 } from '../../core/bazi/ganzhi';
-import { analyzeBazi } from '../../core/bazi/strengthAnalysis';
 import { useLiveCelestialTime } from '../../core/calendar/liveCelestialTime';
-import { createNamingHistoryRecord } from '../../core/storage/namingPersistence';
+import {
+  createNamingHistoryRecord,
+  registerBaziAnalyzer,
+} from '../../core/storage/namingPersistenceCore';
 import { validateBaziInput } from '../../core/validators/baziValidator';
 import { isValidSurname, surnameError } from '../../core/validators/surnameValidator';
 import type { BaziInputErrors } from '../../core/validators/baziValidator';
@@ -27,6 +27,18 @@ import type { Bazi, BaziAnalysis, BirthInfo, Gender, InputMode, PillarKey } from
 const BirthForm = lazy(() =>
   import('../../components/BirthForm').then((module) => ({
     default: module.BirthForm,
+  })),
+);
+
+const BaziInput = lazy(() =>
+  import('../../components/BaziInput').then((module) => ({
+    default: module.BaziInput,
+  })),
+);
+
+const BaziRitualOverlay = lazy(() =>
+  import('../../components/BaziRitualOverlay').then((module) => ({
+    default: module.BaziRitualOverlay,
   })),
 );
 
@@ -107,7 +119,7 @@ export function HomePage() {
     setFormMessage('');
   };
 
-  const submitKnownBazi = (event: FormEvent<HTMLFormElement>) => {
+  const submitKnownBazi = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const normalizedSurname = state.surname.trim();
@@ -132,31 +144,39 @@ export function HomePage() {
       return;
     }
 
-    const analysis = analyzeBazi(validation.bazi);
-    dispatch({ type: 'SET_SURNAME', payload: normalizedSurname });
-    dispatch({ type: 'CLEAR_BIRTH_RESULT' });
-    dispatch({ type: 'SET_BAZI', payload: validation.bazi });
-    dispatch({
-      type: 'SET_ANALYSIS',
-      payload: analysis,
-    });
-    dispatch({
-      type: 'ADD_NAMING_HISTORY',
-      payload: createNamingHistoryRecord({
-        inputMode: 'bazi',
+    try {
+      const { analyzeBazi } = await import('../../core/bazi/strengthAnalysis');
+      registerBaziAnalyzer(analyzeBazi);
+      const analysis = analyzeBazi(validation.bazi);
+      dispatch({ type: 'SET_SURNAME', payload: normalizedSurname });
+      dispatch({ type: 'CLEAR_BIRTH_RESULT' });
+      dispatch({ type: 'SET_BAZI', payload: validation.bazi });
+      dispatch({
+        type: 'SET_ANALYSIS',
+        payload: analysis,
+      });
+      dispatch({
+        type: 'ADD_NAMING_HISTORY',
+        payload: createNamingHistoryRecord({
+          inputMode: 'bazi',
+          surname: normalizedSurname,
+          gender: state.gender,
+          bazi: validation.bazi,
+          analysis,
+        }),
+      });
+      setBaziErrors({});
+      setFormMessage('');
+      setRitualPayload({
         surname: normalizedSurname,
-        gender: state.gender,
         bazi: validation.bazi,
         analysis,
-      }),
-    });
-    setBaziErrors({});
-    setFormMessage('');
-    setRitualPayload({
-      surname: normalizedSurname,
-      bazi: validation.bazi,
-      analysis,
-    });
+      });
+    } catch (error: unknown) {
+      setFormMessage(
+        error instanceof Error ? error.message : '八字分析模块加载失败，请重试',
+      );
+    }
   };
 
   const submitBirthInfo = async (birthInfo: BirthInfo) => {
@@ -168,9 +188,11 @@ export function HomePage() {
     }
 
     try {
-      const { calculateCalendarResult } = await import(
-        '../../core/calendar/calendarEngine'
-      );
+      const [{ calculateCalendarResult }, { analyzeBazi }] = await Promise.all([
+        import('../../core/calendar/calendarEngine'),
+        import('../../core/bazi/strengthAnalysis'),
+      ]);
+      registerBaziAnalyzer(analyzeBazi);
       const result = calculateCalendarResult(birthInfo);
       const analysis = analyzeBazi(result.bazi);
       dispatch({ type: 'SET_SURNAME', payload: normalizedSurname });
@@ -209,12 +231,14 @@ export function HomePage() {
   return (
     <>
       {ritualPayload ? (
-        <BaziRitualOverlay
-          analysis={ritualPayload.analysis}
-          bazi={ritualPayload.bazi}
-          onComplete={finishRitual}
-          surname={ritualPayload.surname}
-        />
+        <Suspense fallback={null}>
+          <BaziRitualOverlay
+            analysis={ritualPayload.analysis}
+            bazi={ritualPayload.bazi}
+            onComplete={finishRitual}
+            surname={ritualPayload.surname}
+          />
+        </Suspense>
       ) : null}
 
       <section className="hero pageWidth">
@@ -347,12 +371,20 @@ export function HomePage() {
               />
             </Suspense>
           ) : (
-            <form className="modeBody" noValidate onSubmit={submitKnownBazi}>
-              <BaziInput
-                errors={baziErrors}
-                onChange={updateBaziValue}
-                values={baziValues}
-              />
+            <form className="modeBody" noValidate onSubmit={(event) => { void submitKnownBazi(event); }}>
+              <Suspense
+                fallback={(
+                  <div className="modeBody" role="status">
+                    正在加载四柱录入组件…
+                  </div>
+                )}
+              >
+                <BaziInput
+                  errors={baziErrors}
+                  onChange={updateBaziValue}
+                  values={baziValues}
+                />
+              </Suspense>
               <p className="baziGuide">
                 选定年柱与日柱后，系统将自动按五虎遁、五鼠遁匹配合法月柱与时柱（兼容早晚子时口径），拦截历法上不存在的四柱组合。
               </p>

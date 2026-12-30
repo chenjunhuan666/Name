@@ -14,7 +14,7 @@ import type {
   SemanticPairAssessment,
 } from '../../../types';
 import { surnameReadingContext } from '../../../data/surnamePronunciations';
-import { createClassicPhraseIndex } from '../../classics/classicRepository';
+import { createClassicPhraseLookup } from '../../classics/classicRepository';
 import { rerankForDiversity } from '../diversity';
 import { passesHomophoneFilter } from '../filters/homophoneFilter';
 import { passesPairFilter } from '../filters/pairFilter';
@@ -214,7 +214,7 @@ export function searchNamePairs({
 }: PairSearchOptions): PairSearchResult {
   const normalizedSurname = surname.trim();
   const safeBeamWidth = Math.max(1, Math.floor(beamWidthPerFirst));
-  const classicPhraseIndex = createClassicPhraseIndex(classicWorks);
+  const classicPhraseIndex = createClassicPhraseLookup(classicWorks);
   const { known, connected, complete } = surnameReadingContext(normalizedSurname, pronunciations, surnameReadings);
   const surnamePinyin = known.map(({ pinyin }) => pinyin);
   const surnameStrokes = known

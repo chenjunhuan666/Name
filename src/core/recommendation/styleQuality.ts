@@ -5,6 +5,7 @@ import { pairContext } from './pairCatalog';
 import { assessNameUsage } from './nameUsage';
 import { wholeStyleFit } from './wholeStyle';
 import { familyTransition } from './familyFit';
+import type { LanguageReading } from './languageContext';
 import type { RecommendationMode } from './index';
 
 // Compare the readings of the same spelling. Only definitions and the
@@ -52,8 +53,52 @@ export function styleEvidence(a: NamingCharacter, b: NamingCharacter, style: Nam
   return { distance, cadence };
 }
 
+const statusPattern = /爵位|帝王|王妃|皇后|官职|财富|龙腾|显贵|富贵/u;
+const titlePattern = /王妃|皇后|嫔妃|女官|官职/u;
+const ritualPattern = /祭祀|祀事|祀典|丧葬|殡葬|既没|既殁|亡故|殉葬|哀悼/u;
+const statusCache = new WeakMap<NamingCharacter, number>();
+const titleCache = new WeakMap<NamingCharacter, boolean>();
+
+export function isStatusChar(c: NamingCharacter): number {
+  let cached = statusCache.get(c);
+  if (cached === undefined) {
+    cached = Number(statusPattern.test(c.meaning));
+    statusCache.set(c, cached);
+  }
+  return cached;
+}
+
+export function isTitleChar(c: NamingCharacter): boolean {
+  let cached = titleCache.get(c);
+  if (cached === undefined) {
+    cached = titlePattern.test(c.meaning);
+    titleCache.set(c, cached);
+  }
+  return cached;
+}
+
+// Strict nonnegative lower bound of styleQualityCost computable before verify().
+export function styleQualityLowerBound(
+  a: NamingCharacter,
+  b: NamingCharacter,
+  affinity: number,
+  modernUpper: number,
+  style?: NamingStyle,
+  source: RecommendationMode = 'everyday',
+  ambiguousUsage = false,
+) {
+  const { ending, either } = contemporarySupport(a.char, b.char);
+  const weak = Math.max(0, 1 - Math.max(0, affinity) * 2);
+  const period = (1 - ending) * 1.75 + (1 - either);
+  const quality = Math.min(4, period * (0.5 + weak / 2) + Math.max(0, 92 - modernUpper) * 0.5);
+  const marked = isStatusChar(a) + isStatusChar(b);
+  const pressure = marked ? Math.min(5, 2 * marked + Math.max(0, (a.strokes ?? 0) + (b.strokes ?? 0) - 22) / 4) : 0;
+  const fluency = source === 'combined' ? 0 : Math.min(2, Math.max(0, 96 - modernUpper) / 4) * (style ? 1 : 0.5);
+  return Math.max(pressure, quality + fluency, isTitleChar(b) || ambiguousUsage ? 6 : 0);
+}
+
 export function styleQualityCost(name: GeneratedName, affinity: number, style?: NamingStyle,
-  source: RecommendationMode = 'everyday') {
+  source: RecommendationMode = 'everyday', reading?: LanguageReading, knownAmbiguous?: boolean) {
   const [a, b] = name.characters;
   const { ending, either } = contemporarySupport(a.char, b.char);
   const modern = name.scoreBreakdown.modern ?? 0;
@@ -62,16 +107,15 @@ export function styleQualityCost(name: GeneratedName, affinity: number, style?: 
   const quality = Math.min(4, period * (0.5 + weak / 2) + Math.max(0, 92 - modern) * 0.5);
   // A literal title or an accumulation of status symbols can dominate
   // a spoken name. Keep these readings available, with a soft preference.
-  const status = /爵位|帝王|王妃|皇后|官职|财富|龙腾|显贵|富贵/u;
-  const marked = Number(status.test(a.meaning)) + Number(status.test(b.meaning));
+  const marked = isStatusChar(a) + isStatusChar(b);
   const pressure = marked ? Math.min(5, 2 * marked + Math.max(0, (a.strokes ?? 0) + (b.strokes ?? 0) - 22) / 4) : 0;
   // Only everyday ranking needs a counterweight to thematic cues.
   // Combinations already use the weighted score to order the shortlist.
   const fluency = source === 'combined' ? 0 : Math.min(2, Math.max(0, 96 - modern) / 4) * (style ? 1 : 0.5);
   // A cited passage can describe an offering or a death. It still counts
   // as a real source, but is a poor reason to promote a name for a child.
-  const ritual = name.classic && /祭祀|祀事|祀典|丧葬|殡葬|既没|既殁|亡故|殉葬|哀悼/u.test(name.classic.text);
-  const title = /王妃|皇后|嫔妃|女官|官职/u.test(b.meaning);
-  const familiar = assessNameUsage(name.surname, name.givenName, name.characters)?.kind === 'ambiguous';
+  const ritual = name.classic && ritualPattern.test(name.classic.text);
+  const title = isTitleChar(b);
+  const familiar = knownAmbiguous ?? (assessNameUsage(name.surname, name.givenName, name.characters, reading)?.kind === 'ambiguous');
   return Math.max(pressure, quality + fluency, ritual || title || familiar ? 6 : 0);
 }

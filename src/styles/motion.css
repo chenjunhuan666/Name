@@ -95,31 +95,41 @@
 @keyframes routeStageEnter {
   0% {
     opacity: 0;
-    transform: translateY(22px);
-    filter: blur(6px);
+    transform: translateY(16px);
   }
   100% {
     opacity: 1;
     transform: translateY(0);
-    filter: blur(0);
   }
 }
 
-@keyframes auraBreath {
+@keyframes auraBreathOpacity {
   0%, 100% {
-    box-shadow: 0 0 18px rgba(223, 185, 109, 0.12);
+    opacity: 0.35;
   }
   50% {
-    box-shadow: 0 0 28px rgba(223, 185, 109, 0.28);
+    opacity: 1;
   }
 }
 
-.heroDaoSeal {
-  animation: auraBreath 4.2s ease-in-out infinite;
+.heroDaoSeal,
+.pillarStem--dayMaster {
+  position: relative;
 }
 
-.pillarStem--dayMaster {
-  animation: auraBreath 3.8s ease-in-out infinite;
+.heroDaoSeal::after,
+.pillarStem--dayMaster::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 28px rgba(223, 185, 109, 0.28);
+  content: "";
+  pointer-events: none;
+  animation: auraBreathOpacity 4.2s ease-in-out infinite;
+}
+
+.pillarStem--dayMaster::after {
+  animation-duration: 3.8s;
 }
 
 /* Tactile click press polish across interactive buttons and cards */

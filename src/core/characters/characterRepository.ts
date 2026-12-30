@@ -16,12 +16,25 @@ export interface CharacterFilters {
   query?: string;
 }
 
+const searchTextCache = new WeakMap<NamingCharacter, string>();
+
 function normalizeSearchText(value: string): string {
   return value
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .trim()
     .toLowerCase();
+}
+
+function searchableTextOf(character: NamingCharacter): string {
+  let cached = searchTextCache.get(character);
+  if (cached === undefined) {
+    cached = normalizeSearchText(
+      `${character.char} ${character.pinyin} ${character.meaning}`,
+    );
+    searchTextCache.set(character, cached);
+  }
+  return cached;
 }
 
 function matchesElement(
@@ -85,11 +98,7 @@ export function filterCharacters(
     }
 
     if (normalizedQuery) {
-      const searchableText = normalizeSearchText(
-        [character.char, character.pinyin, character.meaning].join(' '),
-      );
-
-      if (!searchableText.includes(normalizedQuery)) {
+      if (!searchableTextOf(character).includes(normalizedQuery)) {
         return false;
       }
     }

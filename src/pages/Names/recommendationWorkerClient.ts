@@ -140,6 +140,15 @@ export function getCachedRecommendations(job: RecommendationJob) {
   return client?.queue.cached(job);
 }
 
+export function prewarmRecommendationWorker(): void {
+  if (client || typeof Worker === 'undefined') return;
+  try {
+    client = createClient();
+  } catch {
+    // Fallback error reporting stays on requestRecommendations/requestNameDetails.
+  }
+}
+
 export function requestRecommendations(job: RecommendationJob, listener: Listener): () => void {
   try {
     client ??= createClient();

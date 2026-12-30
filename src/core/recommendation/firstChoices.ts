@@ -51,6 +51,31 @@ export function familyContrast(a: NamingCharacter, b: NamingCharacter, style: Na
   return strength * local - specificity;
 }
 
+const ornatePattern = /财富|富贵|兴旺|显贵|尊贵|权势|功名|帝王|爵位|龙腾|冠军|王妃/u;
+const ornateCache = new WeakMap<NamingCharacter, number>();
+function isOrnate(c: NamingCharacter): number {
+  let cached = ornateCache.get(c);
+  if (cached === undefined) {
+    cached = Number(ornatePattern.test(c.meaning));
+    ornateCache.set(c, cached);
+  }
+  return cached;
+}
+
+// Strict nonnegative lower bound of firstChoiceCost computable before verify().
+export function firstChoiceLowerBound(
+  a: NamingCharacter,
+  b: NamingCharacter,
+  modernUpper: number,
+  phonetic: number,
+  meaningUpper = 100,
+  coherenceLower = 0,
+) {
+  const reading = Math.max(0, 96 - modernUpper) / 2 + Math.max(0, 97 - phonetic) / 5;
+  const display = isOrnate(a) + isOrnate(b);
+  return Math.min(7, reading + Math.max(0, 92 - meaningUpper) / 6 + coherenceLower + display * 1.5);
+}
+
 // Apply only after verification. This nonnegative cost cannot cause an
 // unevaluated candidate to outrank its bound, or change the published score.
 export function firstChoiceCost(name: GeneratedName) {
@@ -59,8 +84,7 @@ export function firstChoiceCost(name: GeneratedName) {
   const relation = name.semanticAssessment?.roleRelation;
   const coherence = relation === 'coherent' ? 0 : relation === 'neutral' ? 1 : 2;
   const [a, b] = name.characters;
-  const ornate = /财富|富贵|兴旺|显贵|尊贵|权势|功名|帝王|爵位|龙腾|冠军|王妃/u;
-  const display = Number(ornate.test(a.meaning)) + Number(ornate.test(b.meaning));
+  const display = isOrnate(a) + isOrnate(b);
   const historical = name.classic && /祭祀|祀事|祀典|丧葬|殡葬|既没|既殁|亡故|殉葬|哀悼/u.test(name.classic.text);
   if (historical) return 7;
   return Math.min(7, reading + Math.max(0, 92 - meaning) / 6 + coherence + display * 1.5);

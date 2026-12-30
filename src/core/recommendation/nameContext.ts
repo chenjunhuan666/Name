@@ -15,7 +15,8 @@ function describe(item: NamingCharacter) {
   const terms: string[] = item.meaning.match(/\p{Script=Han}{2,}/gu) ?? [];
   const concepts = new Set(terms.join(''));
   concepts.delete(item.char);
-  return { roles, terms, concepts };
+  const conceptList = Array.from(concepts);
+  return { roles, terms, concepts, conceptList };
 }
 
 function sensesOf(item: NamingCharacter) {
@@ -38,14 +39,32 @@ type Senses = ReturnType<typeof describe>;
 
 function commonConcepts(a: Senses, b: Senses) {
   let common = 0;
-  for (const concept of a.concepts) {
-    if (b.concepts.has(concept)) common++;
+  const small = a.conceptList.length <= b.conceptList.length ? a.conceptList : b.conceptList;
+  const large = a.conceptList.length <= b.conceptList.length ? b.concepts : a.concepts;
+  for (let i = 0; i < small.length; i += 1) {
+    if (large.has(small[i])) common++;
   }
   return common;
 }
 
 function sharedRole(a: Senses, b: Senses) {
-  return a.roles.some((role) => role !== 'abstract' && b.roles.includes(role));
+  const ar = a.roles;
+  const br = b.roles;
+  for (let i = 0; i < ar.length; i += 1) {
+    const role = ar[i];
+    if (role !== 'abstract' && br.includes(role)) return true;
+  }
+  return false;
+}
+
+function hasSharedTerm(a: Senses, b: Senses) {
+  const at = a.terms;
+  const bt = b.terms;
+  if (!at.length || !bt.length) return false;
+  for (let i = 0; i < at.length; i += 1) {
+    if (bt.includes(at[i])) return true;
+  }
+  return false;
 }
 
 // A radical on its own says little about meaning. Require a second
@@ -62,7 +81,7 @@ function echoes(left: NamingCharacter, right: NamingCharacter, a: Senses, b: Sen
 export function sharedImage(left: NamingCharacter, right: NamingCharacter) {
   const a = sensesOf(left);
   const b = sensesOf(right);
-  const sameTerm = a.terms.some((term) => b.terms.includes(term));
+  const sameTerm = hasSharedTerm(a, b);
   const related = echoes(left, right, a, b) >= 2;
   if (sameTerm && related) return 1;
   return sameTerm || related ? 0.5 : 0;
@@ -96,12 +115,11 @@ function surnameMeaning(
     return { repetition: 1.5, harmony: 0 };
   }
 
-  // Compare the surname with each position. Ignore the generic fallback
-  // role and avoid treating a common style tag as a semantic association.
-  const related = [a, b].map(({ roles }) => assessSemanticRoleRelation(s.roles, roles));
+  const relA = assessSemanticRoleRelation(s.roles, a.roles);
+  const relB = assessSemanticRoleRelation(s.roles, b.roles);
   const repeatsTheme = sharedRole(s, a) || sharedRole(s, b);
-  const harmony = !repeatsTheme && !s.roles.includes('abstract') && !related.includes('conflicting')
-    && related.some((value, i) => value === 'coherent' && !(i ? b : a).roles.includes('abstract'));
+  const harmony = !repeatsTheme && !s.roles.includes('abstract') && relA !== 'conflicting' && relB !== 'conflicting'
+    && ((relA === 'coherent' && !a.roles.includes('abstract')) || (relB === 'coherent' && !b.roles.includes('abstract')));
   return { repetition: 0, harmony: Number(harmony) };
 }
 
@@ -110,6 +128,7 @@ interface ContextOptions {
   checkEmphasis?: boolean;
   ending?: string;
   conversationScoring?: boolean;
+  familyBonus?: number;
 }
 
 export function assessNameContext(
@@ -126,7 +145,7 @@ export function assessNameContext(
   const calling = conversation ? conversation.cues.family : callingContext(surname, first, last, affinity);
   const echo = !conversation && echoesSurname(ending, last);
   const relation = assessSemanticRoleRelation(a.roles, b.roles);
-  const sameTerm = a.terms.some((term) => b.terms.includes(term));
+  const sameTerm = hasSharedTerm(a, b);
   const definitions = Number(first.meaning.includes(given)) + Number(last.meaning.includes(given));
   const common = commonConcepts(a, b);
   const pair = pairContext.evidence(first.char, last.char);
@@ -155,7 +174,7 @@ export function assessNameContext(
   // favored letters must not offset a redundant three-character reading.
   const wholeName = Math.max(repetition, language.boundary);
   const conflict = Math.max(wholeName, emphasis);
-  const slotBonus = conflict > 0 ? surnameFit(surname, first.char, last.char).bonus : 0;
+  const slotBonus = conflict > 0 ? (options.familyBonus ?? surnameFit(surname, first.char, last.char).bonus) : 0;
   const overlap = slotBonus * Math.min(1, conflict / 4);
   const structure = relation === 'conflicting' ? 3
     : relation === 'fragment' && !recorded ? 2 : 0;

@@ -14,6 +14,14 @@ export function contemporaryRole(char: string, slot: 'first' | 'last') {
   return ((slot === 'first' ? beginnings : endings).get(char) ?? 0) >= 0.25;
 }
 
+export function eraStartLevel(char: string) {
+  return beginnings.get(char) ?? 0;
+}
+
+export function eraEndLevel(char: string) {
+  return endings.get(char) ?? 0;
+}
+
 export function contemporarySupport(first: string, last: string) {
   const start = beginnings.get(first) ?? 0;
   const end = endings.get(last) ?? 0;

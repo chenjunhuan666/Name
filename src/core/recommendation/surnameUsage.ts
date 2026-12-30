@@ -13,5 +13,5 @@ export function hasSurnameProfile(surname: string) {
 }
 
 export const {
-  direct: surnamePreference, score: surnameScore, fit: surnameFit,
+  direct: surnamePreference, score: surnameScore, fit: surnameFit, createFitter: createSurnameFitter,
 } = pairContext.surnameContext(bySurname);

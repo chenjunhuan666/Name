@@ -56,26 +56,66 @@ function glossEvidence(library: NamingCharacter[], anchors: Set<string>) {
 
 export type StyleGender = 'masculine' | 'feminine';
 
+const genderPairsCache = new Map<StyleGender, { firsts: string[]; lasts: string[]; weights: Float64Array }>();
+
+function getGenderPairs(gender: StyleGender) {
+  let cached = genderPairsCache.get(gender);
+  if (!cached) {
+    const firsts: string[] = [];
+    const lasts: string[] = [];
+    const weightList: number[] = [];
+    pairContext.forEachGenderPair(gender, (a, b) => {
+      firsts.push(a);
+      lasts.push(b);
+      weightList.push(periodWeight(a, b));
+    });
+    cached = { firsts, lasts, weights: Float64Array.from(weightList) };
+    genderPairsCache.set(gender, cached);
+  }
+  return cached;
+}
+
 function createProfile(library: NamingCharacter[], style: NamingStyle, gender: StyleGender) {
-  const anchors = new Set(library.filter((c) => c.styleTags.includes(style)).map((c) => c.char));
-  const totals = [0, 1].map(() => ({ total: 0, matches: 0 }));
-  const rows = [0, 1].map(() => new Map<string, Position>());
-  for (const [given] of pairContext.entries()) {
-    const [a, b] = given;
-    if (pairContext.expression(a, b) !== gender) continue;
-    const weight = periodWeight(a, b);
-    for (const i of [0, 1]) {
-      const match = anchors.has(given[1 - i]);
-      const row = rows[i].get(given[i]) ?? { total: 0, matches: 0 };
-      add(row, weight, match);
-      add(totals[i], weight, match);
-      rows[i].set(given[i], row);
+  const anchors = new Set<string>();
+  for (let i = 0; i < library.length; i += 1) {
+    if (library[i].styleTags.includes(style)) anchors.add(library[i].char);
+  }
+  const total0: Position = { total: 0, matches: 0 };
+  const total1: Position = { total: 0, matches: 0 };
+  const rows0 = new Map<string, Position>();
+  const rows1 = new Map<string, Position>();
+  const { firsts, lasts, weights } = getGenderPairs(gender);
+  for (let i = 0; i < firsts.length; i += 1) {
+    const a = firsts[i];
+    const b = lasts[i];
+    const weight = weights[i];
+    const matchA = anchors.has(a);
+    const matchB = anchors.has(b);
+
+    let r0 = rows0.get(a);
+    if (!r0) {
+      r0 = { total: 0, matches: 0 };
+      rows0.set(a, r0);
     }
+    r0.total += weight;
+    if (matchB) r0.matches += weight;
+    total0.total += weight;
+    if (matchB) total0.matches += weight;
+
+    let r1 = rows1.get(b);
+    if (!r1) {
+      r1 = { total: 0, matches: 0 };
+      rows1.set(b, r1);
+    }
+    r1.total += weight;
+    if (matchA) r1.matches += weight;
+    total1.total += weight;
+    if (matchA) total1.matches += weight;
   }
   const definitions = glossEvidence(library, anchors);
   function lift(a: string, b: string, slot: number, observed: boolean) {
-    const row = rows[slot].get(slot ? b : a);
-    return row ? partnerLift(row, totals[slot], observed ? periodWeight(a, b) : 0, anchors.has(slot ? a : b)) : 0;
+    const row = slot ? rows1.get(b) : rows0.get(a);
+    return row ? partnerLift(row, slot ? total1 : total0, observed ? periodWeight(a, b) : 0, anchors.has(slot ? a : b)) : 0;
   }
   function signal(a: string, b: string, observed: boolean) {
     const start = lift(a, b, 0, observed);
@@ -106,17 +146,22 @@ export function styleContrast(library: NamingCharacter[], style: NamingStyle, ge
     c.char, 1 / Math.sqrt(Math.max(1, profiles.filter((p) => p.anchors.has(c.char)).length)),
   ]));
   return (a: string, b: string, observed: boolean, whole = false) => {
-    const strengths = profiles.map((p, i) => {
+    let own = 0;
+    let other = -Infinity;
+    for (let i = 0; i < profiles.length; i += 1) {
+      const p = profiles[i];
       const direct = (p.anchors.has(a) ? specificity.get(a)! : 0) + (p.anchors.has(b) ? specificity.get(b)! : 0);
       // For an admitted whole-name match, treat indirect evidence as
       // one shared tag. Compare against styles with direct support.
       const inferred = !direct && i === target && (style === '温润' || whole);
-      if (!direct && !inferred) return 0;
-      const { start, end, meaning } = p.signal(a, b, observed);
-      return (inferred ? Math.SQRT1_2 : direct) + 0.55 * (start + end) + 0.65 * meaning;
-    });
-    const own = strengths[target];
-    const other = Math.max(...strengths.filter((_, i) => i !== target));
+      let strength = 0;
+      if (direct || inferred) {
+        const { start, end, meaning } = p.signal(a, b, observed);
+        strength = (inferred ? Math.SQRT1_2 : direct) + 0.55 * (start + end) + 0.65 * meaning;
+      }
+      if (i === target) own = strength;
+      else if (strength > other) other = strength;
+    }
     const gap = Math.max(0, other - own + 0.2);
     return style === '温润' ? Math.min(2.5, 2 * gap) : Math.min(5, 4 * gap);
   };

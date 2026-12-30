@@ -16,8 +16,12 @@ for (const [key, row] of Object.entries(index.soundClasses)) {
   for (const char of row) syllables.set(char, key);
 }
 
+export function charSoundKey(char: string) {
+  return syllables.get(char) ?? char;
+}
+
 export function soundKey(given: string) {
-  if (given.length === 2 && given.codePointAt(0)! <= 0xffff) {
+  if (given.length === 2 && given.charCodeAt(0) < 0xd800) {
     return (syllables.get(given[0]) ?? given[0]) + ' ' + (syllables.get(given[1]) ?? given[1]);
   }
   return Array.from(given, (char) => syllables.get(char) ?? char).join(' ');
@@ -25,7 +29,7 @@ export function soundKey(given: string) {
 
 let usage: ReturnType<typeof createPairUsage> | undefined;
 export function pairUsage() {
-  usage ??= createPairUsage(pairContext.entries(), soundKey, pairContext.affinity, popularityProfile);
+  usage ??= createPairUsage(pairContext.entries(), soundKey, pairContext.affinity, popularityProfile, charSoundKey);
   return usage;
 }
 

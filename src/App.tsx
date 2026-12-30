@@ -1,8 +1,14 @@
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { DaoistAtmosphere } from './components/DaoistAtmosphere';
 import { DaoistAudioControls } from './components/DaoistAudioControls';
 import { BrandSeal, DaoistDivider } from './components/DaoistOrnaments';
 import { DaoistRouteTransition } from './components/DaoistRouteTransition';
+
+const DaoistAtmosphere = lazy(() =>
+  import('./components/DaoistAtmosphere').then((module) => ({
+    default: module.DaoistAtmosphere,
+  })),
+);
 
 const navigation = [
   { to: '/', label: '起名首页', end: true },
@@ -13,9 +19,34 @@ const navigation = [
 ];
 
 export function App() {
+  const [mountAtmosphere, setMountAtmosphere] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const enable = () => {
+      if (active) setMountAtmosphere(true);
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(enable, { timeout: 400 });
+      return () => {
+        active = false;
+        window.cancelIdleCallback(id);
+      };
+    }
+    const timer = window.setTimeout(enable, 80);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
   return (
     <div className="siteFrame">
-      <DaoistAtmosphere />
+      {mountAtmosphere ? (
+        <Suspense fallback={null}>
+          <DaoistAtmosphere />
+        </Suspense>
+      ) : null}
       <a
         className="skipLink"
         href="#main-content"
