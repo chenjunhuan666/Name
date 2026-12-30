@@ -41,11 +41,23 @@ interface ClickBurst {
   duration: number;
   maxRadius: number;
   kind: DaoistSfxKind;
-  glyph: string;
   rotation: number;
 }
 
-const BAGUA_GLYPHS = ['☰', '☱', '☲', '☳', '☴', '☵', '☶', '☷', '☯'] as const;
+/**
+ * Xiantian Bagua (先天八卦) in traditional South-up LuoPan order.
+ * Bits represent [outer, middle, inner] yao: 1 = Yang (solid), 0 = Yin (broken).
+ */
+const BAGUA_TRIGRAMS: ReadonlyArray<readonly [number, number, number]> = [
+  [1, 1, 1], // 乾
+  [1, 1, 0], // 巽
+  [0, 1, 0], // 坎
+  [1, 0, 0], // 艮
+  [0, 0, 0], // 坤
+  [0, 0, 1], // 震
+  [1, 0, 1], // 离
+  [0, 1, 1], // 兑
+];
 const BRANCH_MARKS = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'] as const;
 const SPOTLIGHT_SELECTOR =
   '.namingPanel, .contentCard, .nameResultCard, .characterCard, .processCard, .pillar, .localNameCard';
@@ -121,7 +133,6 @@ export function DaoistAtmosphere() {
     const bursts: ClickBurst[] = [];
     const sparks: ClickSpark[] = [];
     const pointer = { x: -999, y: -999, active: false };
-    let glyphIndex = 0;
 
     const isYangTheme = () => document.documentElement.dataset.theme === 'yang';
 
@@ -129,22 +140,24 @@ export function DaoistAtmosphere() {
       const isRitual = kind === 'ritual';
       const isFav = kind === 'favorite';
       const yang = isYangTheme();
-      const glyph = isRitual
-        ? '☯'
-        : BAGUA_GLYPHS[glyphIndex++ % BAGUA_GLYPHS.length];
 
+      if (bursts.length >= 12) {
+        bursts.shift();
+      }
       bursts.push({
         x,
         y,
         age: 0,
-        duration: isRitual ? 960 : 720,
-        maxRadius: isRitual ? 124 : isFav ? 86 : 68,
+        duration: isRitual ? 1140 : isFav ? 980 : 900,
+        maxRadius: isRitual ? 124 : isFav ? 88 : 74,
         kind,
-        glyph,
-        rotation: Math.random() * Math.PI,
+        rotation: Math.random() * Math.PI * 2,
       });
 
       const sparkCount = isRitual ? 26 : isFav ? 18 : 14;
+      if (sparks.length > 160) {
+        sparks.splice(0, sparks.length - 160);
+      }
       for (let i = 0; i < sparkCount; i += 1) {
         const angle = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.36;
         const speed = (isRitual ? 1.6 : 1.1) + Math.random() * (isRitual ? 3.0 : 2.3);
@@ -223,13 +236,7 @@ export function DaoistAtmosphere() {
 
       const target = event.target instanceof Element ? event.target : null;
       const isAudioControl = Boolean(target?.closest('[data-audio-control="true"]'));
-      const interactive = target?.closest(INTERACTIVE_SFX_SELECTOR);
-      if (!interactive) return;
-
-      const audioState = daoistAudio.getState();
-      if (!isAudioControl && (audioState.bgmEnabled || audioState.sfxEnabled)) {
-        daoistAudio.unlockFromGesture();
-      }
+      const interactive = Boolean(target?.closest(INTERACTIVE_SFX_SELECTOR));
 
       let kind: DaoistSfxKind = 'tap';
       if (target?.closest('.primaryButton, button[type="submit"], .confirmationButton')) {
@@ -242,7 +249,12 @@ export function DaoistAtmosphere() {
         spawnBurst(event.clientX, event.clientY, kind);
       }
 
-      if (!isAudioControl && audioState.sfxEnabled) {
+      const audioState = daoistAudio.getState();
+      if (!isAudioControl && (audioState.bgmEnabled || audioState.sfxEnabled)) {
+        daoistAudio.unlockFromGesture();
+      }
+
+      if (interactive && !isAudioControl && audioState.sfxEnabled) {
         daoistAudio.playSfx(kind);
       }
     };
@@ -662,7 +674,7 @@ export function DaoistAtmosphere() {
             fxCtx.drawImage(haloCanvas, pointer.x - 84, pointer.y - 84, 168, 168);
           }
 
-          // Foreground Click Bursts
+          // Foreground Click Bursts: Bagua Trigram Ring + Counter-Rotating Taiji Yin-Yang Fish
           for (let i = bursts.length - 1; i >= 0; i -= 1) {
             const b = bursts[i];
             b.age += dt;
@@ -672,71 +684,147 @@ export function DaoistAtmosphere() {
               continue;
             }
             const ease = 1 - Math.pow(1 - progress, 3);
-            const fade = 1 - progress;
-            const r = 10 + ease * b.maxRadius;
+            const alpha = Math.min(1, progress / 0.08) * Math.pow(1 - progress, 1.15);
+            const r = 16 + ease * b.maxRadius;
+            const isRitual = b.kind === 'ritual';
+            const isFav = b.kind === 'favorite';
 
             const outerRgb = yang
-              ? b.kind === 'ritual'
+              ? isRitual
                 ? '168, 46, 32'
                 : '156, 113, 40'
-              : b.kind === 'ritual'
+              : isRitual
                 ? '248, 224, 166'
                 : '235, 200, 128';
             const innerRgb = yang
-              ? b.kind === 'favorite'
+              ? isFav
                 ? '43, 100, 84'
                 : '168, 46, 32'
-              : b.kind === 'favorite'
+              : isFav
                 ? '116, 198, 170'
                 : '232, 114, 92';
-            const glyphRgb = yang ? '150, 38, 26' : '250, 230, 180';
+            const yangFishFill = yang
+              ? `rgba(255, 251, 241, ${(alpha * 0.96).toFixed(3)})`
+              : `rgba(246, 224, 168, ${(alpha * 0.94).toFixed(3)})`;
+            const yinFishFill = yang
+              ? `rgba(30, 38, 34, ${(alpha * 0.88).toFixed(3)})`
+              : `rgba(12, 18, 22, ${(alpha * 0.92).toFixed(3)})`;
 
             fxCtx.save();
             fxCtx.translate(b.x, b.y);
 
-            const flash = fxCtx.createRadialGradient(0, 0, 0, 0, 0, r * 0.9);
-            flash.addColorStop(0, `rgba(${outerRgb}, ${(fade * 0.22).toFixed(3)})`);
+            // Soft radial aura flash
+            const flash = fxCtx.createRadialGradient(0, 0, 0, 0, 0, r * 1.05);
+            flash.addColorStop(0, `rgba(${outerRgb}, ${(alpha * 0.24).toFixed(3)})`);
+            flash.addColorStop(0.65, `rgba(${innerRgb}, ${(alpha * 0.08).toFixed(3)})`);
             flash.addColorStop(1, 'rgba(0, 0, 0, 0)');
             fxCtx.fillStyle = flash;
             fxCtx.beginPath();
-            fxCtx.arc(0, 0, r * 0.9, 0, Math.PI * 2);
+            fxCtx.arc(0, 0, r * 1.05, 0, Math.PI * 2);
             fxCtx.fill();
 
+            // Outer expanding ripple ring
             fxCtx.beginPath();
             fxCtx.arc(0, 0, r, 0, Math.PI * 2);
-            fxCtx.strokeStyle = `rgba(${outerRgb}, ${(fade * 0.88).toFixed(3)})`;
-            fxCtx.lineWidth = b.kind === 'ritual' ? 2.2 : 1.5;
+            fxCtx.strokeStyle = `rgba(${outerRgb}, ${(alpha * 0.78).toFixed(3)})`;
+            fxCtx.lineWidth = isRitual ? 2 : 1.3;
             fxCtx.stroke();
 
-            fxCtx.beginPath();
-            fxCtx.arc(0, 0, r * 0.66, 0, Math.PI * 2);
-            fxCtx.strokeStyle = `rgba(${innerRgb}, ${(fade * 0.72).toFixed(3)})`;
-            fxCtx.lineWidth = 1.1;
-            fxCtx.stroke();
-
+            // Rotating Bagua octagon + 8 Xiantian trigrams
             fxCtx.save();
-            fxCtx.rotate(b.rotation + ease * 1.05);
+            fxCtx.rotate(b.rotation + ease * 0.95);
+
+            const octR = r * 0.88;
             fxCtx.beginPath();
-            const octR = r * 0.52;
             for (let s = 0; s < 8; s += 1) {
-              const a = (Math.PI * 2 * s) / 8;
+              const a = (Math.PI * 2 * s) / 8 + Math.PI / 8;
               const px = Math.cos(a) * octR;
               const py = Math.sin(a) * octR;
               if (s === 0) fxCtx.moveTo(px, py);
               else fxCtx.lineTo(px, py);
             }
             fxCtx.closePath();
-            fxCtx.strokeStyle = `rgba(${outerRgb}, ${(fade * 0.65).toFixed(3)})`;
+            fxCtx.strokeStyle = `rgba(${outerRgb}, ${(alpha * 0.76).toFixed(3)})`;
+            fxCtx.lineWidth = isRitual ? 1.4 : 1.1;
+            fxCtx.stroke();
+
+            const innerRingR = r * 0.5;
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, innerRingR, 0, Math.PI * 2);
+            fxCtx.strokeStyle = `rgba(${innerRgb}, ${(alpha * 0.66).toFixed(3)})`;
             fxCtx.lineWidth = 1;
             fxCtx.stroke();
+
+            const yaoHalfW = Math.max(3, r * 0.115);
+            const yaoGap = Math.max(1.4, r * 0.032);
+            const yaoLineW = Math.max(1.2, Math.min(2.6, r * 0.026));
+            fxCtx.strokeStyle = `rgba(${outerRgb}, ${(alpha * 0.9).toFixed(3)})`;
+            fxCtx.lineWidth = yaoLineW;
+            fxCtx.lineCap = 'round';
+
+            for (let idx = 0; idx < BAGUA_TRIGRAMS.length; idx += 1) {
+              const lines = BAGUA_TRIGRAMS[idx];
+              const angle = (Math.PI * 2 * idx) / 8;
+              fxCtx.save();
+              fxCtx.rotate(angle);
+              for (let lineIdx = 0; lineIdx < 3; lineIdx += 1) {
+                const y = -(r * (0.74 - lineIdx * 0.075));
+                fxCtx.beginPath();
+                if (lines[lineIdx] === 1) {
+                  fxCtx.moveTo(-yaoHalfW, y);
+                  fxCtx.lineTo(yaoHalfW, y);
+                } else {
+                  fxCtx.moveTo(-yaoHalfW, y);
+                  fxCtx.lineTo(-yaoGap, y);
+                  fxCtx.moveTo(yaoGap, y);
+                  fxCtx.lineTo(yaoHalfW, y);
+                }
+                fxCtx.stroke();
+              }
+              fxCtx.restore();
+            }
             fxCtx.restore();
 
-            fxCtx.font = `${b.kind === 'ritual' ? 24 : 18}px "STKaiti", "Songti SC", serif`;
-            fxCtx.fillStyle = `rgba(${glyphRgb}, ${(fade * 0.95).toFixed(3)})`;
-            fxCtx.textAlign = 'center';
-            fxCtx.textBaseline = 'middle';
-            fxCtx.fillText(b.glyph, 0, -ease * 22);
+            // Counter-rotating central Taiji Yin-Yang fish
+            const taijiR = r * 0.42;
+            fxCtx.save();
+            fxCtx.rotate(-b.rotation * 0.65 - ease * 1.45);
 
+            // Base Yin fish disk
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, taijiR, 0, Math.PI * 2);
+            fxCtx.fillStyle = yinFishFill;
+            fxCtx.fill();
+
+            // Yang fish S-curve (right outer arc + bottom inward arc + top outward head)
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, taijiR, -Math.PI / 2, Math.PI / 2, false);
+            fxCtx.arc(0, taijiR / 2, taijiR / 2, Math.PI / 2, -Math.PI / 2, true);
+            fxCtx.arc(0, -taijiR / 2, taijiR / 2, Math.PI / 2, -Math.PI / 2, false);
+            fxCtx.closePath();
+            fxCtx.fillStyle = yangFishFill;
+            fxCtx.fill();
+
+            // Yin eye inside Yang fish head (top) & Yang eye inside Yin fish head (bottom)
+            const eyeR = taijiR * 0.16;
+            fxCtx.beginPath();
+            fxCtx.arc(0, -taijiR / 2, eyeR, 0, Math.PI * 2);
+            fxCtx.fillStyle = yinFishFill;
+            fxCtx.fill();
+
+            fxCtx.beginPath();
+            fxCtx.arc(0, taijiR / 2, eyeR, 0, Math.PI * 2);
+            fxCtx.fillStyle = yangFishFill;
+            fxCtx.fill();
+
+            // Crisp outer Taiji rim
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, taijiR, 0, Math.PI * 2);
+            fxCtx.strokeStyle = `rgba(${outerRgb}, ${(alpha * 0.9).toFixed(3)})`;
+            fxCtx.lineWidth = isRitual ? 1.5 : 1.2;
+            fxCtx.stroke();
+
+            fxCtx.restore();
             fxCtx.restore();
           }
 
